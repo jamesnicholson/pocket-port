@@ -190,6 +190,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 'use strict';
 {
 const $=s=>document.querySelector(s);
+const PACE={
+ unloadEvery:1.05,   // seconds per crate while a boat unloads on its own
+ helperEvery:1.5,    // seconds per crate when a Post Office helper unloads
+ quickDock:10,       // start unloading within this many seconds of docking for +10% value
+ goldChance:.08,     // chance a crate is a golden crate (worth 3x)
+ comboGap:.75,       // seconds between taps that keep a hurry-combo going
+ sendMin:4,          // crates needed before "Send" appears (unless storage is full or it waited a while)
+ sendWait:28,        // seconds a small load sits before "Send" shows anyway
+ loadBase:1.4,loadPer:.24,loadMax:5,  // van loading time = base + per crate, capped
+ loadHurry:.45,      // seconds saved per tap while loading
+ rushChance:.07,     // chance a delivery hits a market rush (x2 pay)
+};
 const SHIPMAX=[3,5,8,11,15],SHIPRATE=[1,.82,.66,.55,.45];
 const TW=64,TH=32,N=32,LZ=7,EH=8,SLAB=30,DAY=240;
 const SHORE=new Set(['pier','crane','tug']),HTS={hq:75,warehouse:55,proc:60,lighthouse:95,crane:70,post:45,cafe:42,packer:40,lantern:45,tree:40,cat:14,flowers:10,bench:14,inn:80,bakery:44,market:34,icecream:34,yard:20,windmill:62,fountain:26,gazebo:40,beachhut:30,belltower:92};
@@ -287,7 +299,7 @@ const SHIPS={
 const STICKERS=[
  ['fishing','Little Fishing Boat'],['sail','Breezy Sailboat'],['container','Container Ship'],['tourist','Tourist Sailboat'],['ferry','Trade Ferry'],['tug','Tugboat Toot'],
  ['fish','Fresh Fish'],['spice','Warm Spices'],['timber','Artisan Timber'],['cocoa','Cocoa & Tea'],
- ['angler','First Catch'],['koi','Golden Koi'],['inn','Seaside Inn'],['cat','Cat Nap Pat'],['pallet','First Pallet'],['bulk','2x Bulk Shipment'],['night','Starry Night'],['order','Postcard Done'],['hq5','Grand HQ'],
+ ['gold','Golden Crate'],['angler','First Catch'],['koi','Golden Koi'],['inn','Seaside Inn'],['cat','Cat Nap Pat'],['pallet','First Pallet'],['bulk','2x Bulk Shipment'],['night','Starry Night'],['order','Postcard Done'],['hq5','Grand HQ'],
 ];
 const GOODS={fish:'#5FA8D3',spice:'#E9A23B',timber:'#B07B4F',cocoa:'#8A5A44'};
 const CRATE_COLS=['#E07A5F','#8FC79A','#F2B84B','#7FB8E0','#F4A6B7','#B59AD8'];
@@ -344,7 +356,7 @@ class Building{
  loose(){return this.items.filter(i=>!i.packed).length}
  crates(){return this.items.reduce((s,i)=>s+i.n,0)}
  cx(){return this.x+this.w/2}cy(){return this.y+this.h/2}
- save(){const{id,type,x,y,level,items,coins,catT,build,dir,dock}=this;return{id,type,x,y,level,items,coins:Math.floor(coins*100)/100,catT,build,dir,dock}}
+ save(){const{id,type,x,y,level,coins,catT,build,dir,dock}=this,items=this.loading?this.items.concat(this.loading.items):this.items;return{id,type,x,y,level,items,coins:Math.floor(coins*100)/100,catT,build,dir,dock}}
 }
 class Ship{
  constructor(o){this.id=NID++;this.phase=Math.random()*6;this.bounce=0;this.face=1;this.dockT=0;this.pi=0;this.path=[];this.crates=[];this.leaveT=0;Object.assign(this,o)}
@@ -453,6 +465,7 @@ class WorldManager{
  golden(){const d=this.dayT;return d<.48?0:d<.58?(d-.48)/.1:d<.66?1:d<.74?1-(d-.66)/.08:0}
  phase(){const d=this.dayT;return d<.05?'Dawn':d<.48?(this.weather=='sunny'?'Sunny':this.weather=='cloudy'?'Cloudy':'Drizzle'):d<.68?'Golden':'Night'}
  tideHigh(){return Math.sin(this.tideT/120*Math.PI*2)*.5+.5}
+ get combo(){return this._combo||0}set combo(v){this._combo=v}get comboT(){return this._comboT==null?-9:this._comboT}set comboT(v){this._comboT=v}
  earn(n,wx,wy,h){this.coins+=n;this.dayIncome+=n;if(h===this.h&&wx!=null){this.fx.text(wx,wy,'+$'+fmt(n));const[sx,sy]=R.ws(wx,wy);if(sx>-20&&sx<R.W+20&&sy>-20&&sy<R.H+20)R.flyCoins(sx,sy,n)}}
  sticker(k){if(!this.stickers[k]){this.stickers[k]=1;const s=STICKERS.find(s=>s[0]==k);if(s)toast('New sticker: '+s[1]+'!');SFX.big()}}
  newOrder(){const un=this.harbors.filter(h=>h.unlocked),h=pick(un),need=6+4*un.length+rint(0,4);this.order={gk:h.def.gk,good:h.def.good,need,have:0,c:need*45,s:2+un.length}}
@@ -483,6 +496,7 @@ class WorldManager{
   for(const b of h.buildings){
    if(b.bounce>0)b.bounce=Math.max(0,b.bounce-dt*2.5);if(b.anim>0)b.anim=Math.max(0,b.anim-dt);
    if(b.build){b.build.t-=dt;if(b.build.t<=0)this.finishBuild(h,b)}
+   if(b.loading)this.loadTick(h,b,dt);else if(b.isStorage){if(b.items.length)b.idleT=(b.idleT||0)+dt;else b.idleT=0}
    if(b.def.drip)b.coins=Math.min(b.def.drip[1]*b.level,b.coins+dt*b.def.drip[0]*b.level*(1+h.charm()/100));
    if(b.type=='cat'&&b.catT>0)b.catT-=dt;
    if(b.type=='post'){b.postT-=dt;if(b.postT<=0){b.postT=7/b.level;this.helper(h,b)}}
@@ -496,7 +510,7 @@ class WorldManager{
   else if(anch<h.hqLv+1){const path=h.grid.waterPath(sp[0],sp[1],sp[0],sp[1]);const kind=pick(['fishing','fishing','sail']);if(kind=='sail'&&!h.count('crane'))return;
    h.ships.push(new Ship({kind,state:'anchored',berth:null,x:sp[0]+.5,y:sp[1]+.5,path:[],crates:[],spawn:sp,wantKind:kind}))}}
  kindFor(b){if(b.type=='pier')return'fishing';const r=Math.random();if(b.level>=2)return r<.4?'container':r<.85?'sail':'fishing';return r<.7?'sail':'fishing'}
- cargo(h,kind,b){const d=SHIPS[kind];let n=rint(...d.crates);if(b&&b.type=='pier')n+=b.level-1;const out=[];for(let i=0;i<n;i++)out.push({v:rint(...d.val),type:h.def.gk,n:1});return out}
+ cargo(h,kind,b){const d=SHIPS[kind];let n=rint(...d.crates);if(b&&b.type=='pier')n+=b.level-1;const out=[];for(let i=0;i<n;i++){const gold=Math.random()<PACE.goldChance;out.push({v:rint(...d.val)*(gold?3:1),type:h.def.gk,n:1,gold:gold?1:0})}return out}
  spawnTourist(h){if(h.spawns.length<2)return;const a=pick(h.spawns),b=pick(h.spawns);if(Math.hypot(a[0]-b[0],a[1]-b[1])<8)return;const path=h.grid.waterPath(a[0],a[1],b[0],b[1]);if(!path)return;h.tourists.push(new Ship({kind:'tourist',x:a[0]+.5,y:a[1]+.5,path,tipped:0}))}
  ambientTick(h,dt){const want=8;
   if(!h.ambient.length)for(let k=0;k<5;k++)this.addAmbient(h);else if(h.ambient.length<want&&Math.random()<dt*.5)this.addAmbient(h);
@@ -510,7 +524,7 @@ class WorldManager{
   if(d<=st){s.x=tx+.5;s.y=ty+.5;s.pi++;return s.pi>=s.path.length}s.x+=dx/d*st;s.y+=dy/d*st;return false}
  updateShip(h,s,dt){
   if(s.state=='arriving'){if(this.moveAlong(s,dt,s.def.speed)){s.state='docked';s.dockT=0;s.bounce=1;const b=h.byId(s.berth);if(b){const sx=(b.x-s.x+.5)-(b.y-s.y+.5);if(Math.abs(sx)>.1)s.face=sx>0?1:-1}}}
-  else if(s.state=='docked'){s.moving=false;s.dockT+=dt;if(s.dockT>45&&s.dockT-dt<=45&&this.streak>0)this.streak--;if(!s.crates.length){s.leaveT+=dt;if(s.leaveT>.9)this.sendAway(s,h)}}
+  else if(s.state=='docked'){s.moving=false;s.dockT+=dt;if(s.unl&&s.crates.length){s.unlT+=dt;if(s.unlT>=(s.auto?PACE.helperEvery:PACE.unloadEvery))this.moveCrate(h,s,false)}if(s.dockT>45&&s.dockT-dt<=45&&this.streak>0)this.streak--;if(!s.crates.length){s.unl=0;s.leaveT+=dt;if(s.leaveT>1.4)this.sendAway(s,h)}}
   else if(s.state=='leaving'){if(this.moveAlong(s,dt,s.def.speed*1.1))s.gone=1}
   else if(s.state=='anchored'){s.moving=false;s.dockT+=dt;if(Math.random()<dt){const free=h.freeBerths().filter(b=>s.wantKind!='sail'||b.type=='crane');if(free.length){const b=free[0];const path=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),b.dock[0],b.dock[1]);if(path){s.state='arriving';s.berth=b.id;s.path=path;s.pi=0;s.kind=this.kindFor(b);s.crates=this.cargo(h,s.kind,b)}}}}
   if(s.bounce>0)s.bounce=Math.max(0,s.bounce-dt*2.5);
@@ -518,37 +532,58 @@ class WorldManager{
  sendAway(s,h=this.h){const hh=this.harbors.find(x=>x.ships.includes(s))||h;const sp=s.spawn||pick(hh.spawns);const p=hh.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sp[0],sp[1]);s.state='leaving';s.berth=null;s.path=p||[];s.pi=0;if(!p)s.gone=1}
  /* --- cargo chain --- */
  unload(h,s,auto=false){if(s.state!='docked'||!s.crates.length)return false;const st=h.storages().filter(b=>b.used()<b.cap());if(!st.length){if(!auto){toast('Storage is full — send some crates first!');SFX.soft()}return false}
-  const act=h===this.h,b0=h.byId(s.berth);let k=0;
+  if(s.unl){if(!auto)this.hurry(h,s);return true}
+  s.unl=1;s.unlT=0;s.auto=auto;s.total=s.crates.length;s.moved=0;s.quick=!auto&&s.dockT<PACE.quickDock;
   if(!auto&&s.dockT<12){this.streak=Math.min(10,this.streak+1);this.taps++;if(this.taps%5==0){this.shells++;toast('Cozy streak! +1 Starlight Shell')}}
-  while(s.crates.length){const t=st.find(b=>b.used()<b.cap());if(!t)break;const c=s.crates.shift();c.col=pick(CRATE_COLS);t.items.push(c);t.bounce=.6;
-   if(act){const a=P(s.x,s.y,10),bb=P(t.cx(),t.cy(),h.bz(t)+20);this.fx.crate(a,bb,c.col,k*.08);if(!auto){const kk=k;setTimeout(()=>SFX.crate(kk),kk*70)}}k++}
-  this.sticker(s.kind);if(b0){b0.anim=1.2;b0.bounce=.5}s.bounce=1;s.leaveT=0;
-  if(act&&!auto){SFX.crate(0);buzz();if(s.crates.length)toast('Storage is full — '+s.crates.length+' crates still aboard')}
+  if(s.quick&&h===this.h){const p=P(s.x,s.y,40);this.fx.text(p[0],p[1]-14,'Quick dock +10%','#2E7D6B')}
+  this.sticker(s.kind);s.bounce=1;s.leaveT=0;this.moveCrate(h,s,!auto);return true}
+ moveCrate(h,s,tapped){const t=h.storages().find(b=>b.used()<b.cap());if(!t){s.blocked=1;return false}s.blocked=0;const c=s.crates.shift();if(!c)return false;
+  c.col=c.gold?'#F2C14E':pick(CRATE_COLS);if(s.quick)c.v=Math.round(c.v*1.1);t.items.push(c);t.bounce=.6;s.moved++;s.unlT=0;
+  const b0=h.byId(s.berth);if(b0){b0.anim=1.2;b0.bounce=.35}
+  if(h===this.h){const a=P(s.x,s.y,10),bb=P(t.cx(),t.cy(),h.bz(t)+20);this.fx.crate(a,bb,c.col,0);
+   if(c.gold){this.fx.sparkle(a[0],a[1]-10,14,['#F2C14E','#FFF4C2','#fff']);this.fx.text(a[0],a[1]-30,'Golden crate! x3','#B5781E');SFX.seq([1047,1319,1568,2093],.05,.4);buzz([10,30,10]);this.sticker('gold')}
+   else if(tapped){const k=this.combo;SFX.note([523,587,659,698,784,880,988,1047,1175,1319,1397,1568][Math.min(11,k)],0,.35,.38)}else SFX.crate(s.moved)}
+  if(!s.crates.length){s.unl=0;if(h===this.h&&s.total>=3){const p=P(s.x,s.y,40);this.fx.text(p[0],p[1],'All unloaded!','#2E7D6B');SFX.seq([659,784,1047],.07,.35)}}
   return true}
+ hurry(h,s){const now=this.time;this.combo=now-this.comboT<PACE.comboGap?this.combo+1:0;this.comboT=now;
+  if(!this.moveCrate(h,s,true)){toast('Storage is full — send some crates first!');SFX.soft();return}buzz(8);
+  if(this.combo>0&&this.combo%8==0){const p=P(s.x,s.y,50);this.earn(5,p[0],p[1],h);this.fx.text(p[0],p[1]-22,'Tap frenzy!','#E07A5F')}}
  packOf(h,b){return h.adj(b).map(([x,y])=>h.at(x,y)).find(w=>w&&w.type=='warehouse'&&w.loose()>=4)}
  pack(h,b,auto=false){const w=this.packOf(h,b);if(!w){if(!auto)toast('Needs a warehouse next door with 4+ loose crates');return false}
   let times=b.level;while(times--&&w.loose()>=4){const loose=w.items.filter(i=>!i.packed).slice(0,4);w.items=w.items.filter(i=>!loose.includes(i));const v=Math.round(loose.reduce((s,i)=>s+i.v,0)*1.3);w.items.push({v,type:loose[0].type,n:4,packed:true,col:'#C89B6D'})}
   w.bounce=.8;b.bounce=.8;b.anim=1;this.sticker('pallet');if(h===this.h&&!auto){SFX.seq([659,784,988],.06);buzz();const p=P(w.cx(),w.cy(),LZ+30);this.fx.sparkle(p[0],p[1],8)}return true}
- dispatch(h,b,auto=false){if(!b.items.length)return false;const path=h.roadPath(b);if(!path){if(!auto)toast('Connect this to the countryside exit with a road');return false}
-  const items=b.items.splice(0),train=path.length>0&&h.grid.road[path[0][1]*N+path[0][0]]==2;
-  h.vehicles.push(new Vehicle({path,items,train,col:pick(['#E07A5F','#7FB8E0','#8FC79A','#F2B84B'])}));b.bounce=.8;
-  if(h===this.h&&!auto){SFX.seq([523,659,784],.07);buzz()}return true}
- deliver(h,v){const r=Economy.payout(h,v.items,v.train);const e=h.exit,p=P(e[0]+.5,e[1]+.5,LZ+24);this.earn(r.total,p[0],p[1],h);if(h===this.h){SFX.coin();if(r.m>1)this.fx.text(p[0],p[1]-20,'Bulk x'+r.m,'#2E7D6B')}
+ dispatch(h,b,auto=false){if(b.loading){if(!auto)this.hurryLoad(h,b);return true}if(!b.items.length)return false;const path=h.roadPath(b);if(!path){if(!auto)toast('Connect this to the countryside exit with a road');return false}
+  if(b.loading){if(!auto)this.hurryLoad(h,b);return true}
+  const items=b.items.splice(0),n=items.reduce((s,i)=>s+i.n,0),train=path.length>0&&h.grid.road[path[0][1]*N+path[0][0]]==2;
+  b.loading={t:0,dur:Math.min(PACE.loadMax,PACE.loadBase+PACE.loadPer*n),items,path,train,hop:0};b.bounce=.8;b.idleT=0;
+  if(h===this.h&&!auto){SFX.seq([523,659],.07);buzz()}return true}
+ hurryLoad(h,b){const L=b.loading;if(!L)return;const now=this.time;this.combo=now-this.comboT<PACE.comboGap?this.combo+1:0;this.comboT=now;L.t+=PACE.loadHurry;b.bounce=.4;buzz(8);
+  SFX.note([392,440,494,523,587,659,698,784,880,988,1047,1175][Math.min(11,this.combo)],0,.35,.36);this.hopCrate(h,b)}
+ hopCrate(h,b){if(h!==this.h)return;const L=b.loading,st=L.path[0],a=P(b.cx(),b.cy(),h.bz(b)+18),bb=P(st[0]+.5,st[1]+.5,(h.grid.z(st[0],st[1])||LZ)+8);this.fx.crate(a,bb,pick(L.items).col||'#C89B6D',0)}
+ loadTick(h,b,dt){const L=b.loading;L.t+=dt;L.hop-=dt;if(L.hop<=0){L.hop=.32;this.hopCrate(h,b)}
+  if(L.t>=L.dur){b.loading=null;h.vehicles.push(new Vehicle({path:L.path,items:L.items,train:L.train,col:pick(['#E07A5F','#7FB8E0','#8FC79A','#F2B84B'])}));b.bounce=.8;
+   if(h===this.h){SFX.seq([523,659,784],.07);const p=P(b.cx(),b.cy(),h.bz(b)+40);this.fx.text(p[0],p[1],L.train?'Choo choo!':'Off it goes!','#2E7D6B')}}}
+ deliver(h,v){const r=Economy.payout(h,v.items,v.train);const rush=Math.random()<PACE.rushChance;if(rush)r.total*=2;const e=h.exit,p=P(e[0]+.5,e[1]+.5,LZ+24);this.earn(r.total,p[0],p[1],h);
+  const rec=r.total>(this.bestDel||0)&&r.n>=4;if(rec)this.bestDel=r.total;
+  if(h===this.h){const gold=v.items.filter(i=>i.gold).length;if(r.m>1)this.fx.text(p[0],p[1]-24,'Bulk x'+r.m,'#2E7D6B');if(gold)this.fx.text(p[0],p[1]-48,gold+' golden!','#B5781E');
+   this.fx.sparkle(p[0],p[1],Math.min(30,6+r.n*2),['#F2B84B','#fff','#FFE7A0']);
+   if(rush){SFX.big();buzz([20,40,20,40,60]);toast('Market rush! The farms paid double: +$'+fmt(r.total),'coin');R.shakeT=.35}else if(r.total>=150||rec){SFX.seq([659,784,988,1319],.06,.4);buzz([15,30,25])}else SFX.coin();
+   if(rec&&!rush)toast('Record delivery: +$'+fmt(r.total)+'!','star')}
   if(r.m>=2)this.sticker('bulk');
   for(const it of v.items){this.sticker(it.type);if(this.order&&it.type==this.order.gk)this.order.have+=it.n}
   this.checkOrder()}
  checkOrder(){const o=this.order;if(o&&o.have>=o.need){this.coins+=o.c;this.shells+=o.s;this.sticker('order');showModal(`<h2>Postcard delivered!</h2><p class="sub">Thank you for the ${o.good}!</p><div class="wb"><div><b>+$${fmt(o.c)}</b>Cozy Coins</div><div><b>+${o.s}</b>Starlight Shells</div></div><button class="bt go" style="width:100%" data-close>Lovely!</button>`);SFX.big();this.newOrder()}}
- helper(h,b){const s=h.ships.find(s=>s.state=='docked'&&s.crates.length);if(s&&this.unload(h,s,true))return;
+ helper(h,b){const s=h.ships.find(s=>s.state=='docked'&&s.crates.length&&!s.unl);if(s&&this.unload(h,s,true))return;
   for(const p of h.buildings)if(p.type=='packer'&&this.packOf(h,p)){this.pack(h,p,true);return}
-  for(const st of h.storages())if(st.used()>=st.cap()*.7||(st.items.length&&!s&&st.crates()>=5)){if(this.dispatch(h,st,true))return}
+  for(const st of h.storages())if(!st.loading&&(st.used()>=st.cap()*.7||(st.items.length&&!s&&st.crates()>=5))){if(this.dispatch(h,st,true))return}
   for(const c of h.buildings)if(c.def.drip&&c.coins>=20){this.earn(Math.floor(c.coins),null,null,h);c.coins=0;return}}
  finishBuild(h,b){b.level=b.build.to;b.build=null;b.bounce=1;if(b.type=='hq'&&b.level>=5)this.sticker('hq5');if(['pier','crane','tug'].includes(b.type)){b.dock=h.dockFor(b)}
   if(h===this.h){SFX.big();const p=P(b.cx(),b.cy(),LZ+30);this.fx.sparkle(p[0],p[1],16);toast(`${nameOf(b,h)} reached level ${b.level}!`)}if(b.type=='tug')this.sticker('tug');UI.refresh()}
  ferryArrive(f){const to=this.harbors[f.to],v=f.items.reduce((s,i)=>s+i.v,0),n=f.items.reduce((s,i)=>s+i.n,0);const c=Math.round(v*2.5),sh=1+Math.floor(n/6);this.coins+=c;this.dayIncome+=c;this.shells+=sh;this.sticker('ferry');for(const it of f.items){this.sticker(it.type);if(this.order&&it.type==this.order.gk)this.order.have+=it.n}
   toast(`Trade ferry reached ${to.def.name}: +$${fmt(c)} and +${sh} shells`);SFX.big();this.checkOrder()}
  /* --- save/load --- */
- save(){try{localStorage.setItem('cozyHarborEmpire.v2',JSON.stringify({v:1,savedAt:Date.now(),coins:this.coins,shells:this.shells,active:this.active,dayT:this.dayT,tideT:this.tideT,weather:this.weather,speed:this.speed,streak:this.streak,taps:this.taps,ferries:this.ferries,stickers:this.stickers,order:this.order,dayIncome:this.dayIncome,lastNet:this.lastNet,muted:SFX.muted,hints:this.hints,harbors:this.harbors.map(h=>h.save())}))}catch(e){}}
- load(){let o;try{o=JSON.parse(localStorage.getItem('cozyHarborEmpire.v2'))}catch(e){}if(!o||o.v!==1)return false;
+ save(){try{this.bestDel=this.bestDel||0;localStorage.setItem('cozyHarborEmpire.v2',JSON.stringify({v:1,savedAt:Date.now(),coins:this.coins,shells:this.shells,active:this.active,dayT:this.dayT,tideT:this.tideT,weather:this.weather,speed:this.speed,streak:this.streak,taps:this.taps,ferries:this.ferries,stickers:this.stickers,order:this.order,bestDel:this.bestDel||0,dayIncome:this.dayIncome,lastNet:this.lastNet,muted:SFX.muted,hints:this.hints,harbors:this.harbors.map(h=>h.save())}))}catch(e){}}
+ load(){let o;try{o=JSON.parse(localStorage.getItem('cozyHarborEmpire.v2'))}catch(e){}if(!o||o.v!==1)return false;this.bestDel=o.bestDel||0;
   try{for(const k of['coins','shells','active','dayT','tideT','weather','speed','streak','taps','ferries','stickers','order','dayIncome','lastNet','hints'])if(o[k]!==undefined)this[k]=o[k];SFX.muted=!!o.muted;
   const transit=[];o.harbors.forEach((ho,i)=>{const h=this.harbors[i];if(ho.t&&ho.t.split(',').length==N*N){transit.push([h,h.load(ho)])}else h.generate()});
   for(const h of this.harbors)if(!h.buildings.length)h.generate();
@@ -825,6 +860,8 @@ function drawBubble(c,sx,sy,o,t,age=9){c.font='900 15px ui-rounded,Nunito,system
  if(o.icon){c.fillStyle=o.ring?shade(o.ring,.55):'#F3EBDD';c.beginPath();c.arc(x+21,y+h/2,14,0,6.28);c.fill()}
  const tx=sx+(o.tail||0);c.fillStyle=o.bg||'#FFFDF7';c.beginPath();c.moveTo(tx-8,y+h-1);c.lineTo(tx+(o.tail||0)*.3,y+h+10);c.lineTo(tx+8,y+h-1);c.fill();
  if(o.ring){c.strokeStyle=o.ring;c.lineWidth=3;rrect(c,x,y,w,h,20);c.stroke()}
+ if(o.prog!=null&&o.icon){c.strokeStyle='rgba(0,0,0,.08)';c.lineWidth=3.5;c.beginPath();c.arc(x+21,y+h/2,15.5,0,6.28);c.stroke();c.strokeStyle=o.ring?shade(o.ring,-.12):'#8FC79A';c.lineCap='round';c.beginPath();c.arc(x+21,y+h/2,15.5,-Math.PI/2,-Math.PI/2+6.28*clamp(o.prog,0,1));c.stroke();c.lineCap='butt'}
+ if(o.sub){c.font='900 11px ui-rounded,Nunito,system-ui,sans-serif';const sw=c.measureText(o.sub).width+14;c.fillStyle='#4A3B32';rrect(c,sx-sw/2,y-15,sw,17,8.5);c.fill();c.fillStyle='#FFFDF7';c.textAlign='center';c.fillText(o.sub,sx,y-3);c.font='900 15px ui-rounded,Nunito,system-ui,sans-serif'}
  if(o.icon)drawIcon(c,o.icon,x+21,y+h/2);if(o.label){c.fillStyle=o.fg||'#4A3B32';c.textAlign='left';c.fillText(o.label,x+(o.icon?40:11),y+h/2+5.5)}
  if(o.full){const p=.5+.5*Math.sin(t*6);c.fillStyle='#E07A5F';c.beginPath();c.arc(x+w-4,y+4,7+p,0,6.28);c.fill();c.fillStyle='#fff';c.font='900 11px sans-serif';c.textAlign='center';c.fillText('!',x+w-4,y+8)}
  c.restore();const pad=Math.max(0,(56-h)/2);return{x:x-6,y:y-pad,w:w+12,h:h+pad*2+8}}
@@ -847,7 +884,7 @@ R.draw=function(t){const c=this.c,h=W.h,g=h.grid,dpr=this.dpr,cam=this.cam,z=cam
  this.view=[cam.x-this.W/2/z,cam.x+this.W/2/z,cam.y-this.H/2/z,cam.y+this.H/2/z];const v=this.view,vis=(wx,wy)=>wx>v[0]-140&&wx<v[1]+140&&wy>v[2]-60&&wy<v[3]+220;
  c.setTransform(dpr,0,0,dpr,0,0);const gr=c.createLinearGradient(0,0,0,this.H);gr.addColorStop(0,'#7ACADF');gr.addColorStop(1,'#3B86AB');c.fillStyle=gr;c.fillRect(0,0,this.W,this.H);
  c.fillStyle='#fff';for(let i=0;i<46;i++){const x=(hash(i,1,1)*this.W*1.4+t*6*(.5+hash(i,2,2)))%(this.W+40)-20,y=hash(i,3,3)*this.H,a=Math.sin(t*2+i)*.5+.5;c.globalAlpha=a*.35;c.fillRect(x,y,10,1.5)}c.globalAlpha=1;
- c.setTransform(dpr*z,0,0,dpr*z,dpr*(this.W/2-cam.x*z),dpr*(this.H/2-cam.y*z));
+ let shx=0,shy=0;if(this.shakeT>0){this.shakeT-=1/60;shx=rnd(-4,4)*this.shakeT*3;shy=rnd(-3,3)*this.shakeT*3}c.setTransform(dpr*z,0,0,dpr*z,dpr*(this.W/2-cam.x*z+shx),dpr*(this.H/2-cam.y*z+shy));
  {const rr=ROT;ROT=0;try{this.drawTiles(c,h,t)}finally{ROT=rr}}W.fx.drawWakes(c);this.drawShadows(c,h,t);
  const objs=[];
  for(const b of h.buildings){const ctr=P(b.cx(),b.cy());if(!vis(ctr[0],ctr[1]))continue;const shore=SHORE.has(b.type),bz=h.bz(b),dz=bz-LZ;
@@ -886,13 +923,18 @@ function drawGhost(c,gh,h,t){if(gh.tidy){const b=gh.b,z=h.bz(b);c.globalAlpha=.5
 R.bubAge=R.bubAge||new Map();R.drawBubbles=function(c,h,t){this.bubbles=[];const list=[],add=(wx,wy,o,act,key)=>{const[sx,sy]=this.ws(wx,wy);list.push({sx,sy,wx,wy,o,act,key:key||(Math.round(wx)+','+Math.round(wy))})};
  for(const s of h.ships){const p=P(s.x,s.y,22*s.def.scale+10);
   if(s.state=='docked'&&s.crates.length){const full=!h.storages().some(b=>b.used()<b.cap());if(full)add(p[0],p[1],{icon:'z',label:'Storage full',bg:'#F3EBDD',still:1},()=>toast('Every warehouse is full — tap Ready to Send first'));
-   else add(p[0],p[1],{icon:'crate',label:s.dockT<12?'Tap to Unload!':'Zzz… unload?',ring:'#F2B84B',hot:1},()=>W.unload(h,s),'s'+s.id)}
+   else if(s.unl)add(p[0],p[1],{icon:'crate',label:`Hurry! ${s.crates.length} left`,ring:'#F2B84B',prog:s.moved/Math.max(1,s.total),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'Combo x'+(W.combo+1):null},()=>W.hurry(h,s),'s'+s.id);
+   else{const g=s.crates.some(c=>c.gold);add(p[0],p[1],{icon:'crate',label:(s.dockT<PACE.quickDock?'Tap to Unload!':'Zzz… unload?')+(g?' ✨':''),ring:g?'#F2C14E':'#F2B84B',hot:1,sub:s.dockT<PACE.quickDock?'Quick +10% · '+Math.ceil(PACE.quickDock-s.dockT)+'s':null},()=>W.unload(h,s),'s'+s.id)}}
   else if(s.state=='anchored')add(p[0],p[1],{icon:'z',label:'',bg:'#F3EBDD',still:1},()=>toast(s.wantKind=='sail'?'A sailboat waits for a free Crane Berth':'Waiting for a free berth — build another pier!'))}
  for(const s of h.tourists)if(!s.tipped){const p=P(s.x,s.y,40);add(p[0],p[1],{icon:'heart',label:'Wave!',ring:'#F4A6B7',hot:1},()=>{s.tipped=1;const tip=rint(10,30);W.earn(tip,p[0],p[1],h);SFX.coin();buzz();W.sticker('tourist');if(Math.random()<.15){W.shells++;toast('The tourists left a Starlight Shell!')}})}
  for(const b of h.buildings){const top=P(b.cx(),b.cy(),h.bz(b)+(HTS[b.type]||36)*(BIGH[b.type]||1)*.82+6);
   if(b.build){add(top[0],top[1],{icon:'clock',label:Math.ceil(b.build.t)+'s',bg:'#FFF3D6'},()=>UI.inspect(b));continue}
   if(b.isStorage&&b.items.length){const path=h.roadPath(b);if(!path)add(top[0],top[1],{icon:'road',label:'Needs road',bg:'#F3EBDD'},()=>toast('Paint a Cobblestone Road from here to the FARMS sign'));
-   else{const n=b.crates(),m=Economy.bulk(n);add(top[0],top[1],{icon:'van',label:`Ready to Send! ${n}`+(m>1?` ×${m}`:''),ring:b.used()>=b.cap()?'#E07A5F':'#7FB8E0',hot:1,full:b.used()>=b.cap()},()=>W.dispatch(h,b),'b'+b.id)}}
+   else if(b.loading){const L=b.loading;add(top[0],top[1],{icon:'van',label:'Loading… tap!',ring:'#7FB8E0',prog:Math.min(1,L.t/L.dur),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'Combo x'+(W.combo+1):null},()=>W.hurryLoad(h,b),'b'+b.id)}
+   else{const n=b.crates(),m=Economy.bulk(n),full=b.used()>=b.cap(),T=[[5,1.25],[10,1.5],[15,2]].find(t=>n<t[0]);
+    if(full||n>=PACE.sendMin||(b.idleT||0)>PACE.sendWait){const lo=T?[0,5,10][[5,10,15].indexOf(T[0])]:15;
+     add(top[0],top[1],{icon:'van',label:`Send ${n}`+(m>1?` · ×${m}`:''),ring:full?'#E07A5F':'#7FB8E0',hot:1,full,prog:T?(n-lo)/(T[0]-lo):1,sub:full?'Full! Send now':T?`+${T[0]-n} for ×${T[1]}`:'Max bonus!'},()=>W.dispatch(h,b),'b'+b.id)}
+    else add(top[0],top[1],{icon:'crate',label:`${n}/${PACE.sendMin}`,bg:'#F3EBDD',still:1,prog:n/PACE.sendMin},()=>toast(`Fill up a little more — ${PACE.sendMin-n} more crate${PACE.sendMin-n>1?'s':''} to send`),'b'+b.id)}}
   else if(b.type=='packer'&&W.packOf(h,b))add(top[0],top[1],{icon:'box',label:'Pack Crates!',ring:'#C89B6D',hot:1},()=>W.pack(h,b),'b'+b.id);
   else if(b.def.drip&&b.coins>=5)add(top[0],top[1]+12,{icon:'coin',label:'$'+Math.floor(b.coins),ring:b.coins>=b.def.drip[1]*b.level*.95?'#F2B84B':null,hot:b.coins>=b.def.drip[1]*b.level*.95},()=>{const n=Math.floor(b.coins);b.coins-=n;W.earn(n,top[0],top[1]+12,h);b.bounce=.8;SFX.coin();buzz()},'b'+b.id)}
  c.font='900 15px ui-rounded,Nunito,system-ui,sans-serif';const now=t,seen=new Set();
