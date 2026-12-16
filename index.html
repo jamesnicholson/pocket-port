@@ -73,6 +73,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card .cnt{position:absolute;top:5px;right:6px;font-size:11px;font-weight:900;color:var(--ink2)}
 #info{background:#FFF3D6;border-radius:14px;padding:8px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
 #info[hidden]{display:none}
+#drawer.paint .top,#drawer.paint #cards{display:none}
+#drawer.paint{padding-top:8px}
+#drawer.paint #info{margin:0;align-items:center;padding:6px 8px;gap:10px;background:#FFF3D6}
+#info .pimg{width:46px;height:40px;object-fit:contain;flex:none}
+#info .ph{font-size:12.5px;font-weight:700;color:var(--ink2);line-height:1.3}
+#info .ph b{font-size:12.5px;color:var(--ink)}
+#info .pt{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+#info .pt .c{font-size:13px;font-weight:900;color:#B5781E}
 #info .t{flex:1}
 #info b{font-size:15px}
 #info .meta{color:var(--ink2);font-weight:700}
@@ -1202,8 +1210,10 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
  renderCards(){const h=W.h;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat==this.cat));
   $('#cards').innerHTML=Object.entries(DEFS).filter(([k,d])=>d.cat==this.cat).map(([k,d])=>{const lock=(d.minHQ||1)>h.hqLv,cap=Economy.cap(h,k),cnt=h.count(k);
    return`<button class="card${this.tool==k?' on':''}${lock?' lock':''}" data-t="${k}"><span class="cnt">${d.caps?cnt+'/'+cap:k=='dredge'&&W.freeDig?W.freeDig+' free':''}</span><img alt="" src="${thumb(k,h)}"><div class="n">${k=='proc'?h.def.proc:k=='tree'?(h.def.tree=='palm'?'Palm Tree':'Pine Tree'):d.name}</div><div class="c">${lock?'HQ Lv '+d.minHQ:d.cost?'$'+fmt(d.cost)+(d.paint?'/tile':''):'Free'}</div></button>`}).join('');this.renderInfo()},
- selectTool(t,fromCard){if(t&&this.tool==t)t=null;this.tool=t;this.ghost=null;this.updGhostUI();if(t){SFX.tap();buzz(10);if(fromCard)this.suggest(t)}this.renderInfo();$('#cards').querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t==t))},
+ selectTool(t,fromCard){if(t&&this.tool==t)t=null;this.tool=t;this.ghost=null;this.updGhostUI();if(t){SFX.tap();buzz(10);if(fromCard)this.suggest(t)}this.renderInfo();$('#drawer').classList.toggle('paint',!!(t&&DEFS[t].paint));$('#cards').querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t==t))},
  renderInfo(){const el=$('#info'),t=this.tool;if(!t){el.hidden=true;return}const h=W.h,d=DEFS[t],lock=(d.minHQ||1)>h.hqLv,cap=Economy.cap(h,t),cnt=h.count(t);
+  if(d.paint&&!lock){const free=t=='dredge'&&W.freeDig>0;const hint=t=='dredge'?'<b>Drag from land</b> to dig water · <b>from water</b> to add land':'<b>Tap</b> a spot to auto-lay · <b>drag</b> to paint · drag along it to remove';
+   el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${d.name}</b><span class="c">${free?W.freeDig+' free':'$'+fmt(d.cost)+'/tile'}</span></div><div class="ph">${hint} · ✌️ two fingers move</div></div><button id="infoDone">Done</button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null);return}
   const warn=lock?`Needs Harbor HQ level ${d.minHQ}`:d.caps&&cnt>=cap?`Limit reached (${cnt}/${cap}). Upgrade your HQ for more.`:d.cost>W.coins?'Not enough coins yet':'';
   el.innerHTML=`<div class="t"><b>${t=='proc'?h.def.proc:d.name}</b><div>${d.desc||''}</div><div class="meta">${d.cost?'Cost $'+fmt(d.cost)+(d.paint?' per tile':''):''}${d.upkeep?' · Upkeep $'+d.upkeep+'/day':''}${d.charm?' · +'+d.charm+'% charm':''}${d.caps?' · '+cnt+'/'+cap+' built':''}</div>${warn?`<div class="warn">${warn}</div>`:`<div class="meta">${d.paint?'Drag on the map to paint · two fingers to move':'Tap a tile on the map to place'}</div>`}</div><button id="infoDone">Done</button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null)},
  suggest(t){const d=DEFS[t],h=W.h;if(d.paint||t=='tidy')return;const pre=this.canPlace(t,-99,-99);if(pre&&!/shore|land|room|Clear|water|tile/i.test(pre)){toast(pre);return}
@@ -1273,7 +1283,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    if(free){W.freeDig--;this.painted++;this.freeUsed=(this.freeUsed||0)+1;if(!W.freeDig){this.renderCards()}buzz(6);return}}
   else{const v=t=='rail'?2:1;if(!g.land(x,y)||g.occ[i]||g.road[i]==v)return;g.road[i]=v;g.tree[i]=0;h.pathVer++}
   W.coins-=d.cost;this.painted++;this.paintCost+=d.cost;SFX.crate(this.painted);if(this.painted%2)buzz(6);const p=P(x+.5,y+.5,LZ);W.fx.sparkle(p[0],p[1],3,['#fff','#DCD2C2'])},
- paintEnd(){if(this.freeUsed){toast(`${this.freeUsed} free dredge${this.freeUsed>1?'s':''} used · ${W.freeDig} left`);this.painted-=this.freeUsed;this.renderCards()}this.freeUsed=0;this.digMode=null;this.lastPaint=-1;this.warned=0;if(this.erased)toast(`Removed ${this.erased} tile${this.erased>1?'s':''} · +$${-this.paintCost}`);else if(this.painted)toast(`${this.painted} tile${this.painted>1?'s':''} · −$${this.paintCost}`);this.painted=0;this.paintCost=0;this.erased=0;this.erasing=0;this.hud()},
+ paintEnd(){if(this.freeUsed){toast(`${this.freeUsed} free dredge${this.freeUsed>1?'s':''} used · ${W.freeDig} left`);this.painted-=this.freeUsed;this.renderCards();this.renderInfo()}this.freeUsed=0;this.digMode=null;this.lastPaint=-1;this.warned=0;if(this.erased)toast(`Removed ${this.erased} tile${this.erased>1?'s':''} · +$${-this.paintCost}`);else if(this.painted)toast(`${this.painted} tile${this.painted>1?'s':''} · −$${this.paintCost}`);this.painted=0;this.paintCost=0;this.erased=0;this.erasing=0;this.hud()},
  confirmGhost(){const gh=this.ghost,h=W.h;if(!gh)return;
   if(gh.tidy){const b=gh.b,ref=Math.floor((b.def.cost||0)*.75*b.level);h.remove(b);W.coins+=ref;toast(`Tidied up · +$${fmt(ref)}`);SFX.soft();buzz();const p=P(b.cx(),b.cy(),LZ+10);W.fx.sparkle(p[0],p[1],12,['#fff','#DCD2C2']);this.ghost=null;this.updGhostUI();this.renderCards();return}
   const why=this.canPlace(gh.type,gh.x,gh.y);if(why){toast(why);return}const d=DEFS[gh.type];W.coins-=d.cost;const b=h.add(new Building(gh.type,gh.x,gh.y));b.bounce=1;
