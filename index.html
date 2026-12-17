@@ -1268,13 +1268,34 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    if(i!=f&&goal(i)){end=i;break}const x=i%N,y=(i/N)|0;
    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.land(nx,ny))continue;const j=ny*N+nx;if(g.occ[j]&&!goal(j))continue;const c=dist[i]+(g.road[j]==v?.15:1)+(g.e[j]!=g.e[i]?.4:0)+(g.tree[j]?.3:0);if(c<dist[j]){if(dist[j]>=1e9)open.push(j);dist[j]=c;prev[j]=i}}}
   if(end<0)return null;const out=[];for(let i=end;;i=prev[i]){out.push(i);if(prev[i]==i)break}return out.reverse()},
- layRoute(h,tiles,v){const g=h.grid,d=DEFS[v==2?'rail':'road'],todo=tiles.filter(i=>g.land(i%N,(i/N)|0)&&!g.occ[i]&&g.road[i]!=v);
+ tidyFits(h,b,x,y,gap){const g=h.grid;if(x<0||y<0||x+b.w>N||y+b.h>N)return false;
+  for(let yy=y;yy<y+b.h;yy++)for(let xx=x;xx<x+b.w;xx++){const i=yy*N+xx;if(!g.land(xx,yy)||g.occ[i]||g.road[i]||(h.exit[0]==xx&&h.exit[1]==yy))return false}
+  if(gap&&!DECOR.has(b.type))for(let yy=y-1;yy<=y+b.h;yy++)for(let xx=x-1;xx<=x+b.w;xx++){if(!g.in(xx,yy))continue;const id=g.occ[yy*N+xx];if(!id)continue;const o=h.byId(id);if(!o||o===b||DECOR.has(o.type)||SHORE.has(o.type)||(PAIRS[b.type]||[]).includes(o.type))continue;return false}
+  return true},
+ tidySpot(h,b,gap){const g=h.grid,ox=b.x+b.w/2,oy=b.y+b.h/2,pair=b.type=='packer'?PAIRS.packer:null;let best=null,bs=1e9;
+  for(let y=0;y<=N-b.h;y++)for(let x=0;x<=N-b.w;x++){let sc=Math.hypot(x+b.w/2-ox,y+b.h/2-oy);if(sc>=bs)continue;if(!this.tidyFits(h,b,x,y,gap))continue;
+   if(b.isStorage||pair){let road=false,mate=false;for(let yy=y-1;yy<=y+b.h;yy++)for(let xx=x-1;xx<=x+b.w;xx++){if(!g.in(xx,yy))continue;const i=yy*N+xx;if(g.road[i])road=true;const o=g.occ[i]&&h.byId(g.occ[i]);if(o&&pair&&pair.includes(o.type))mate=true}
+    if(b.isStorage&&!road)sc+=1.5;if(pair&&!mate)sc+=25}
+   if(sc<bs){bs=sc;best=[x,y]}}return best},
+ tidyTown(){const h=W.h,g=h.grid,hq=h.buildings.find(b=>b.type=='hq');if(!hq)return;
+  const movers=h.buildings.filter(b=>b!==hq&&!SHORE.has(b.type)&&!b.build);if(!movers.length){toast('Nothing to tidy yet');return}
+  this.lastTidy={h,pos:movers.map(b=>[b,b.x,b.y]),road:g.road.slice()};
+  movers.forEach(b=>h.mark(b,0));
+  const dist=b=>Math.hypot(b.cx()-hq.cx(),b.cy()-hq.cy()),big=movers.filter(b=>!DECOR.has(b.type));
+  const order=big.filter(b=>b.type!='packer').sort((a,b)=>(b.w*b.h-a.w*a.h)||dist(a)-dist(b)).concat(big.filter(b=>b.type=='packer'),movers.filter(b=>DECOR.has(b.type)).sort((a,b)=>dist(a)-dist(b)));
+  let moved=0;for(const b of order){const sp=this.tidySpot(h,b,true)||this.tidySpot(h,b,false)||[b.x,b.y];if(sp[0]!=b.x||sp[1]!=b.y)moved++;b.x=sp[0];b.y=sp[1];h.mark(b,b.id);b.bounce=1}
+  h.pathVer++;let roads=0;for(const st of h.storages())if(!h.roadPath(st))roads+=this.autoRoad(h,st,1)||0;
+  this.sel=null;this.closeSheet&&this.closeSheet();SFX.big();buzz([15,30,15]);
+  for(const b of movers){const p=P(b.cx(),b.cy(),LZ+20);W.fx.sparkle(p[0],p[1],6,['#fff','#F2B84B','#A3C9A8'])}
+  toast(moved?`Town tidied! Moved ${moved} building${moved>1?'s':''}`+(roads?` and laid ${roads} free road tiles`:''):'Your town is already tidy','star');W.save()},
+ undoTidy(){const u=this.lastTidy;if(!u)return;const h=u.h;u.pos.forEach(([b])=>h.mark(b,0));u.pos.forEach(([b,x,y])=>{if(h.buildings.includes(b)){b.x=x;b.y=y;h.mark(b,b.id);b.bounce=.6}});h.grid.road.set(u.road);h.pathVer++;this.lastTidy=null;SFX.soft();toast('Back to how it was');W.save()},
+ layRoute(h,tiles,v,free){const g=h.grid,d=DEFS[v==2?'rail':'road'],todo=tiles.filter(i=>g.land(i%N,(i/N)|0)&&!g.occ[i]&&g.road[i]!=v);if(free){todo.forEach(i=>{g.road[i]=v;g.tree[i]=0});h.pathVer++;return todo.length}
   if(!todo.length)return 0;const cost=todo.length*d.cost;if(W.coins<cost){toast(`Needs $${fmt(cost)} for ${todo.length} tiles`);SFX.soft();return -1}
   W.coins-=cost;todo.forEach((i,k)=>{g.road[i]=v;g.tree[i]=0;const p=P(i%N+.5,((i/N)|0)+.5,g.z(i%N,(i/N)|0));W.fx.add({k:'spark',x:p[0],y:p[1],vx:0,vy:-30,col:'#fff',life:.5,t:-k*.04});setTimeout(()=>SFX.crate(k),k*40)});
   h.pathVer++;buzz(12);toast(`${todo.length} tile${todo.length>1?'s':''} of ${v==2?'rail':'road'} · −$${fmt(cost)}`);UI.hud();return todo.length},
- autoRoad(h,b){const g=h.grid,E=h.exit[1]*N+h.exit[0];let best=null;
+ autoRoad(h,b,free){const g=h.grid,E=h.exit[1]*N+h.exit[0];let best=null;
   for(const[x,y]of h.adj(b)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>i==E,1);if(r&&(!best||r.length<best.length))best=[y*N+x].concat(r)}
-  if(!best){toast('No room for a road to the FARMS sign');return}const n=this.layRoute(h,best,1);if(n>=0){W.sticker('road');b.bounce=.6;if(n==0)toast('Already connected!')}},
+  if(!best){if(!free)toast('No room for a road to the FARMS sign');return 0}if(free)return this.layRoute(h,best,1,1);const n=this.layRoute(h,best,1);if(n>=0){W.sticker('road');b.bounce=.6;if(n==0)toast('Already connected!')}},
  tapRoad(sx,sy){const h=W.h,g=h.grid,v=this.tool=='rail'?2:1;const[x,y]=R.pick(sx,sy);if(!g.land(x,y)){toast('Roads go on land');return}const i=y*N+x;
   if(g.road[i]==v){this.eraseAt(sx,sy);this.paintEnd();return}
   const r=this.route(h,[x,y],j=>g.road[j]==v||j==h.exit[1]*N+h.exit[0],v);if(!r||r.length>18){this.paintAt(sx,sy);this.paintEnd();return}
@@ -1297,7 +1318,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   else{const v=t=='rail'?2:1;if(!g.land(x,y)||g.occ[i]||g.road[i]==v)return;g.road[i]=v;g.tree[i]=0;h.pathVer++}
   W.coins-=d.cost;this.painted++;this.paintCost+=d.cost;SFX.crate(this.painted);if(this.painted%2)buzz(6);const p=P(x+.5,y+.5,LZ);W.fx.sparkle(p[0],p[1],3,['#fff','#DCD2C2'])},
  paintEnd(){if(this.freeUsed){toast(`${this.freeUsed} free dredge${this.freeUsed>1?'s':''} used · ${W.freeDig} left`);this.painted-=this.freeUsed;this.renderCards();this.renderInfo()}this.freeUsed=0;this.digMode=null;this.lastPaint=-1;this.warned=0;if(this.erased)toast(`Removed ${this.erased} tile${this.erased>1?'s':''} · +$${-this.paintCost}`);else if(this.painted)toast(`${this.painted} tile${this.painted>1?'s':''} · −$${this.paintCost}`);this.painted=0;this.paintCost=0;this.erased=0;this.erasing=0;this.hud()},
- confirmGhost(){const gh=this.ghost,h=W.h;if(!gh)return;
+ confirmGhost(){const gh=this.ghost,h=W.h;if(!gh)return;this.lastTidy=null;
   if(gh.tidy){const b=gh.b,ref=Math.floor((b.def.cost||0)*.75*b.level);h.remove(b);W.coins+=ref;toast(`Tidied up · +$${fmt(ref)}`);SFX.soft();buzz();const p=P(b.cx(),b.cy(),LZ+10);W.fx.sparkle(p[0],p[1],12,['#fff','#DCD2C2']);this.ghost=null;this.updGhostUI();this.renderCards();return}
   const why=this.canPlace(gh.type,gh.x,gh.y);if(why){toast(why);return}const d=DEFS[gh.type];W.coins-=d.cost;const b=h.add(new Building(gh.type,gh.x,gh.y));b.bounce=1;
   if(['pier','crane','tug'].includes(b.type)&&!b.dock){toast('Hmm, no room for boats here');}
@@ -1379,7 +1400,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    else if(GOODS[k]){for(let i=0;i<3;i++)drawCrate(c,-10+i*10,6-(i==1?10:0),7,GOODS[k])}
    else{const b={cat:'cat',pallet:'packer',hq5:'hq',night:'lantern',bulk:'warehouse',order:'post'}[k];if(b){c.setTransform(1,0,0,1,0,0);c.scale(b=='hq'||b=='warehouse'?.62:1.05,b=='hq'||b=='warehouse'?.62:1.05);const bb=new Building(b,0,0);NID--;bb.bounce=0;const ct=P(bb.w/2,bb.h/2,LZ);c.translate(b=='hq'||b=='warehouse'?103-ct[0]:61-ct[0],b=='hq'||b=='warehouse'?150-ct[1]:84-ct[1]);if(b=='warehouse')bb.items=[{n:4,packed:true},{n:1,col:'#E07A5F'},{n:1,col:'#8FC79A'}];drawBuilding(c,bb,W.h,0,null,true)}}})})},
  openOrder(){const o=W.order;SFX.tap();showModal(`<h2>Pinned Postcard</h2><p class="sub">“Dear Harbor Master, could you send us ${o.need} crates of ${o.good}? We'd be ever so grateful!”</p><div class="wb"><div><b>${o.have}/${o.need}</b>Delivered</div><div><b>$${fmt(o.c)}</b>+ ${o.s} Starlight Shells</div></div><p class="sub">Crates count when they reach the farms or arrive by trade ferry.</p><button class="bt go" style="width:100%" data-close>Will do!</button>`)},
- openMenu(){SFX.tap();showModal(`<h2>Harbor Settings</h2><div class="btns" style="margin-top:10px"><button class="bt" id="mSnd">Sound: ${SFX.muted?'Off':'On'}</button><button class="bt" id="mSave">Save now</button><button class="bt" id="mHelp">How to play</button></div><button class="bt go" id="mNew" style="width:100%;margin-top:10px">🎲 New game · fresh map</button><p class="sub" id="mMsg" style="margin-top:12px">Your harbor saves itself every few seconds.</p><button class="bt" style="width:100%;margin-top:6px" data-close>Close</button>`,()=>{
+ openMenu(){SFX.tap();showModal(`<h2>Harbor Settings</h2><div class="btns" style="margin-top:10px"><button class="bt" id="mSnd">Sound: ${SFX.muted?'Off':'On'}</button><button class="bt" id="mSave">Save now</button><button class="bt" id="mHelp">How to play</button></div><button class="bt" id="mTidy" style="width:100%;margin-top:10px">🧹 Tidy town layout</button>${UI.lastTidy?'<button class="bt" id="mUndo" style="width:100%;margin-top:8px">↩︎ Undo tidy</button>':''}<button class="bt go" id="mNew" style="width:100%;margin-top:10px">🎲 New game · fresh map</button><p class="sub" id="mMsg" style="margin-top:12px">Your harbor saves itself every few seconds.</p><button class="bt" style="width:100%;margin-top:6px" data-close>Close</button>`,()=>{
+  $('#mTidy').onclick=()=>{closeModal();UI.tidyTown();R.center(true)};if($('#mUndo'))$('#mUndo').onclick=()=>{closeModal();UI.undoTidy()};
   $('#mNew').onclick=e=>{const el=e.currentTarget;if(el.dataset.arm){try{localStorage.removeItem('cozyHarborEmpire.v2')}catch(_){}try{Object.assign(W,new WorldManager());W.newGame();W.save();closeModal();UI.tool=null;UI.ghost=null;UI.sel=null;UI.closeSheet&&UI.closeSheet();UI.renderCards&&UI.renderCards();UI.hud();R.center(false);SFX.big();toast('A fresh harbor! You have 10 free dredges to shape the coast')}catch(err){console.warn(err);W.fresh=1;location.reload()}return}el.dataset.arm=1;el.classList.add('red');el.textContent='Tap again — your current harbor will be lost'};
   $('#mSnd').onclick=()=>{SFX.muted=!SFX.muted;$('#mSnd').textContent='Sound: '+(SFX.muted?'Off':'On')};$('#mSave').onclick=()=>{W.save();$('#mMsg').textContent='Saved!'};
   $('#mHelp').onclick=()=>showModal(`<h2>How to play</h2><p>1. Boats dock at piers and crane berths. Tap their bubble to unload crates into storage.</p><p>2. Tap “Ready to Send!” on the HQ or a warehouse to truck crates along roads to the FARMS sign for coins. Bigger batches pay more: 5+ ×1.25, 10+ ×1.5, 15+ ×2.</p><p>3. A packing shed beside a warehouse turns 4 crates into a pallet worth +30%.</p><p>4. Decorations raise Harbor Charm, a tip bonus on every crate. Upgrade the HQ to unlock more.</p><p>5. Open the Sea Map to unlock new harbors and send trade ferries between them.</p><p class="sub">One finger pans, two fingers pinch to zoom. Tap with the road tool to auto-lay a road, drag to paint, drag along a road to remove it. The Dredger shows glowing shoreline you can dig.</p><button class="bt go" style="width:100%" data-close>Got it</button>`);
