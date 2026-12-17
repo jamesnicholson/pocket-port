@@ -715,7 +715,7 @@ class ParticleEffects{
  constructor(){this.p=[]}
  add(o){if(this.p.length<400)this.p.push(Object.assign({t:0,life:1},o))}
  smoke(wx,wy){this.add({k:'smoke',x:wx,y:wy,vx:rnd(2,6),vy:rnd(-14,-9),r:rnd(3,4.5),life:rnd(1.6,2.4)})}
- text(wx,wy,s,col='#5A3A08',fish){this.add({k:'text',x:wx,y:wy,s,col,fish,life:1.6})}
+ text(wx,wy,s,col='#5A3A08',fish){for(let k=0;k<6;k++){const hit=this.p.some(q=>q.k=='text'&&q.t>=0&&q.t<q.life*.7&&Math.abs(q.x-wx)<70&&Math.abs(q.y-wy)<24);if(!hit)break;wy-=26}this.add({k:'text',x:wx,y:wy,s,col,fish,life:1.6})}
  crate(a,b,col,delay=0){this.add({k:'crate',a,b,col,life:.6,t:-delay})}
  sparkle(wx,wy,n=10,cols=['#F2B84B','#fff','#F4A6B7']){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(20,60);this.add({k:'spark',x:wx,y:wy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,col:pick(cols),life:rnd(.5,1)})}}
  update(dt){for(const p of this.p){p.t+=dt;if(p.k=='smoke'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*4}else if(p.k=='spark'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt}else if(p.k=='text')p.y-=22*dt;else if(p.k=='wake'){p.r+=dt*9;p.x+=(p.dx||0)*dt}}this.p=this.p.filter(p=>p.t<p.life)}
@@ -753,7 +753,7 @@ class WorldManager{
  tierUp(){const k=this.tier();if(this._tier==null){this._tier=k;return}if(k>this._tier){this._tier=k;const T=TIERS[k],h=this.h,hq=h.hq;SFX.seq([523,659,784,1047],.09);buzz(30);
    if(hq){const p=P(hq.cx(),hq.cy(),LZ+60);this.fx.sparkle(p[0],p[1],30,['#F2B84B','#fff','#8FC79A','#F4A6B7']);this.fx.text(p[0],p[1]-20,`${T[2]} ${T[1]}!`,'#2E7D6B')}
    toast(`Your town grew into a ${T[1]} ${T[2]} — new: ${TIER_PERKS[k]}`,'star');if(UI.renderCards)UI.renderCards();this.save()}}
- earn(n,wx,wy,h){this.coins+=n;this.dayIncome+=n;this.earned=(this.earned||0)+n;this.tierUp();if(h===this.h&&wx!=null){this.fx.text(wx,wy,'+$'+fmt(n));const[sx,sy]=R.ws(wx,wy);if(sx>-20&&sx<R.W+20&&sy>-20&&sy<R.H+20)R.flyCoins(sx,sy,n)}}
+ earn(n,wx,wy,h,lab){this.coins+=n;this.dayIncome+=n;this.earned=(this.earned||0)+n;this.tierUp();if(h===this.h&&wx!=null){if(lab)this.fx.text(wx,wy,lab.s+'  +$'+fmt(n),'#2E7D6B',lab.fish);else this.fx.text(wx,wy,'+$'+fmt(n));const[sx,sy]=R.ws(wx,wy);if(sx>-20&&sx<R.W+20&&sy>-20&&sy<R.H+20)R.flyCoins(sx,sy,n)}}
  sticker(k){if(!this.stickers[k]){this.stickers[k]=1;const s=STICKERS.find(s=>s[0]==k);if(s)toast('New sticker: '+s[1]+'!');SFX.big()}}
  newOrder(){const un=this.harbors.filter(h=>h.unlocked),h=pick(un),need=6+4*un.length+rint(0,4);this.order={gk:h.def.gk,good:h.def.good,need,have:0,c:need*45,s:2+un.length}}
  update(dt){
@@ -884,7 +884,7 @@ class WorldManager{
   else if(first)toast(`New fish for your collection: ${F.n}! (${F.r})`,'fish:'+sp);return true}
  reel(h,s){if(s.state!='fishing')return;if(this.time-(s.reelT||0)<.35)return;s.reelT=this.time;const need=this.catchTime(h,s);s.fishT=(s.fishT||0)+1.7;s.bounce=.3;if(s.fishT>=need){if(!this.catchFish(h,s,true))SFX.soft()}else{SFX.note(rnd(420,560),0,.12,.2);buzz(5)}}
  sellCatch(h,s,tapped){const c=s.crates.shift();if(!c)return false;const v=Math.round(c.v*(s.quick?1.1:1));s.moved++;s.unlT=0;const j=h.byId(s.berth);if(j){j.anim=1.2;j.bounce=.35}
-  const p=P(s.x,s.y,LZ+16);this.earn(v,p[0],p[1],h);if(h===this.h){this.fx.text(p[0],p[1]-16,(c.gold?'Golden ':'')+((FISHK[c.sp]||{n:'Fish'}).n)+' sold','#2E7D6B',c.sp);if(tapped){SFX.coin();buzz(6)}}return true}
+  const p=P(s.x,s.y,LZ+16);this.earn(v,p[0],p[1],h,{s:(c.gold?'Golden ':'')+((FISHK[c.sp]||{n:'Fish'}).n),fish:c.sp});if(h===this.h&&tapped){SFX.coin();buzz(6)}return true}
 
  goal(){return GOALS[this.goalI||0]||null}
  checkGoal(h){let g=this.goal();while(g&&g.done(h)){const[c,sh]=g.r;if(!this._goalSkip){this.coins+=c;this.shells+=sh;const hq=h.hq,q=hq?P(hq.cx(),hq.cy(),LZ+60):P(N/2,N/2,LZ);this.fx.sparkle(q[0],q[1],28,['#F2B84B','#fff','#8FC79A','#F4A6B7']);SFX.seq([659,784,988,1319],.08);buzz([10,40,10]);
