@@ -242,6 +242,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #postcard .go:active{transform:scale(.94)}
 #toasts{z-index:35}
 #toasts{transition:top .35s cubic-bezier(.34,1.3,.5,1)}
+
+.wbk{position:relative;text-align:center;padding-top:6px}
+.wbsun{width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#FFE7A8 0 38%,rgba(255,231,168,0) 39%),radial-gradient(circle,#FFF3D1 0,#FCE3B0 60%,rgba(252,227,176,0) 71%);position:relative}
+.wbsun::after{content:"";position:absolute;left:6px;right:6px;bottom:14px;height:12px;border-radius:0 0 30px 30px;background:linear-gradient(#8ED8D8,#4DA6C9);clip-path:polygon(0 30%,12% 0,25% 30%,38% 0,50% 30%,62% 0,75% 30%,88% 0,100% 30%,100% 100%,0 100%)}
+.wbk h2{margin:2px 0 2px}
+.wbsub{margin:0;color:var(--ink2);font-weight:700;font-size:14px}.wbsub b{color:var(--ink)}
+.wbtot{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 10px}
+.wbtot b{font-size:34px;font-weight:900;color:#2E7D6B;letter-spacing:-.5px}.wbtot .coin{width:30px;height:30px;font-size:17px}
+.wbfish{background:linear-gradient(#E6F4F8,#F3EBDD);border-radius:18px;padding:10px 10px 12px;margin:0 0 10px}
+.wbfish p{margin:0 0 8px;font-size:12px;font-weight:900;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.wbfish>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.wbfish span{position:relative;display:flex;align-items:center;gap:2px;background:#FFFDF7;border-radius:999px;padding:3px 9px 3px 4px;box-shadow:0 2px 6px rgba(60,40,20,.08);font-weight:900;font-size:13px}
+.wbfish img{width:30px;height:auto}.wbfish i{font-style:normal}.wbfish span.more{padding:6px 10px;color:var(--ink2)}
+.wbfish span.nw{box-shadow:0 0 0 2px #F2B84B}.wbfish em{position:absolute;top:-8px;right:-6px;background:#F2B84B;color:#fff;font-style:normal;font-size:9px;padding:1px 5px;border-radius:8px}
+.wbrows{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.wbr{display:flex;align-items:center;gap:10px;background:#F6EFE3;border-radius:14px;padding:8px 12px;text-align:left;font-weight:800;font-size:14px}
+.wbr .wbi{font-size:18px}.wbr .wbx{flex:1}.wbr b{font-weight:900}.wbr small{font-weight:700;color:var(--ink2)}
+.wbgo{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;padding:14px}.wbgo .coin{width:20px;height:20px;font-size:12px}
 </style>
 </head>
 <body>
@@ -934,14 +952,21 @@ class WorldManager{
   if(sec<60){return}
   let cafe=0,boats=0;for(const h of this.harbors){if(!h.unlocked)continue;for(const b of h.buildings){if(b.def.drip){const add=Math.min(b.def.drip[1]*b.level-b.coins,sec*b.def.drip[0]*b.level*(1+h.charm()/100));b.coins+=Math.max(0,add);cafe+=Math.floor(b.coins)}if(b.build){b.build.t-=sec}}
    let n=Math.floor(sec/14);for(const b of h.freeBerths()){if(n--<=0)break;const kind=this.kindFor(b);h.ships.push(new Ship({kind,state:'docked',berth:b.id,x:b.dock[0]+.5,y:b.dock[1]+.5,crates:this.cargo(h,kind,b),dockT:20}));boats++}}
-  let fish=0,fishV=0;const fsec=Math.min(sec,4*3600);for(const h of this.harbors){if(!h.unlocked)continue;for(const s of h.ships){if(!s.own)continue;const trips=Math.floor(fsec/90),n=Math.round(trips*this.boatCap(h,s)*.25);for(let k=0;k<n;k++){const sp=rollFish(null,s.kind=='mytrawler',s.kind=='mytrawler'?1.6:1),F=FISHK[sp],v=rint(...F.v);fishV+=v;logFish(sp,v)}fish+=n}}
+  let fish=0,fishV=0,tally={},newSp=[],nBoats=0;const fsec=Math.min(sec,4*3600);for(const h of this.harbors){if(!h.unlocked)continue;for(const s of h.ships){if(!s.own)continue;nBoats++;const trips=Math.floor(fsec/90),n=Math.round(trips*this.boatCap(h,s)*.25);for(let k=0;k<n;k++){const sp=rollFish(null,s.kind=='mytrawler',s.kind=='mytrawler'?1.6:1),F=FISHK[sp],v=rint(...F.v);fishV+=v;if(logFish(sp,v))newSp.push(sp);tally[sp]=(tally[sp]||0)+1}fish+=n}}
   this.awayFish=fishV;
   let fer=0;for(const f of this.ferries){f.t-=sec;if(f.t<=0)fer++}
   this.dayT=(this.dayT+sec/DAY)%1;
   const hrs=Math.floor(sec/3600),mins=Math.floor(sec%3600/60);
-  setTimeout(()=>showModal(`<h2>Welcome back!</h2><p class="sub">You were away ${hrs?hrs+'h ':''}${mins}m. The harbor kept the kettle warm.</p>
-   <div class="wb">${fish?`<div><b>$${fmt(fishV)}</b>${fish} fish caught by your boats</div>`:''}${cafe?`<div><b>$${fmt(cafe)}</b>Shop coins ready</div>`:''}${boats?`<div><b>${boats}</b>Boat${boats>1?'s':''} waiting at your docks</div>`:''}${vans?`<div><b>+$${fmt(vans)}</b>Deliveries finished</div>`:''}${fer?`<div><b>${fer}</b>Ferries arrived</div>`:''}</div>
-   <button class="bt go" style="width:100%" id="collectAll">${cafe+fishV?`Collect $${fmt(cafe+fishV)}`:'Back to the harbour'}</button>`,()=>{$('#collectAll').onclick=()=>{let got=this.awayFish||0;this.coins+=got;this.awayFish=0;for(const h of this.harbors)for(const b of h.buildings)if(b.def.drip){const c=Math.floor(b.coins);got+=c;this.coins+=c;b.coins=0}if(got){SFX.coin();buzz(25)}else SFX.tap();closeModal();this.save()}}),400)}
+  const ago=hrs?`${hrs} h${mins?` ${mins} min`:''}`:`${Math.max(1,mins)} min`,tot=cafe+fishV,sps=Object.keys(tally).sort((a,b)=>tally[b]-tally[a]);
+  const row=(ic,t,v)=>`<div class="wbr"><span class="wbi">${ic}</span><span class="wbx">${t}</span><b>${v}</b></div>`;
+  const rows=(cafe?row('☕','Shops and cafés','$'+fmt(cafe)):'')+(vans?row('🚚','Deliveries finished','+$'+fmt(vans)+' <small>paid</small>'):'')+(boats?row('⛴️',`Visiting boat${boats>1?'s':''} waiting`,boats):'')+(fer?row('🛳️','Ferries arrived',fer):'');
+  setTimeout(()=>showModal(`<div class="wbk"><div class="wbsun"></div>
+   <h2>Welcome back!</h2><p class="wbsub">You were away <b>${ago}</b>${fish?` · your boat${nBoats>1?'s':''} kept fishing`:''}</p>
+   ${tot?`<div class="wbtot"><span class="coin">$</span><b>+$${fmt(tot)}</b></div>`:''}
+   ${fish?`<div class="wbfish"><p>${fish} fish caught</p><div>${sps.slice(0,6).map(k=>`<span class="${newSp.includes(k)?'nw':''}"><img src="${fishIcon(k)}" alt=""><i>×${tally[k]}</i>${newSp.includes(k)?'<em>New</em>':''}</span>`).join('')}${sps.length>6?`<span class="more">+${sps.length-6}</span>`:''}</div></div>`:''}
+   ${rows?`<div class="wbrows">${rows}</div>`:''}
+   ${!tot&&!rows?`<p class="wbsub" style="margin:14px 0">All quiet. The harbour is ready when you are.</p>`:''}
+   <button class="bt go wbgo" id="collectAll">${tot?`Collect <span class="coin">$</span> ${fmt(tot)}`:'Back to the harbour'}</button></div>`,()=>{$('#collectAll').onclick=()=>{let got=this.awayFish||0;this.coins+=got;this.awayFish=0;for(const h of this.harbors)for(const b of h.buildings)if(b.def.drip){const c=Math.floor(b.coins);got+=c;this.coins+=c;b.coins=0}if(got){SFX.coin();buzz(25)}else SFX.tap();closeModal();this.save()}}),400)}
 }
 const nameOf=(b,h)=>b.type=='proc'?h.def.proc:b.type=='tree'?(h.def.tree=='palm'?'Palm Tree':'Pine Tree'):b.def.name;
 function chimney(b){if(b.type=='hq')return P(b.x+1.45,b.y+.75,LZ+30+b.level*4+18);if(b.type=='cafe')return P(b.x+.7,b.y+.35,LZ+34);if(b.type=='proc')return P(b.x+1.6,b.y+.5,LZ+58);if(b.type=='bakery')return P(b.x+.72,b.y+.35,LZ+40);if(b.type=='inn')return P(b.x+1.45,b.y+.55,LZ+66);if(b.type=='tug'&&b.dock)return P(b.dock[0]+.5,b.dock[1]+.5,26);return null}
