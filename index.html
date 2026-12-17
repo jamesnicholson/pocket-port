@@ -240,6 +240,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .toast{pointer-events:auto;cursor:pointer}
 #postcard .go{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:999px;background:#2E7D6B;color:#fff;font-size:11px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
 #postcard .go:active{transform:scale(.94)}
+#toasts{z-index:35}
 </style>
 </head>
 <body>
@@ -853,7 +854,7 @@ class WorldManager{
   const first=logFish(sp,s.crates[s.crates.length-1].v);
   if(h===this.h){const p=P(s.x,s.y,LZ+12);this.fx.sparkle(p[0],p[1],tapped||rare?12:6,['#fff',F.col,gold?'#F2C14E':F.bel]);this.fx.text(p[0],p[1]-12,(gold?'Golden ':'')+F.n+(rare?'! ✨':''),rare||gold?'#B5781E':'#2E7D6B',sp);SFX.note(rnd(620,880),0,.2,tapped?.35:.22);if(rare)SFX.seq([784,988,1319],.06);if(tapped)buzz(8);
    if(first)toast(`New fish for your collection: ${F.n}! (${F.r})`,'fish:'+sp)}
-  else if(first)this._newFish=sp;return true}
+  else if(first)toast(`New fish for your collection: ${F.n}! (${F.r})`,'fish:'+sp);return true}
  reel(h,s){if(s.state!='fishing')return;if(this.time-(s.reelT||0)<.35)return;s.reelT=this.time;if(!this.catchFish(h,s,true)){SFX.soft()}}
  sellCatch(h,s,tapped){const c=s.crates.shift();if(!c)return false;const v=Math.round(c.v*(s.quick?1.1:1));s.moved++;s.unlT=0;const j=h.byId(s.berth);if(j){j.anim=1.2;j.bounce=.35}
   const p=P(s.x,s.y,LZ+16);this.earn(v,p[0],p[1],h);if(h===this.h){this.fx.text(p[0],p[1]-16,(c.gold?'Golden ':'')+((FISHK[c.sp]||{n:'Fish'}).n)+' sold','#2E7D6B',c.sp);if(tapped){SFX.coin();buzz(6)}}return true}
@@ -1118,7 +1119,7 @@ const TIER_PERKS=['','cottages by your roads','🚂 Mini Rail & Train Station ·
 const built=(h,t,lv=1)=>h.buildings.some(b=>b.type==t&&!b.build&&b.level>=lv);
 const GOALS=[
  {t:'Build the Harbour Master',why:'Your catch gets a home, and the build menu opens up',r:[0,2],done:h=>built(h,'hq'),prog:h=>[Math.min(W.coins,DEFS.hq.cost),DEFS.hq.cost,'$'],tool:'hq'},
- {t:'Send your first crates to the farms',why:'Tap the Harbour Master, then “Send”: vans pay more than the jetty',r:[60,0],done:h=>(W.sent||0)>=1,prog:h=>[W.sent||0,1],look:'hq'},
+ {t:'Send your first crates to the farms',get why(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'First lay a road from the Harbour Master to the FARMS sign, then tap the Harbour Master and “Send”':'Tap the Harbour Master, then “Send”: vans pay more than the jetty'},r:[60,0],done:h=>(W.sent||0)>=1,prog:h=>[W.sent||0,1],get tool(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'road':undefined},look:'hq'},
  {t:'Build a Boat Builder',why:'So you can build more boats of your own',r:[100,0],done:h=>built(h,'boatyard'),prog:h=>[Math.min(W.coins,DEFS.boatyard.cost),DEFS.boatyard.cost,'$'],tool:'boatyard'},
  {t:'Upgrade your jetty to level 2',why:'Each jetty level adds a berth for one more boat',r:[80,0],done:h=>built(h,'jetty',2),prog:h=>{const c=Math.round(DEFS.jetty.cost*2.2);return[Math.min(W.coins,c),c,'$']},look:'jetty'},
  {t:'Build a second fishing boat',why:'Tap the Boat Builder and order a Fishing Boat',r:[120,1],done:h=>h.ships.filter(s=>s.own).length>=2,prog:h=>[h.ships.filter(s=>s.own).length,2],look:'boatyard'},
@@ -1851,7 +1852,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     if(d.mv){const tx=Math.min(d.dx,12),ty=Math.min(d.dy,10);pc.style.transform=`translate(${tx}px,${ty}px) rotate(${-3+tx*.06}deg)`;pc.style.opacity=String(Math.max(.35,1-Math.max(-tx,-ty,0)/140))}});
    const up=e=>{if(!d)return;const m=d.mv,dx=d.dx,dy=d.dy;d=null;pc.classList.remove('drag');pc.style.opacity='';if(!m)return;pc._sw=1;setTimeout(()=>pc._sw=0,50);if(dx<-45||dy<-35)set(true);else pc.style.transform=''};
    pc.addEventListener('pointerup',up);pc.addEventListener('pointercancel',up);if(!wr.classList.contains('mini'))setTimeout(()=>startAuto(9000),1500)}
-  $('#postcard').onclick=e=>{if($('#postcard')._sw)return;const gl=W.goal();if(gl&&!(e.target&&e.target.closest&&e.target.closest('.go'))){this.pcTuck&&this.pcTuck();SFX.tap();return}setTimeout(()=>this.pcTuck&&this.pcTuck(),250);if(gl){SFX.tap();const h=W.h;if(gl.tool){this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
+  $('#postcard').onclick=e=>{if($('#postcard')._sw)return;const gl=W.goal();if(gl&&!(e.target&&e.target.closest&&e.target.closest('.go'))){this.pcTuck&&this.pcTuck();SFX.tap();return}setTimeout(()=>this.pcTuck&&this.pcTuck(),250);if(gl){SFX.tap();const h=W.h;if(gl.tool){if(gl.tool=='road')toast(gl.why,'info');this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
  },
  openDrawer(o){$('#drawer').classList.toggle('open',o);$('#buildBtn').style.display=o?'none':'';if(o){this.closeSheet();this.renderCards()}else{this.selectTool(null)}},
  renderCards(){const h=W.h;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat==this.cat));
@@ -1894,6 +1895,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    const ff=R.tileAtF(sx,sy,h.grid.z(x,y)||LZ),ox=d.w>1?Math.round(ff[0]-d.w/2):x,oy=d.h>1?Math.round(ff[1]-d.h/2):y;const why=this.canPlace(this.tool,ox,oy);this.ghost={type:this.tool,x:ox,y:oy,ok:!why,why};
    if(d.place=='shore'&&!why){const tb={x:ox,y:oy};const dk=h.dockFor(tb);this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-ox,dk[1]-oy]:[1,0]}
    if(why)toast(why);this.updGhostUI();SFX.tap();return}
+  if(h.exit){const[ex,ey]=h.exit,ez=h.grid.z(ex,ey)||LZ,[px,py]=R.ws(...P(ex+.75,ey+.3,ez+16));if(Math.hypot(px-sx,py-sy)<28){const st=h.storages(),ok=st.length&&st.some(b=>h.roadPath(b));SFX.tap();buzz(8);const q=P(ex+.75,ey+.3,ez+26);W.fx.sparkle(q[0],q[1],8,['#C89B6D','#fff']);
+    toast(ok?'🌾 Farms sign: your road reaches it. Vans bring crates here to sell.':!st.length?'🌾 Farms sign: vans sell your crates here. Build the Harbour Master first, then lay a road from it to this sign.':'🌾 Farms sign: lay a road from your Harbour Master or warehouse to this sign so vans can sell your crates.','info');return}}
   for(const m of h.marks||[]){if(m.done)continue;const g=h.grid,z=g.land(m.x,m.y)?g.z(m.x,m.y):0;const[px,py]=R.ws(...P(m.x+.5,m.y+.5,z+8));if(Math.hypot(px-sx,py-sy)<30){const M=MARKS[m.k];m.done=1;const p=P(m.x+.5,m.y+.5,z+20);if(M.give[0])W.earn(M.give[0],p[0],p[1],h);if(M.give[1]){W.shells+=M.give[1];R.flyCoins&&R.flyCoins(px,py,M.give[1],'shell')}W.fx.sparkle(p[0],p[1],18,['#F2C14E','#fff','#8ED8D8']);SFX.seq([659,880,1175],.07);buzz([10,30,10]);
     toast(`${M.n}: ${M.msg}${M.give[0]?' +$'+M.give[0]:''}${M.give[1]?' +'+M.give[1]+' 🐚':''}`,'star');W.found=(W.found||0)+1;W.save();this.hud();return}}
   for(const s of h.ambient){const[px,py]=R.ws(...P(s.x,s.y,8));if(Math.hypot(px-sx,py-sy)<30){s.bounce=1;if(s.tipT<=0){s.tipT=40;const p=P(s.x,s.y,30);W.earn(rint(2,6),p[0],p[1],h);SFX.tap();buzz(8);W.fx.sparkle(p[0],p[1],6,['#F4A6B7','#fff'])}else SFX.soft();return}}
@@ -2033,7 +2036,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#hName').textContent=W.h.def.name;let att=0;W.harbors.forEach((h,i)=>{if(h.unlocked&&i!=W.active)att+=h.attention()});$('#hBadge').textContent=att||'';$('#mapBadge').textContent=att||'';
   $('#pSpeed').textContent=W.speed?W.speed+'x':'❚❚';$('#streak').textContent=W.streak;const tide=W.tideHigh()>.5?'High':'Low';$('#timeTx').textContent=W.phase()+' · '+tide;drawTimeIcon();
   const o=W.order,gl=W.goal();if(gl){const h=W.h,pr=gl.prog?gl.prog(h):[gl.done(h)?1:0,1],money=pr[2]=='$',rw=gl.r;
-   $('#postcard').innerHTML=`<h4>🎯 Challenge ${W.goalI+1} of ${GOALS.length}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go" role="button">${gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
+   $('#postcard').innerHTML=`<h4>🎯 Challenge ${W.goalI+1} of ${GOALS.length}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go" role="button">${gl.tool=='road'?'Lay a road ›':gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
   {const gl=W.goal(),o2=W.order;let ic='',pc=0,tx='';if(gl){const pr=gl.prog?gl.prog(W.h):[gl.done(W.h)?1:0,1];ic='🎯';pc=pr[0]/pr[1];tx=pr[2]=='$'?`$${fmt(pr[0])}/$${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}else if(o2){ic='📮';pc=o2.have/o2.need;tx=`${o2.have}/${o2.need}`}
    const key=(gl?'g'+W.goalI:'o'+(o2&&o2.need+o2.good));const wr=$('#pcWrap');if(this._pcKey&&this._pcKey!==key){if(wr.classList.contains('mini')){this.pcPeek&&this.pcPeek()}{const pcd=$('#postcard');pcd.classList.remove('pop');void pcd.offsetWidth;pcd.classList.add('pop')}}this._pcKey=key;
    $('#pcMini').innerHTML=`<span>${ic}</span><i class="mb"><i style="width:${Math.round(Math.min(1,pc)*100)}%"></i></i><span>${tx}</span>`;wr.hidden=!ic}
