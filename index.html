@@ -310,6 +310,7 @@ const $=s=>document.querySelector(s);
 const PACE={
  unloadEvery:1.05,   // seconds per crate while a boat unloads on its own
  helperEvery:1.5,    // seconds per crate when a Post Office helper unloads
+ moor:5,            // seconds a boat takes to tie up before you can unload it
  quickDock:10,       // start unloading within this many seconds of docking for +10% value
  goldChance:.08,     // chance a crate is a golden crate (worth 3x)
  comboGap:.75,       // seconds between taps that keep a hurry-combo going
@@ -683,7 +684,7 @@ class Harbor{
  attention(){return this.ships.filter(s=>s.state=='docked'&&s.crates.length).length+(this.cafeReady()>=10?1:0)+this.storages().filter(b=>b.used()>=b.cap()).length}
  save(){const g=this.grid,t=[];for(let i=0;i<N*N;i++)t.push(g.t[i]|g.tree[i]<<2|g.road[i]<<3|g.e[i]<<5|g.home[i]<<7);
   return{id:this.id,hqSpot:this.hqSpot,marks:this.marks,rocks:this.rocks,wild:this.wild,farm:Math.min(12,(this.farm||0)+this.vehicles.reduce((a,v)=>a+(v.back?v.goods||0:0),0)+this.ships.reduce((a,v)=>a+(v.deck||0),0)),unlocked:this.unlocked,exit:this.exit,t:t.join(','),b:this.buildings.map(b=>b.save()),
-   s:this.ships.filter(s=>s.own||s.state=='docked'||s.state=='anchored').map(s=>({kind:s.kind,state:s.state,berth:s.berth,crates:s.crates,x:s.x,y:s.y,...(s.own?{own:1,home:s.home,hd:s.hd,total:s.total,moved:s.moved,shoal:s.shoal?[s.shoal.x,s.shoal.y]:null,fishT:s.fishT||0}:{})})),
+   s:this.ships.filter(s=>s.own||s.state=='docked'||s.state=='anchored').map(s=>({kind:s.kind,state:s.state,berth:s.berth,crates:s.crates,x:s.x,y:s.y,...(s.own?{own:1,waitTap:s.waitTap||0,home:s.home,hd:s.hd,total:s.total,moved:s.moved,shoal:s.shoal?[s.shoal.x,s.shoal.y]:null,fishT:s.fishT||0}:{})})),
    shoals:(this.shoals||[]).map(sh=>({x:sh.x,y:sh.y,n:sh.n,max:sh.max,reT:sh.reT||0,sp:sh.sp,deep:sh.deep})),
    transit:this.vehicles.filter(v=>!v.back).map(v=>({items:v.items,train:v.train,depot:v.depot}))}}
  load(o){const g=this.grid;this.unlocked=o.unlocked;this.exit=o.exit;o.t.split(',').forEach((v,i)=>{v=+v;g.t[i]=v&3;g.tree[i]=v>>2&1;g.road[i]=v>>3&3;g.e[i]=v>>5&3;g.home[i]=v>>7&1});this.farm=o.farm||0;this.hqSpot=o.hqSpot;this.marks=o.marks;this.rocks=o.rocks;this.wild=o.wild;g.refreshShore();
@@ -742,7 +743,7 @@ class WorldManager{
   const hq=h.hq;if(hq){h.hqSpot=[hq.x,hq.y];h.remove(hq)}h.noHQ=1;const piers=h.buildings.filter(b=>b.type=='pier');piers.slice(1).forEach(b=>h.remove(b));
   if(piers[0]){const j=piers[0];j.type='jetty';j.dock=h.dockFor(j);if(j.dock)j.dir=[j.dock[0]-j.x,j.dock[1]-j.y]}
   this.dockStarter(h);this.newOrder()}
- dockStarter(h){const p=h.buildings.find(b=>b.type=='jetty')||h.buildings.find(b=>b.type=='pier');if(!p||!p.dock)return;const own=p.type=='jetty';const s=new Ship({kind:own?'myboat':'fishing',own:own?1:0,home:p.id,state:'docked',berth:p.id,x:p.dock[0]+.5,y:p.dock[1]+.5,crates:[{v:16,type:'fish',n:1},{v:14,type:'fish',n:1}],total:2,moved:0,dockT:0});h.ships.push(s)}
+ dockStarter(h){const p=h.buildings.find(b=>b.type=='jetty')||h.buildings.find(b=>b.type=='pier');if(!p||!p.dock)return;const own=p.type=='jetty';const s=new Ship({kind:own?'myboat':'fishing',own:own?1:0,home:p.id,state:'docked',berth:p.id,x:p.dock[0]+.5,y:p.dock[1]+.5,crates:own?[]:[{v:16,type:'fish',n:1},{v:14,type:'fish',n:1}],total:own?0:2,moved:0,dockT:own?99:0,waitTap:own?1:0});h.ships.push(s)}
  night(){const d=this.dayT;return d<.05?1-d/.05:d<.62?0:d<.72?(d-.62)/.1:1}
  golden(){const d=this.dayT;return d<.48?0:d<.58?(d-.48)/.1:d<.66?1:d<.74?1-(d-.66)/.08:0}
  phase(){const d=this.dayT;return d<.05?'Dawn':d<.48?(this.weather=='sunny'?'Sunny':this.weather=='cloudy'?'Cloudy':'Drizzle'):d<.68?'Golden':'Night'}
@@ -825,7 +826,7 @@ class WorldManager{
   else if(s.state=='fishing'){s.moving=false;s.hd=(s.hd||0)+Math.sin(this.time*.8+s.phase)*.25*dt;s.fishT+=dt;
    if(s.fishT>=this.catchTime(h,s))this.catchFish(h,s,false);const sh=s.shoal;if(s.crates.length>=this.boatCap(h,s)||!sh||sh.n<=0){if(s.crates.length)this.goHome(h,s);else this.goFish(h,s)}}
   else if(s.state=='arriving'){if(this.moveAlong(s,dt,s.def.speed)){s.state='docked';s.dockT=0;s.bounce=1;if(s.own)this.slotBoat(h,s);const b=h.byId(s.berth);if(b){const sx=(b.x-s.x+.5)-(b.y-s.y+.5);if(Math.abs(sx)>.1)s.face=sx>0?1:-1}}}
-  else if(s.state=='docked'){s.moving=false;s.dockT+=dt;{const b=h.byId(s.berth);if(b&&b.dir){const a=Math.atan2(b.dir[1],b.dir[0]),a1=a+Math.PI/2,a2=a-Math.PI/2;this.settle(s,Math.abs(angDiff(a1,s.hd||0))<Math.abs(angDiff(a2,s.hd||0))?a1:a2,dt)}}if(s.unl&&s.crates.length){s.unlT+=dt;if(s.unlT>=(s.auto?PACE.helperEvery:PACE.unloadEvery))this.moveCrate(h,s,false)}if(s.dockT>45&&s.dockT-dt<=45&&this.streak>0)this.streak--;if(!s.crates.length){s.unl=0;if(this.canLoad(h,s)&&(s.loadWait=(s.loadWait||0)+dt)<40){s.leaveT=0}else{s.leaveT+=dt;if(s.leaveT>(s.deck?2:1.4)){this.exportTo(h,s);this.sendAway(s,h)}}}}
+  else if(s.state=='docked'){s.moving=false;s.dockT+=dt;{const b=h.byId(s.berth);if(b&&b.dir){const a=Math.atan2(b.dir[1],b.dir[0]),a1=a+Math.PI/2,a2=a-Math.PI/2;this.settle(s,Math.abs(angDiff(a1,s.hd||0))<Math.abs(angDiff(a2,s.hd||0))?a1:a2,dt)}}if(s.unl&&s.crates.length){s.unlT+=dt;if(s.unlT>=(s.auto?PACE.helperEvery:PACE.unloadEvery))this.moveCrate(h,s,false)}if(s.dockT>45&&s.dockT-dt<=45&&this.streak>0)this.streak--;if(!s.crates.length&&s.waitTap){s.unl=0;s.leaveT=0}else if(!s.crates.length){s.unl=0;if(this.canLoad(h,s)&&(s.loadWait=(s.loadWait||0)+dt)<40){s.leaveT=0}else{s.leaveT+=dt;if(s.leaveT>(s.deck?2:1.4)){this.exportTo(h,s);this.sendAway(s,h)}}}}
   else if(s.state=='leaving'){if(this.moveAlong(s,dt,s.def.speed*1.1))s.gone=1}
   else if(s.state=='anchored'){s.moving=false;s.dockT+=dt;s.hd=(s.hd||0)+Math.sin(this.time*.3+s.phase)*.12*dt;if(Math.random()<dt){const free=h.freeBerths().filter(b=>s.wantKind!='sail'||b.type=='crane');if(free.length){const b=free[0];const path=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),b.dock[0],b.dock[1]);if(path){s.state='arriving';s.berth=b.id;s.path=path;s.pi=0;s.kind=this.kindFor(b);s.crates=this.cargo(h,s.kind,b)}}}}
   if(s.bounce>0)s.bounce=Math.max(0,s.bounce-dt*2.5);
@@ -866,6 +867,7 @@ class WorldManager{
   const open=c=>[[1,0],[-1,0],[0,1],[0,-1]].every(([dx,dy])=>g.water(c[0]+dx,c[1]+dy));
   let pool=all.filter(c=>c[2]>=4&&open(c));if(!pool.length)pool=all.filter(c=>c[2]>=2);if(!pool.length)return;
   const[x,y]=pick(pool),n=rint(6,10),deep=g.wd[y*N+x]>=4;h.shoals.push({x,y,n,max:n,ph:Math.random()*6,sp:shoalSpecies(deep),deep:deep?1:0})}
+ startFishing(h,s){if(!s.waitTap)return;s.waitTap=0;s.bounce=1;SFX.seq([523,659,784],.07);buzz(10);const p=P(s.x,s.y,LZ+30);this.fx.sparkle(p[0],p[1],14,['#fff','#7FB8E0','#F2B84B']);this.fx.text(p[0],p[1]-14,'Off to fish! 🎣','#2E7D6B');this.goFish(h,s);this.save()}
  goFish(h,s){s.slot=0;const opts=(h.shoals||[]).filter(sh=>sh.n>0&&h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sh.x,sh.y));s.berth=s.home;if(!opts.length){s.state='docked';s.leaveT=-3;return}
   opts.sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y));const sh=opts[Math.random()<.7?0:Math.min(1,opts.length-1)];
   const path=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sh.x,sh.y);if(!path){s.state='docked';s.leaveT=-3;return}
@@ -894,8 +896,9 @@ class WorldManager{
  /* --- cargo chain --- */
  unload(h,s,auto=false){if(s.state!='docked'||!s.crates.length)return false;const st=h.storages().filter(b=>b.used()<b.cap());if(h.storages().length&&!st.length){if(!auto){toast('Storage is full — send some crates first!');SFX.soft()}return false}
   if(s.unl){if(!auto)this.hurry(h,s);return true}
-  s.unl=1;s.unlT=0;s.auto=auto;s.total=s.crates.length;s.moved=0;s.quick=!auto&&s.dockT<PACE.quickDock;
-  if(!auto&&s.dockT<12){this.streak=Math.min(10,this.streak+1);this.taps++;if(this.taps%5==0){this.shells++;toast('Cozy streak! +1 Starlight Shell')}}
+  if(s.dockT<PACE.moor)return false;
+  s.unl=1;s.unlT=0;s.auto=auto;s.total=s.crates.length;s.moved=0;s.quick=0;
+  if(!auto&&s.dockT<PACE.moor+8){this.streak=Math.min(10,this.streak+1);this.taps++;if(this.taps%5==0){this.shells++;toast('Cozy streak! +1 Starlight Shell')}}
   if(s.quick&&h===this.h){const p=P(s.x,s.y,40);this.fx.text(p[0],p[1]-14,'Quick dock +10%','#2E7D6B')}
   this.sticker(s.kind);s.bounce=1;s.leaveT=0;this.moveCrate(h,s,!auto);return true}
  moveCrate(h,s,tapped){if(!h.storages().length)return this.sellCatch(h,s,tapped);const t=h.storages().find(b=>b.used()<b.cap());if(!t){s.blocked=1;return false}s.blocked=0;const c=s.crates.shift();if(!c)return false;
@@ -1725,7 +1728,9 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
   else if(W.canLoad(h,s)){const cap=W.deckCap(s);add(p[0],p[1],{icon:'crate',label:`Load ${farmOf(h).e} ${s.deck||0}/${cap}`,ring:'#8FC79A',hot:1,prog:(s.deck||0)/cap},()=>W.loadGood(h,s),'L'+s.id)}
   else if(s.state=='docked'&&s.crates.length){const full=h.storages().length&&!h.storages().some(b=>b.used()<b.cap());if(full)add(p[0],p[1],{icon:'z',label:'📦🚫',bg:'#F3EBDD',still:1},()=>toast('Every warehouse is full — tap Ready to Send first'));
    else if(s.unl)add(p[0],p[1],{icon:'crate',label:`Unload ${s.crates.length}`,ring:'#F2B84B',prog:s.moved/Math.max(1,s.total),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'🔥 x'+(W.combo+1):null},()=>W.hurry(h,s),'s'+s.id);
-   else{const g=s.crates.some(c=>c.gold);add(p[0],p[1],{icon:'crate',label:(s.dockT<PACE.quickDock?'❗':'😴')+(g?'✨':''),ring:g?'#F2C14E':'#F2B84B',hot:1,sub:s.dockT<PACE.quickDock?'⚡+10% '+Math.ceil(PACE.quickDock-s.dockT)+'s':null},()=>W.unload(h,s),'s'+s.id)}}
+   else if(s.dockT<PACE.moor)add(p[0],p[1],{icon:'clock',label:`⚓ ${Math.ceil(PACE.moor-s.dockT)}s`,ring:'#A9B4BC',prog:s.dockT/PACE.moor,sub:'Tying up…',wob:1},null,'m'+s.id);
+   else{const g=s.crates.some(c=>c.gold);add(p[0],p[1],{icon:'crate',label:`Unload ${s.crates.length}${g?' ✨':''}`,ring:g?'#F2C14E':'#F2B84B',hot:1,sub:'Tap!'},()=>W.unload(h,s),'s'+s.id)}}
+  else if(s.own&&s.state=='docked'&&s.waitTap)add(p[0],p[1],{icon:'fish',label:'Tap to go fishing!',ring:'#5FA8D3',hot:1,sub:'Your boat'},()=>W.startFishing(h,s),'w'+s.id);
   else if(s.state=='anchored')add(p[0],p[1],{icon:'z',label:'⏳',bg:'#F3EBDD',still:1},()=>toast(s.wantKind=='sail'?'A sailboat waits for a free Crane Berth':'Waiting for a free berth — build another pier!'))}
  for(const s of h.tourists)if(!s.tipped){const p=P(s.x,s.y,40);add(p[0],p[1],{icon:'heart',label:'👋',ring:'#F4A6B7',hot:1},()=>{s.tipped=1;const tip=rint(10,30);W.earn(tip,p[0],p[1],h);SFX.coin();buzz();W.sticker('tourist');if(Math.random()<.15){W.shells++;toast('The tourists left a Starlight Shell!')}})}
  for(const b of h.buildings){const top=P(b.cx(),b.cy(),h.bz(b)+(HTS[b.type]||36)*(BIGH[b.type]||1)*.82+6);
@@ -1966,9 +1971,10 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     toast(ok?'🌾 Farms sign: your road reaches it. Vans bring crates here to sell.':!st.length?'🌾 Farms sign: vans sell your crates here. Build the Harbour Master first, then lay a road from it to this sign.':'🌾 Farms sign: lay a road from your Harbour Master or warehouse to this sign so vans can sell your crates.','info');return}}
   for(const m of h.marks||[]){if(m.done)continue;const g=h.grid,z=g.land(m.x,m.y)?g.z(m.x,m.y):0;const[px,py]=R.ws(...P(m.x+.5,m.y+.5,z+8));if(Math.hypot(px-sx,py-sy)<30){const M=MARKS[m.k];m.done=1;const p=P(m.x+.5,m.y+.5,z+20);if(M.give[0])W.earn(M.give[0],p[0],p[1],h);if(M.give[1]){W.shells+=M.give[1];R.flyCoins&&R.flyCoins(px,py,M.give[1],'shell')}W.fx.sparkle(p[0],p[1],18,['#F2C14E','#fff','#8ED8D8']);SFX.seq([659,880,1175],.07);buzz([10,30,10]);
     toast(`${M.n}: ${M.msg}${M.give[0]?' +$'+M.give[0]:''}${M.give[1]?' +'+M.give[1]+' 🐚':''}`,'star');W.found=(W.found||0)+1;W.save();this.hud();return}}
+  for(const s of h.ships)if(s.own&&s.waitTap){const[px,py]=R.ws(...P(s.x,s.y,10));if(Math.hypot(px-sx,py-sy)<34){W.startFishing(h,s);this.hint();return}}
   for(const s of h.ambient){const[px,py]=R.ws(...P(s.x,s.y,8));if(Math.hypot(px-sx,py-sy)<30){s.bounce=1;if(s.tipT<=0){s.tipT=40;const p=P(s.x,s.y,30);W.earn(rint(2,6),p[0],p[1],h);SFX.tap();buzz(8);W.fx.sparkle(p[0],p[1],6,['#F4A6B7','#fff'])}else SFX.soft();return}}
   // ships
-  for(const s of h.ships){const[px,py]=R.ws(...P(s.x,s.y,10*s.def.scale));if(Math.hypot(px-sx,py-sy)<Math.max(30,22*s.def.scale*R.cam.z)){if(s.state=='docked'&&s.crates.length){W.unload(h,s)}else this.inspectShip(s);return}}
+  for(const s of h.ships){const[px,py]=R.ws(...P(s.x,s.y,10*s.def.scale));if(Math.hypot(px-sx,py-sy)<Math.max(30,22*s.def.scale*R.cam.z)){if(s.state=='docked'&&s.crates.length&&!s.unl&&s.dockT<PACE.moor){R.wobT.set('m'+s.id,performance.now()/1000);SFX.note(rnd(520,660),0,.1,.18);buzz(4)}else if(s.state=='docked'&&s.crates.length){W.unload(h,s)}else this.inspectShip(s);return}}
   const[x,y]=R.pick(sx,sy);let b=h.at(x,y);if(!b){const[x2,y2]=R.tileAt(sx,sy,0);b=h.at(x2,y2)}
   {const hts={hq:75,warehouse:55,proc:60,lighthouse:95,crane:70,post:45,cafe:42,packer:40,lantern:45,tree:40};let best=null,bd=-1;const cands=[];
    for(const o of h.buildings){const oz=h.bz(o),cs=[[o.x,o.y],[o.x+o.w,o.y],[o.x,o.y+o.h],[o.x+o.w,o.y+o.h]].map(q=>R.ws(...P(q[0],q[1],oz))),T=R.ws(...P(o.cx(),o.cy(),oz+(hts[o.type]||HTS[o.type]||28)*(BIGH[o.type]||1)));
@@ -2108,7 +2114,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    const key=(gl?'g'+W.goalI:'o'+(o2&&o2.need+o2.good));const wr=$('#pcWrap');if(this._pcKey&&this._pcKey!==key){if(wr.classList.contains('mini')){this.pcPeek&&this.pcPeek()}{const pcd=$('#postcard');pcd.classList.remove('pop');void pcd.offsetWidth;pcd.classList.add('pop')}}this._pcKey=key;
    $('#pcMini').innerHTML=`<span>${ic}</span><i class="mb"><i style="width:${Math.round(Math.min(1,pc)*100)}%"></i></i><span>${tx}</span>`;wr.hidden=!ic}
   this.hint()},
- hint(){const h=W.h;let s='';if(!h.hq){const bt=h.ships.find(x=>x.own);s=bt&&bt.state=='docked'&&bt.crates.length?'Tap the bobbing bubble to sell your catch!':bt&&bt.state=='fishing'?'Your boat is fishing — tap 🎣 to reel in faster':W.coins>=DEFS.hq.cost?'You can afford the Harbour Master — tap the postcard!':'Catch fish to save up for the Harbour Master';if(this.tool||this.sel)s='';$('#hint').textContent=s;return}if(!W.hints.unload){if(h.ships.some(s=>s.state=='docked'&&s.crates.length))s='Tap the bobbing bubble to unload the boat!';if(W.coins>450||(W.h.hq&&W.h.hq.items.length)||W.h.ships.some(s=>s.own&&s.state!='docked'))W.hints.unload=1}
+ hint(){const h=W.h;let s='';if(!h.hq){const bt=h.ships.find(x=>x.own);s=bt&&bt.waitTap?'Tap your boat to send it fishing!':bt&&bt.state=='docked'&&bt.crates.length?(bt.dockT<PACE.moor?'Your boat is tying up…':'Tap Unload to sell your catch!'):bt&&bt.state=='fishing'?'Your boat is fishing — tap 🎣 to reel in faster':W.coins>=DEFS.hq.cost?'You can afford the Harbour Master — tap the postcard!':'Catch fish to save up for the Harbour Master';if(this.tool||this.sel)s='';$('#hint').textContent=s;return}if(!W.hints.unload){if(h.ships.some(s=>s.state=='docked'&&s.crates.length))s='When a boat has tied up, tap Unload!';if(W.coins>450||(W.h.hq&&W.h.hq.items.length)||W.h.ships.some(s=>s.own&&s.state!='docked'))W.hints.unload=1}
   else if(!W.hints.send){if(h.storages().some(b=>b.items.length))s='Tap “Ready to Send!” to truck crates away';if(W.dayIncome>0)W.hints.send=1}
   else if(!W.hints.wh){s='Build a Timber Warehouse for more storage';if(h.count('warehouse'))W.hints.wh=1}
   if(this.tool||this.sel)s='';$('#hint').textContent=s},
