@@ -471,9 +471,9 @@ class Harbor{
  cafeReady(){return this.buildings.filter(b=>b.def.drip).reduce((s,b)=>s+Math.floor(b.coins),0)}
  attention(){return this.ships.filter(s=>s.state=='docked'&&s.crates.length).length+(this.cafeReady()>=10?1:0)+this.storages().filter(b=>b.used()>=b.cap()).length}
  save(){const g=this.grid,t=[];for(let i=0;i<N*N;i++)t.push(g.t[i]|g.tree[i]<<2|g.road[i]<<3|g.e[i]<<5|g.home[i]<<7);
-  return{id:this.id,farm:this.farm||0,unlocked:this.unlocked,exit:this.exit,t:t.join(','),b:this.buildings.map(b=>b.save()),
+  return{id:this.id,farm:Math.min(12,(this.farm||0)+this.vehicles.reduce((a,v)=>a+(v.back?v.goods||0:0),0)),unlocked:this.unlocked,exit:this.exit,t:t.join(','),b:this.buildings.map(b=>b.save()),
    s:this.ships.filter(s=>s.state=='docked'||s.state=='anchored').map(s=>({kind:s.kind,state:s.state,berth:s.berth,crates:s.crates,x:s.x,y:s.y})),
-   transit:this.vehicles.map(v=>({items:v.items,train:v.train,depot:v.depot}))}}
+   transit:this.vehicles.filter(v=>!v.back).map(v=>({items:v.items,train:v.train,depot:v.depot}))}}
  load(o){const g=this.grid;this.unlocked=o.unlocked;this.exit=o.exit;o.t.split(',').forEach((v,i)=>{v=+v;g.t[i]=v&3;g.tree[i]=v>>2&1;g.road[i]=v>>3&3;g.e[i]=v>>5&3;g.home[i]=v>>7&1});this.farm=o.farm||0;g.refreshShore();
   g.occ.fill(0);this.buildings=[];for(const bo of o.b){const b=new Building(bo.type,bo.x,bo.y);Object.assign(b,bo);b.bounce=0;NID=Math.max(NID,b.id+1);this.buildings.push(b);this.mark(b,b.id)}
   this.ships=(o.s||[]).map(s=>new Ship({...s,path:[],face:1,dockT:20}));this.findSpawns();this.pathVer++;return o.transit||[]}
@@ -556,7 +556,7 @@ class WorldManager{
   for(const s of h.tourists){this.moveAlong(s,dt,s.def.speed);if(s.pi>=s.path.length)s.gone=1}h.tourists=h.tourists.filter(s=>!s.gone);
   h.growT=(h.growT??3)-dt;if(h.growT<=0){h.growT=7;const c=h.grow();if(c&&h===this.h){const q=P(c[0]+.5,c[1]+.5,h.grid.z(c[0],c[1])+16);this.fx.sparkle(q[0],q[1],12,['#fff','#F4A6B7','#F2B84B']);SFX.note(rnd(600,800),0,.2,.25)}}
   for(const v of h.vehicles){if(v.wait>0){v.wait-=dt;continue}const sp=v.train?(v.pi<1||v.pi>=v.path.length-3?2:3.4)*(h.count('watertower')?1.3:1):2.4;v.f+=dt*sp;
-   while(v.f>=1&&v.pi<v.path.length-1){v.f-=1;v.pi++;if(v.stops&&v.stops[v.pi]){const st=h.byId(v.stops[v.pi]);delete v.stops[v.pi];v.f=0;v.wait=1.6;if(st){st.bounce=.8;if(h===this.h){SFX.seq([784,659],.12);const q=P(st.cx(),st.cy(),LZ+40);this.fx.text(q[0],q[1],'All aboard! 🚉','#2E7D6B')}}break}}if(v.pi>=v.path.length-1){v.done=1;this.deliver(h,v)}}
+   while(v.f>=1&&v.pi<v.path.length-1){v.f-=1;v.pi++;if(v.stops&&v.stops[v.pi]){const st=h.byId(v.stops[v.pi]);delete v.stops[v.pi];v.f=0;v.wait=1.6;if(v.back){v.wait=2.2;this.unloadFarm(h,v,st)}else if(st){st.bounce=.8;if(h===this.h){SFX.seq([784,659],.12);const q=P(st.cx(),st.cy(),LZ+40);this.fx.text(q[0],q[1],'All aboard! 🚉','#2E7D6B')}}break}}if(v.pi>=v.path.length-1){v.done=1;this.deliver(h,v)}}
   h.vehicles=h.vehicles.filter(v=>!v.done);
   for(const b of h.buildings){
    if(b.bounce>0)b.bounce=Math.max(0,b.bounce-dt*2.5);if(b.anim>0)b.anim=Math.max(0,b.anim-dt);
@@ -636,7 +636,10 @@ class WorldManager{
  loadTick(h,b,dt){const L=b.loading;L.t+=dt;L.hop-=dt;if(L.hop<=0){L.hop=.32;this.hopCrate(h,b)}
   if(L.t>=L.dur){b.loading=null;h.vehicles.push(new Vehicle({stops:L.train?h.stationStops(L.path):null,path:L.path,items:L.items,train:L.train,depot:b.type=='depot'&&L.train,col:pick(['#E07A5F','#7FB8E0','#8FC79A','#F2B84B'])}));b.bounce=.8;
    if(h===this.h){SFX.seq([523,659,784],.07);const p=P(b.cx(),b.cy(),h.bz(b)+40);this.fx.text(p[0],p[1],L.train?'Choo choo!':'Off it goes!','#2E7D6B')}}}
- deliver(h,v){if(v.train){const n=v.items.reduce((s,i)=>s+i.n,0),bring=clamp(Math.ceil(n/3),1,3);h.farm=Math.min(12,(h.farm||0)+bring);if(h===this.h){const st=h.buildings.find(b=>b.type=='station');if(st){st.bounce=.8;const q=P(st.cx(),st.cy(),LZ+44);this.fx.text(q[0],q[1],`+${bring} ${farmOf(h).e} ${farmOf(h).n}`,'#8B6A4E')}}}
+ unloadFarm(h,v,st){const n=v.goods;v.goods=0;if(!n)return;h.farm=Math.min(12,(h.farm||0)+n);const b=st||h.buildings.find(o=>o.type=='station');if(h===this.h){let q;if(b){b.bounce=.8;q=P(b.cx(),b.cy(),LZ+44)}else{const a=v.path[Math.min(v.pi,v.path.length-1)];q=P(a[0]+.5,a[1]+.5,LZ+30)}this.fx.text(q[0],q[1],`Unloaded ${farmOf(h).e}×${n} ${farmOf(h).n}`,'#8B6A4E');SFX.seq([523,440],.08)}}
+ deliver(h,v){if(v.back){this.unloadFarm(h,v,null);return}
+  if(v.train){const n=v.items.reduce((s,i)=>s+i.n,0),bring=clamp(Math.ceil(n/3),1,4),path=v.path.slice().reverse();
+   h.vehicles.push(new Vehicle({path,items:[],train:true,back:true,goods:bring,fk:h.id,wait:2.5,stops:h.stationStops(path)}))}
   const r=Economy.payout(h,v.items,v.train,v.depot);const rush=Math.random()<PACE.rushChance;if(rush)r.total*=2;const e=h.exit,p=P(e[0]+.5,e[1]+.5,LZ+24);this.earn(r.total,p[0],p[1],h);
   const rec=r.total>(this.bestDel||0)&&r.n>=4;if(rec)this.bestDel=r.total;
   if(h===this.h){const gold=v.items.filter(i=>i.gold).length;if(r.m>1)this.fx.text(p[0],p[1]-24,'Bulk x'+r.m,'#2E7D6B');if(gold)this.fx.text(p[0],p[1]-48,gold+' golden!','#B5781E');
@@ -1102,6 +1105,7 @@ function drawTrainCar(c,v,car,t,g){const{x,y,ux,uy,k}=car,z=(g?surfZ(g,x,y):LZ)+
   const ch=P(x+ux*.15,y+uy*.15,zb+6);c.fillStyle='#4A3B32';c.fillRect(ch[0]-1.8,ch[1]-6,3.6,6);c.fillRect(ch[0]-2.6,ch[1]-7,5.2,1.6);
   const fr=P(x+ux*.26,y+uy*.26,zb+3);c.fillStyle=W.night()>.4?'#FFF1B8':'#F2B84B';c.beginPath();c.arc(fr[0],fr[1],1.5,0,6.28);c.fill();
   for(let i=0;i<3;i++){const ph=(t*1.6+i/3)%1,sp=P(x+ux*(.15-ph*.5),y+uy*(.15-ph*.5),zb+12+ph*16);c.fillStyle=`rgba(255,255,255,${.75*(1-ph)})`;c.beginPath();c.arc(sp[0],sp[1],2+ph*4,0,6.28);c.fill()}}
+ else if(v.back){prism(c,x,y,zb,ux,uy,.24,.12,4,'#9C7B5A','#B08E6A');const g2=v.goods||0,n=k==1?Math.ceil(g2/2):Math.floor(g2/2);if(n)drawFarmPile(c,{id:v.fk},x-.09*(n-1)/2,y-.02,zb+4,Math.min(3,n))}
  else{const full=v.items.length>(k-1)*3;prism(c,x,y,zb,ux,uy,.24,.12,4,'#B98A5E','#C89B6D');
   if(full){const n=Math.min(3,Math.max(1,v.items.length-(k-1)*3));for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.14,q=P(x+ux*o,y+uy*o,zb+4);drawCrate(c,q[0],q[1]-3,3,(v.items[(k-1)*3+i]||{}).col||CRATE_COLS[(k+i)%CRATE_COLS.length])}}}}
 function drawVehicle(c,v,t,g){const a=v.path[v.pi],b=v.path[Math.min(v.pi+1,v.path.length-1)],x=lerp(a[0],b[0],v.f)+.5,y=lerp(a[1],b[1],v.f)+.5,vz=g?surfZ(g,x,y):LZ,p=P(x,y,vz),dx=P(b[0],b[1])[0]-P(a[0],a[1])[0],face=dx>.5?1:dx<-.5?-1:(v._vf||1);v._vf=face;
