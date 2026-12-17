@@ -629,10 +629,16 @@ class WorldManager{
    h.ships.push(new Ship({kind:'myboat',own:1,home:b.id,state:'docked',berth:b.id,x:b.dock[0]+.5,y:b.dock[1]+.5,crates:[],dockT:0,leaveT:0}))}}
  shoalTick(h,dt){if(!h.shoals)h.shoals=[];const g=h.grid;for(const sh of h.shoals)if(sh.n<=0){sh.reT=(sh.reT||25)-dt}h.shoals=h.shoals.filter(sh=>sh.n>0||sh.reT>0);
   const docks=h.buildings.filter(b=>b.dock).map(b=>b.dock);if(!docks.length)return;
-  let tries=0;while(h.shoals.filter(sh=>sh.n>0).length<3&&tries++<60){const x=rint(2,N-3),y=rint(2,N-3);if(g.t[y*N+x]!=0)continue;let ok=true;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(!g.water(x+dx,y+dy))ok=false;if(!ok)continue;
-   const d=Math.min(...docks.map(q=>Math.hypot(q[0]-x,q[1]-y)));if(d<4||d>15)continue;if(h.shoals.some(sh=>Math.hypot(sh.x-x,sh.y-y)<4))continue;if(!g.waterPath(docks[0][0],docks[0][1],x,y))continue;
-   const n=rint(6,10);h.shoals.push({x,y,n,max:n,ph:Math.random()*6})}}
- goFish(h,s){const opts=(h.shoals||[]).filter(sh=>sh.n>0);s.berth=s.home;if(!opts.length){s.state='docked';s.leaveT=-3;return}
+  if(h.shoals.filter(sh=>sh.n>0).length>=3)return;if((h.shoalCd=(h.shoalCd||0)-dt)>0)return;h.shoalCd=1;
+  const jets=h.buildings.filter(b=>b.type=='jetty'&&b.dock);const src=(jets.length?jets:h.buildings.filter(b=>b.dock)).map(b=>b.dock);
+  const seen=new Map(),q=[];for(const d of src){const k=d[1]*N+d[0];if(!seen.has(k)){seen.set(k,0);q.push(d)}}
+  while(q.length){const[x,y]=q.shift(),d0=seen.get(y*N+x);if(d0>=18)continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny)||!g.water(nx,ny)||h.at(nx,ny))continue;const k=ny*N+nx;if(seen.has(k))continue;seen.set(k,d0+1);q.push([nx,ny])}}
+  const free=([x,y])=>!h.shoals.some(sh=>Math.hypot(sh.x-x,sh.y-y)<3.5)&&!h.buildings.some(b=>b.dock&&b.dock[0]==x&&b.dock[1]==y);
+  const all=[...seen].map(([k,d])=>[k%N,Math.floor(k/N),d]).filter(free);
+  const open=c=>[[1,0],[-1,0],[0,1],[0,-1]].every(([dx,dy])=>g.water(c[0]+dx,c[1]+dy));
+  let pool=all.filter(c=>c[2]>=4&&open(c));if(!pool.length)pool=all.filter(c=>c[2]>=2);if(!pool.length)return;
+  const[x,y]=pick(pool),n=rint(6,10);h.shoals.push({x,y,n,max:n,ph:Math.random()*6})}
+ goFish(h,s){const opts=(h.shoals||[]).filter(sh=>sh.n>0&&h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sh.x,sh.y));s.berth=s.home;if(!opts.length){s.state='docked';s.leaveT=-3;return}
   opts.sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y));const sh=opts[Math.random()<.7?0:Math.min(1,opts.length-1)];
   const path=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sh.x,sh.y);if(!path){s.state='docked';s.leaveT=-3;return}
   s.state='toFish';s.shoal=sh;s.path=path;s.pi=0;s.fishT=0}
@@ -648,7 +654,7 @@ class WorldManager{
   const p=P(s.x,s.y,LZ+34);this.earn(tot,p[0],p[1],h);if(h===this.h){this.fx.text(p[0],p[1]-18,`Exported ${farmOf(h).e}×${n}${full?' · full deck ×1.25':''}`,'#8B6A4E');SFX.seq([392,523,659],.07)}}
  sendAway(s,h=this.h){if(s.own){const hh=this.harbors.find(x=>x.ships.includes(s))||h;this.goFish(hh,s);return}const hh=this.harbors.find(x=>x.ships.includes(s))||h;const sp=s.spawn||pick(hh.spawns);const p=hh.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sp[0],sp[1]);s.state='leaving';s.berth=null;s.path=p||[];s.pi=0;if(!p)s.gone=1}
  /* --- cargo chain --- */
- unload(h,s,auto=false){if(s.state!='docked'||!s.crates.length)return false;const st=h.storages().filter(b=>b.used()<b.cap());if(!st.length){if(!auto){toast('Storage is full — send some crates first!');SFX.soft()}return false}
+ unload(h,s,auto=false){if(s.state!='docked'||!s.crates.length)return false;const st=h.storages().filter(b=>b.used()<b.cap());if(h.storages().length&&!st.length){if(!auto){toast('Storage is full — send some crates first!');SFX.soft()}return false}
   if(s.unl){if(!auto)this.hurry(h,s);return true}
   s.unl=1;s.unlT=0;s.auto=auto;s.total=s.crates.length;s.moved=0;s.quick=!auto&&s.dockT<PACE.quickDock;
   if(!auto&&s.dockT<12){this.streak=Math.min(10,this.streak+1);this.taps++;if(this.taps%5==0){this.shells++;toast('Cozy streak! +1 Starlight Shell')}}
