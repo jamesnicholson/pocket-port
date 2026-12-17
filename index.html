@@ -1463,6 +1463,24 @@ function drawRock(c,h,r,t){const g=h.grid,z=g.z(r.x,r.y)||LZ,sd=r.v/9,cold=h.id=
   c.strokeStyle=shade((h.def&&h.def.grass)||'#A3C9A8',-.25);c.lineWidth=1;c.beginPath();for(const[a,b]of[[-14,4],[16,6],[-2,6]]){c.moveTo(p[0]+a*s0,p[1]+b);c.lineTo(p[0]+a*s0-1.5,p[1]+b-5);c.moveTo(p[0]+a*s0+1,p[1]+b);c.lineTo(p[0]+a*s0+2.5,p[1]+b-4)}c.stroke();
   if(!cold&&sd>.55){c.fillStyle='#F4E1A0';c.beginPath();c.arc(p[0]-13*s0,p[1]+2,1.3,0,6.28);c.fill();c.fillStyle='#F4A6B7';c.beginPath();c.arc(p[0]+15*s0,p[1]+3,1.2,0,6.28);c.fill()}}
  else{const s0=.8+sd*.4,ox=(sd-.5)*14;stone(p[0]+ox,p[1],6*s0,4.5*s0,0);if(sd>.4)stone(p[0]+ox+7*s0,p[1]+2,3.6*s0,2.8*s0,.03)}}
+
+/* ---- visiting boats: names + fun facts ---- */
+const BOATN={a:['Little','Lucky','Salty','Sleepy','Merry','Brave','Rosy','Misty','Jolly','Gentle','Wandering','Sunny','Starry','Breezy','Cosy','Humble'],
+ b:['Puffin','Mackerel','Gull','Otter','Pebble','Barnacle','Kipper','Seashell','Lantern','Biscuit','Tern','Cockle','Driftwood','Teacup','Mermaid','Whelk'],
+ full:['Mary Rose II','Grandpa’s Pride','Second Breakfast','Knot Today','Reel Joy','Sea-Esta','Pier Pressure','Unsinkable III','Aunt Edna','The Soggy Biscuit','Wave Goodbye','Codfather','Buoy Oh Buoy','Seas the Day','Shore Thing','Nauti Buoy']};
+const BOATF={
+ row:['Rowers face backwards, so they see where they have been, not where they are going.','Rowing boats have been around for over 8,000 years.','This rower comes out every morning just for the quiet.'],
+ kayak:['The kayak was invented by Arctic peoples, first made from driftwood and sealskin.','“Kayak” reads the same backwards and forwards.','A good kayak paddler can roll right over and come up dry-ish.'],
+ dinghy:['A dinghy is a little boat that often rides along with a bigger one.','The word “dinghy” comes from a Hindi word for a small boat.','Dinghy sailors sit out over the side to stop the boat tipping.'],
+ yacht:['“Yacht” comes from a Dutch word for a fast hunting ship.','Sailboats can sail into the wind by zig-zagging, which sailors call tacking.','The skipper insists the cushions match the sails.'],
+ trawler:['Trawlers pull a big net called a trawl behind them.','Fishing crews keep their catch on ice so it stays fresh for market.','This crew swears the gulls know their schedule better than they do.'],
+ fishing:['Fishing boats often head out before sunrise, when the fish are hungriest.','A bell on the boat helps it be heard in thick fog.','The captain says the secret bait is jam sandwiches. Nobody believes him.'],
+ sail:['Sailors measure speed in knots, about 1.85 km an hour each.','The left side of a ship is “port”, the right is “starboard”.','Some ships still carry a ship’s cat to keep the mice away.'],
+ container:['One big container ship can carry thousands of metal boxes.','Shipping containers come in standard sizes so cranes everywhere can lift them.','These boxes may have crossed the whole world to get here.'],
+ tourist:['The passengers are waving at you. Wave back!','Somebody on board has taken forty photos of your lighthouse.','The tour guide is telling everyone your harbour is the cosiest on the coast.'],
+ any:['A ship’s kitchen is called a galley.','Sea water is salty because rivers carry tiny bits of salt into the sea.','Boats are often called “she”, an old sailors’ custom.','Seagulls can drink salt water. Handy!','A knot tied well can hold a whole ship.']};
+function boatName(s){if(!s.bname){const r=Math.random();s.bname=r<.35?pick(BOATN.full):pick(BOATN.a)+' '+pick(BOATN.b)}return s.bname}
+function boatChat(h,s){const n=boatName(s),f=pick((BOATF[s.kind]||[]).concat(BOATF.any));const p=P(s.x,s.y,40);W.fx.text(p[0],p[1]-6,'⛵ '+n,'#3E6E8E');s.bounce=1;toast(`${n}: ${f}`,'info')}
 const TREEMIX={sunbeam:['round','round','palm','blossom','round','palm','bush','round','round','palm'],coral:['palm','palm','banana','palm','round','palm','bush','banana'],puffin:['pine','pine','round','birch','pine','pine','bush','pine'],aurora:['pine','pine','pine','birch','pine','bush','pine']};
 function treeKind(h,x,y,e){const m=TREEMIX[h.id]||TREEMIX.sunbeam;if(e>=2&&hash(x,y,63)<.5&&(h.id=='puffin'||h.id=='aurora'))return'pine';return m[Math.floor(hash(x,y,61)*m.length)]}
 function drawTree(c,x,y,kind,t,s=1,snow,z=LZ){const p=P(x,y,z),sw=Math.sin(t*1.3+x*1.7+y)*2.2*s;
@@ -1975,9 +1993,9 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   for(const m of h.marks||[]){if(m.done)continue;const g=h.grid,z=g.land(m.x,m.y)?g.z(m.x,m.y):0;const[px,py]=R.ws(...P(m.x+.5,m.y+.5,z+8));if(Math.hypot(px-sx,py-sy)<30){const M=MARKS[m.k];m.done=1;const p=P(m.x+.5,m.y+.5,z+20);if(M.give[0])W.earn(M.give[0],p[0],p[1],h);if(M.give[1]){W.shells+=M.give[1];R.flyCoins&&R.flyCoins(px,py,M.give[1],'shell')}W.fx.sparkle(p[0],p[1],18,['#F2C14E','#fff','#8ED8D8']);SFX.seq([659,880,1175],.07);buzz([10,30,10]);
     toast(`${M.n}: ${M.msg}${M.give[0]?' +$'+M.give[0]:''}${M.give[1]?' +'+M.give[1]+' 🐚':''}`,'star');W.found=(W.found||0)+1;W.save();this.hud();return}}
   for(const s of h.ships)if(s.own&&s.waitTap){const[px,py]=R.ws(...P(s.x,s.y,10));if(Math.hypot(px-sx,py-sy)<34){W.startFishing(h,s);this.hint();return}}
-  for(const s of h.ambient){const[px,py]=R.ws(...P(s.x,s.y,8));if(Math.hypot(px-sx,py-sy)<30){s.bounce=1;if(s.tipT<=0){s.tipT=40;const p=P(s.x,s.y,30);W.earn(rint(2,6),p[0],p[1],h);SFX.tap();buzz(8);W.fx.sparkle(p[0],p[1],6,['#F4A6B7','#fff'])}else SFX.soft();return}}
+  for(const s of h.ambient){const[px,py]=R.ws(...P(s.x,s.y,8));if(Math.hypot(px-sx,py-sy)<30){boatChat(h,s);if(s.tipT<=0){s.tipT=40;const p=P(s.x,s.y,30);W.earn(rint(2,6),p[0],p[1]-30,h);SFX.tap();buzz(8);W.fx.sparkle(p[0],p[1],6,['#F4A6B7','#fff'])}else SFX.soft();return}}
   // ships
-  for(const s of h.ships){const[px,py]=R.ws(...P(s.x,s.y,10*s.def.scale));if(Math.hypot(px-sx,py-sy)<Math.max(30,22*s.def.scale*R.cam.z)){if(s.state=='docked'&&s.crates.length&&!s.unl&&s.dockT<PACE.moor){R.wobT.set('m'+s.id,performance.now()/1000);SFX.note(rnd(520,660),0,.1,.18);buzz(4)}else if(s.state=='docked'&&s.crates.length){W.unload(h,s)}else this.inspectShip(s);return}}
+  for(const s of h.ships){const[px,py]=R.ws(...P(s.x,s.y,10*s.def.scale));if(Math.hypot(px-sx,py-sy)<Math.max(30,22*s.def.scale*R.cam.z)){if(s.state=='docked'&&s.crates.length&&!s.unl&&s.dockT<PACE.moor){R.wobT.set('m'+s.id,performance.now()/1000);SFX.note(rnd(520,660),0,.1,.18);buzz(4)}else if(s.state=='docked'&&s.crates.length){W.unload(h,s)}else if(!s.own){boatChat(h,s);SFX.tap();buzz(6)}else this.inspectShip(s);return}}
   const[x,y]=R.pick(sx,sy);let b=h.at(x,y);if(!b){const[x2,y2]=R.tileAt(sx,sy,0);b=h.at(x2,y2)}
   {const hts={hq:75,warehouse:55,proc:60,lighthouse:95,crane:70,post:45,cafe:42,packer:40,lantern:45,tree:40};let best=null,bd=-1;const cands=[];
    for(const o of h.buildings){const oz=h.bz(o),cs=[[o.x,o.y],[o.x+o.w,o.y],[o.x,o.y+o.h],[o.x+o.w,o.y+o.h]].map(q=>R.ws(...P(q[0],q[1],oz))),T=R.ws(...P(o.cx(),o.cy(),oz+(hts[o.type]||HTS[o.type]||28)*(BIGH[o.type]||1)));
