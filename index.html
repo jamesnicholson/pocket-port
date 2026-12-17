@@ -70,7 +70,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card img{width:84px;height:72px;display:block;margin:0 auto;object-fit:contain;pointer-events:none}
 .card .n{font-size:12px;font-weight:800;line-height:1.15;height:28px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .card .c{font-size:13px;font-weight:900;color:#B5781E;margin-top:2px}
-.card .cnt{position:absolute;top:5px;right:6px;font-size:11px;font-weight:900;color:var(--ink2)}
+.card .cnt{position:absolute;top:5px;right:6px;font-size:10.5px;font-weight:900;color:var(--ink2);background:#F3EBDD;border-radius:8px;padding:1px 6px}.card .cnt.full{background:#E3D6C2}
+.card.lock .c{color:var(--ink2);font-size:12px}
 #info{background:#FFF3D6;border-radius:14px;padding:8px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
 #info[hidden]{display:none}
 #drawer.paint .top,#drawer.paint #cards{display:none}
@@ -85,7 +86,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #info b{font-size:15px}
 #info .meta{color:var(--ink2);font-weight:700}
 #info .warn{color:#C0634A;font-weight:800}
-#info button{height:40px;padding:0 12px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;flex:none}
+#info button{width:38px;height:38px;border-radius:50%;background:#F3EBDD;color:var(--ink2);display:grid;place-items:center;flex:none;align-self:flex-start}
+#info .st{margin-top:5px;font-size:13px;font-weight:900;border-radius:10px;padding:4px 8px;display:inline-block}#info .st.go{background:#DDF0DF;color:#2E7D4F}#info .st.need{background:#FBE7C6;color:#8A5A12}#info .st.lock{background:#F3E1DA;color:#A24B33}
+#info .pimg{align-self:flex-start;margin-top:2px}
 /* sheet */
 #sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--cream);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(60,40,20,.25);padding:10px calc(var(--sr) + 16px) calc(var(--sb) + 14px) calc(var(--sl) + 16px);z-index:8;transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.9,.3,1.1)}
 #sheet.open{transform:translateY(0)}
@@ -94,6 +97,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #sheet h3 small{font-size:13px;background:#F3EBDD;border-radius:10px;padding:2px 8px;font-weight:800}
 #sheet .d{margin:4px 0 10px;font-size:14px;color:var(--ink2);font-weight:700;line-height:1.4}
 #sheet .stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#sheet .shd{display:flex;align-items:center;gap:8px}#sheet .shd h3{flex:1;min-width:0}
+#sheet .ib{width:40px;height:40px;border-radius:50%;background:#F3EBDD;display:grid;place-items:center;flex:none;color:var(--ink2)}
+#sheet .ib svg{width:20px;height:20px}#sheet .ib.del{color:#B5543A}
+#sheet .ib.arm{width:auto;padding:0 14px;border-radius:20px;background:#E07A5F;color:#fff;font-weight:900;font-size:13px;gap:6px;display:flex}
+#sheet .rows{background:#F6EFE3;border-radius:16px;padding:2px 12px;margin:0 0 12px}
+#sheet .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(90,60,30,.08)}#sheet .row:last-child{border:0}
+#sheet .row .i{width:22px;text-align:center;font-size:16px;flex:none}#sheet .row .k{flex:1;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.25}
+#sheet .row .k small{display:block;font-size:12px;font-weight:700;opacity:.75}#sheet .row .v{font-size:14px;font-weight:900;text-align:right}
+#sheet .row.warn .k,#sheet .row.warn .v{color:#B5543A}
 #sheet .stats span{background:#F3EBDD;border-radius:10px;padding:4px 9px;font-size:13px;font-weight:800}
 .meter{height:12px;background:#EFE2CC;border-radius:6px;overflow:hidden;margin:2px 0 10px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#8ED8D8,#4DA6C9);border-radius:6px;transition:width .3s}
@@ -286,40 +298,40 @@ const SHAPES={
  aurora:(x,y)=>{if(x>19)return false;const c=11.5+2.2*Math.sin(x*.4),w=1.3+x*.13;return x<3||Math.abs(y-c)>w},
 };
 const DEFS={
- hq:{name:'Harbor Master HQ',cat:'harbor',w:2,h:2,cost:300,upkeep:0,place:'land',caps:[1,1,1,1,1],maxLv:5,desc:'Your first big goal! The Harbour Master stores your catch, sends it to the farms by road and unlocks everything else.'},
- jetty:{name:'Little Jetty',cat:'harbor',cost:150,upkeep:2,place:'shore',caps:[1,2,2,3,3],maxLv:3,desc:'Berths for your own fishing boats: 1 boat, +1 per level. Your boats land their catch here.'},
- boatyard:{name:'Boat Builder',cat:'harbor',cost:250,upkeep:6,place:'shore',caps:[1,1,1,2,2],maxLv:2,desc:'Build your own fishing boats (each needs a free jetty berth). Level 2 builds big trawlers.'},
- pier:{name:'Wooden Fishing Pier',cat:'harbor',cost:100,upkeep:5,place:'shore',caps:[2,4,6,8,10],maxLv:3,desc:'Visiting fishing boats come to sell you their catch. Upgrades add a crate per boat.'},
- crane:{name:'Cozy Crane Berth',cat:'harbor',cost:900,upkeep:25,place:'shore',caps:[0,1,2,4,5],minHQ:2,maxLv:3,desc:'Docks breezy sailboats. Level 2 welcomes big container ships.'},
- tug:{name:'Little Tugboat Dock',cat:'harbor',cost:600,upkeep:15,place:'shore',caps:[0,1,2,3,4],minHQ:2,maxLv:2,desc:'Tugboats guide boats in: ships arrive 20% sooner per dock.'},
- lighthouse:{name:'Striped Lighthouse',cat:'harbor',cost:450,upkeep:10,place:'land',caps:[1,1,2,2,3],charm:4,maxLv:1,desc:'Boats keep arriving through the night. +4% charm.'},
- warehouse:{name:'Timber Warehouse',w:2,h:2,cat:'cargo',cost:250,upkeep:8,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'Stores 12 crates (20, 30 when upgraded). Needs a road to the countryside.'},
- packer:{name:'Cargo Packing Shed',cat:'cargo',cost:350,upkeep:6,place:'land',caps:[1,1,2,3,4],maxLv:2,desc:'Next to a warehouse, packs 4 crates into 1 pallet worth +30%.'},
- proc:{name:'Processor',w:2,h:2,cat:'cargo',cost:1500,upkeep:30,place:'land',caps:[0,1,1,2,2],minHQ:2,maxLv:3,desc:'Turns local goods into fine specialties: +20% value per level on every crate here.'},
- post:{name:'Harbor Post Office',cat:'cargo',cost:2500,upkeep:40,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,desc:'Hires harbor helpers who unload, pack and dispatch for you.'},
+ hq:{name:'Harbour Master',cat:'harbor',w:2,h:2,cost:300,upkeep:0,place:'land',caps:[1,1,1,1,1],maxLv:5,desc:'Stores your catch, sends it to the farms by van, and unlocks the rest of your harbour.'},
+ jetty:{name:'Little Jetty',cat:'harbor',cost:150,upkeep:2,place:'shore',caps:[1,2,2,3,3],maxLv:3,desc:'Home berth for the boats you build. Your boats sail out to fish and bring the catch back here.'},
+ boatyard:{name:'Boat Builder',cat:'harbor',cost:250,upkeep:6,place:'shore',caps:[1,1,1,2,2],maxLv:2,desc:'Build your own fishing boats here. Each new boat needs a free berth at a jetty.'},
+ pier:{name:'Wooden Fishing Pier',cat:'harbor',cost:100,upkeep:5,place:'shore',caps:[2,4,6,8,10],maxLv:3,desc:'Visiting fishing boats moor here to sell you their catch.'},
+ crane:{name:'Cozy Crane Berth',cat:'harbor',cost:900,upkeep:25,place:'shore',caps:[0,1,2,4,5],minHQ:2,maxLv:3,desc:'A big berth for visiting sailboats. At level 2, container ships can dock too.'},
+ tug:{name:'Little Tugboat Dock',cat:'harbor',cost:600,upkeep:15,place:'shore',caps:[0,1,2,3,4],minHQ:2,maxLv:2,desc:'Tugboats guide ships in, so visitors arrive sooner.'},
+ lighthouse:{name:'Striped Lighthouse',cat:'harbor',cost:450,upkeep:10,place:'land',caps:[1,1,2,2,3],charm:4,maxLv:1,desc:'Keeps ships coming in at night, and makes the harbour prettier.'},
+ warehouse:{name:'Timber Warehouse',w:2,h:2,cat:'cargo',cost:250,upkeep:8,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'Extra storage for crates. Needs a road to the farms so vans can collect.'},
+ packer:{name:'Cargo Packing Shed',cat:'cargo',cost:350,upkeep:6,place:'land',caps:[1,1,2,3,4],maxLv:2,desc:'Build next to a warehouse. Packs 4 loose crates into 1 pallet that sells for 30% more.'},
+ proc:{name:'Processor',w:2,h:2,cat:'cargo',cost:1500,upkeep:30,place:'land',caps:[0,1,1,2,2],minHQ:2,maxLv:3,desc:'Turns raw goods into fine specialties: every crate sold is worth more.'},
+ post:{name:'Harbor Post Office',cat:'cargo',cost:2500,upkeep:40,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,desc:'Hires helpers who unload, pack and send crates for you.'},
  road:{name:'Cobblestone Road',cat:'paths',cost:5,paint:1,desc:'Vans carry 6 crates a trip. Tap a spot to auto-lay road, or drag to paint. Ramps appear on slopes; over water it builds a bridge (4× price). Drag along a road to remove it.'},
  rail:{name:'Mini Rail',cat:'rail',cost:20,paint:1,minHQ:2,minTier:2,desc:'Late game! Trains haul 24 crates a trip (vans only 6). Lay track from your storage to the FARMS exit and put a Little Train Station on the line — no station, no trains.'},
- station:{name:'Little Train Station',cat:'rail',cost:700,upkeep:12,place:'land',caps:[0,1,1,2,2],tcaps:[0,0,1,1,2],minTier:2,minHQ:2,needRail:1,charm:2,desc:'Trains stop here and bring countryside goods back (🍓 strawberries, 🍍 pineapples, 🧶 wool or 🍯 honey, by harbour). Tap a docked ship to load them onto its deck and export them. Train deliveries +10%.'},
- depot:{name:'Freight Depot',w:2,h:2,cat:'rail',cost:1100,upkeep:18,place:'land',caps:[0,1,1,2,3],tcaps:[0,0,0,1,2],minTier:3,minHQ:2,needRail:1,maxLv:3,desc:'A big rail warehouse beside the track: holds 16 crates (26, 40). Its trains pay +15%.'},
- watertower:{name:'Water Tower',cat:'rail',cost:380,upkeep:4,place:'land',caps:[0,1,1,1,1],minTier:3,minHQ:2,charm:2,desc:'Tops up the engines: every train runs 30% faster.'},
+ station:{name:'Little Train Station',cat:'rail',cost:700,upkeep:12,place:'land',caps:[0,1,1,2,2],tcaps:[0,0,1,1,2],minTier:2,minHQ:2,needRail:1,charm:2,desc:'Trains stop here and bring farm goods back. Tap a docked ship to load them and export them.'},
+ depot:{name:'Freight Depot',w:2,h:2,cat:'rail',cost:1100,upkeep:18,place:'land',caps:[0,1,1,2,3],tcaps:[0,0,0,1,2],minTier:3,minHQ:2,needRail:1,maxLv:3,desc:'A big rail warehouse beside the track. Trains from here pay 15% more.'},
+ watertower:{name:'Water Tower',cat:'rail',cost:380,upkeep:4,place:'land',caps:[0,1,1,1,1],minTier:3,minHQ:2,charm:2,desc:'Tops up the engines so every train runs 30% faster.'},
  signal:{name:'Signal Box',cat:'rail',cost:140,place:'land',charm:2,desc:'A tiny signal cabin with a swinging arm. +2% charm. Fits anywhere.'},
  dredge:{name:'Dredger',cat:'paths',cost:30,paint:1,desc:'Start on land by the water to dig it out, or start on shallow water to fill in new beach. Glowing tiles can change. New harbors get 10 free.'},
- cafe:{name:'Harbor Cafe',cat:'cozy',cost:200,upkeep:4,place:'land',caps:[1,1,2,2,3],maxLv:3,drip:[.12,90],desc:'Tea, buns and a fish counter. Drips coins you can collect, even while away.'},
- flowers:{name:'Flower Bed',cat:'cozy',cost:60,place:'land',charm:2,desc:'+2% harbor charm.'},
- bench:{name:'Harbor Bench',cat:'cozy',cost:80,place:'land',charm:2,desc:'+2% harbor charm.'},
- lantern:{name:'Lantern Post',cat:'cozy',cost:90,place:'land',charm:3,desc:'Glows at night. +3% charm.'},
- tree:{name:'Shady Tree',cat:'cozy',cost:40,place:'land',charm:1,desc:'+1% charm. Sways in the breeze.'},
- cat:{name:'Sleepy Harbor Cat',cat:'cozy',cost:150,place:'land',caps:[1,1,1,1,1],charm:5,desc:'+5% charm. Tap the napping cat for a little coin tip.'},
- yard:{name:'Crate Yard',cat:'cargo',cost:180,upkeep:3,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'A fenced pad that stores 8 crates (14, 20 upgraded). Needs a road like a warehouse.'},
- market:{name:'Fish Market',cat:'cargo',cost:400,upkeep:6,place:'land',caps:[0,1,2,2,3],minHQ:2,maxLv:3,charm:2,desc:'Buys fish crates straight from your storage, no vans needed, at 1.3× their value (more per level).'},
- inn:{name:'Seaside Inn',w:2,h:2,cat:'cargo',cost:3200,upkeep:35,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,drip:[.3,260],charm:4,desc:'Cosy rooms for sailors. Big coin drip and +4% charm.'},
- bakery:{name:'Harbor Bakery',cat:'cozy',cost:420,upkeep:6,place:'land',caps:[0,1,1,2,2],minHQ:2,maxLv:3,drip:[.1,80],charm:2,desc:'Warm buns for the dock crews. Drips coins, +2% charm.'},
- icecream:{name:'Ice Cream Cart',cat:'cozy',cost:160,upkeep:2,place:'land',caps:[1,1,2,2,3],maxLv:2,drip:[.06,45],charm:1,desc:'Pastel scoops on the promenade. Drips a few coins, +1% charm.'},
- windmill:{name:'Little Windmill',cat:'cozy',cost:380,place:'land',caps:[1,1,2,2,3],minHQ:2,charm:4,desc:'Sails turn in the sea breeze. +4% charm.'},
- fountain:{name:'Shell Fountain',cat:'cozy',cost:520,place:'land',caps:[0,1,1,2,2],minHQ:2,charm:5,desc:'Sparkling water from a giant shell. +5% charm.'},
- gazebo:{name:'Bandstand',cat:'cozy',cost:300,place:'land',caps:[1,1,2,2,2],charm:3,desc:'Bunting and Sunday music. +3% charm.'},
- beachhut:{name:'Beach Hut',cat:'cozy',cost:120,place:'land',charm:2,desc:'Candy-striped hut with a deck chair. +2% charm.'},
- belltower:{name:'Harbor Bell Tower',cat:'cozy',cost:2400,place:'land',caps:[0,0,0,1,1],minHQ:4,charm:8,desc:'Rings in every big ship. +8% charm.'},
+ cafe:{name:'Harbor Cafe',cat:'cozy',cost:200,upkeep:4,place:'land',caps:[1,1,2,2,3],maxLv:3,drip:[.12,90],desc:'Tea and buns for the dock crews. Earns coins over time, even while you\'re away.'},
+ flowers:{name:'Flower Bed',cat:'cozy',cost:60,place:'land',charm:2,desc:'A splash of colour. Charm makes every sale pay a little more.'},
+ bench:{name:'Harbor Bench',cat:'cozy',cost:80,place:'land',charm:2,desc:'A spot to watch the boats. Charm makes every sale pay a little more.'},
+ lantern:{name:'Lantern Post',cat:'cozy',cost:90,place:'land',charm:3,desc:'Glows at night. Charm makes every sale pay a little more.'},
+ tree:{name:'Shady Tree',cat:'cozy',cost:40,place:'land',charm:1,desc:'Sways in the breeze. Charm makes every sale pay a little more.'},
+ cat:{name:'Sleepy Harbor Cat',cat:'cozy',cost:150,place:'land',caps:[1,1,1,1,1],charm:5,desc:'Adds charm, and you can pet it for a little coin tip.'},
+ yard:{name:'Crate Yard',cat:'cargo',cost:180,upkeep:3,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'A fenced pad for extra crates. Needs a road to the farms, like a warehouse.'},
+ market:{name:'Fish Market',cat:'cargo',cost:400,upkeep:6,place:'land',caps:[0,1,2,2,3],minHQ:2,maxLv:3,charm:2,desc:'Buys fish crates straight from your storage at a better price, so no van trip is needed.'},
+ inn:{name:'Seaside Inn',w:2,h:2,cat:'cargo',cost:3200,upkeep:35,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,drip:[.3,260],charm:4,desc:'Cosy rooms for sailors. Earns coins over time and adds charm.'},
+ bakery:{name:'Harbor Bakery',cat:'cozy',cost:420,upkeep:6,place:'land',caps:[0,1,1,2,2],minHQ:2,maxLv:3,drip:[.1,80],charm:2,desc:'Warm buns for the dock crews. Earns coins over time and adds charm.'},
+ icecream:{name:'Ice Cream Cart',cat:'cozy',cost:160,upkeep:2,place:'land',caps:[1,1,2,2,3],maxLv:2,drip:[.06,45],charm:1,desc:'Pastel scoops on the promenade. Earns a few coins and adds charm.'},
+ windmill:{name:'Little Windmill',cat:'cozy',cost:380,place:'land',caps:[1,1,2,2,3],minHQ:2,charm:4,desc:'Sails turning in the sea breeze. Charm makes every sale pay a little more.'},
+ fountain:{name:'Shell Fountain',cat:'cozy',cost:520,place:'land',caps:[0,1,1,2,2],minHQ:2,charm:5,desc:'Sparkling water from a giant shell. Charm makes every sale pay a little more.'},
+ gazebo:{name:'Bandstand',cat:'cozy',cost:300,place:'land',caps:[1,1,2,2,2],charm:3,desc:'Bunting and Sunday music. Charm makes every sale pay a little more.'},
+ beachhut:{name:'Beach Hut',cat:'cozy',cost:120,place:'land',charm:2,desc:'A candy-striped hut with a deck chair. Charm makes every sale pay a little more.'},
+ belltower:{name:'Harbor Bell Tower',cat:'cozy',cost:2400,place:'land',caps:[0,0,0,1,1],minHQ:4,charm:8,desc:'Rings in every big ship. Lots of charm, so every sale pays more.'},
  tidy:{name:'Tidy-Up Tool',cat:'tools',desc:'Tap a building or path to tidy it away. 75% refund.'},
 };
 const HQCOST=[0,800,2500,7000,18000],HQTIME=[0,20,30,45,60];
@@ -931,9 +943,17 @@ const GOALS=[
  {t:'Build a Wooden Fishing Pier',why:'Visiting fishing boats start coming to sell you their catch',r:[100,0],done:h=>built(h,'pier'),prog:h=>[Math.min(W.coins,DEFS.pier.cost),DEFS.pier.cost,'$'],tool:'pier'},
  {t:'Upgrade the Harbour Master to level 2',why:'More visiting ships, more storage, the Fish Market and more',r:[300,3],done:h=>h.hq&&h.hq.level>=2,prog:h=>[Math.min(W.coins,HQCOST[1]),HQCOST[1],'$'],look:'hq'},
  {t:'Build a Fish Market',why:'It sells fish from storage at a better price, no vans needed',r:[200,2],done:h=>built(h,'market'),prog:h=>[Math.min(W.coins,DEFS.market.cost),DEFS.market.cost,'$'],tool:'market'},
+ {t:'Build a Crane Berth',why:'Visiting sailboats start coming with bigger loads',r:[250,0],done:h=>built(h,'crane'),prog:h=>[Math.min(W.coins,DEFS.crane.cost),DEFS.crane.cost,'$'],tool:'crane'},
+ {t:'Upgrade the Boat Builder to level 2',why:'So it can build big Trawlers',r:[200,0],done:h=>built(h,'boatyard',2),prog:h=>{const c=Math.round(DEFS.boatyard.cost*2.2);return[Math.min(W.coins,c),c,'$']},look:'boatyard'},
+ {t:'Build a Trawler',why:'Trawlers catch 8 fish a trip. Upgrade a jetty if you need a free berth',r:[300,2],done:h=>h.ships.some(s=>s.own&&s.kind=='mytrawler'),prog:h=>[Math.min(W.coins,OWNB.mytrawler.cost),OWNB.mytrawler.cost,'$'],look:'boatyard'},
+ {t:'Build a Timber Warehouse',why:'More storage, so you can send bigger, better-paying loads',r:[150,0],done:h=>built(h,'warehouse'),prog:h=>[Math.min(W.coins,DEFS.warehouse.cost),DEFS.warehouse.cost,'$'],tool:'warehouse'},
+ {t:'Grow your town into a Village',why:'Earn $1,500 in total. Your town grows as you earn',r:[0,3],done:h=>W.tier()>=1,prog:h=>[Math.min(W.earned||0,1500),1500,'$']},
+ {t:'Upgrade the Harbour Master to level 3',why:'Container ships can visit, and every ship brings more',r:[800,5],done:h=>h.hq&&h.hq.level>=3,prog:h=>[Math.min(W.coins,HQCOST[2]),HQCOST[2],'$'],look:'hq'},
+ {t:'Upgrade the Crane Berth to level 2',why:'Big container ships can dock there',r:[500,2],done:h=>built(h,'crane',2),prog:h=>{const c=Math.round(DEFS.crane.cost*2.2);return[Math.min(W.coins,c),c,'$']},look:'crane'},
+ {t:'Build a Little Train Station',why:'Lay rail to the farms and add a station: trains carry 24 crates a trip. Needs a Town',r:[1000,5],done:h=>built(h,'station'),prog:h=>[Math.min(W.earned||0,6000),6000,'$'],tool:'station'},
 ];
 function locked(d,h){if(!h.hq&&d!==DEFS.hq&&d!==DEFS.jetty)return true;return(d.minHQ||1)>h.hqLv||(d.minTier||0)>W.tier()}
-function lockTxt(d,h,short){if(!h.hq&&d!==DEFS.hq&&d!==DEFS.jetty)return short?'🏠 HQ first':'Build the Harbour Master first — it unlocks everything';if((d.minHQ||1)>h.hqLv)return short?'HQ Lv '+d.minHQ:'Needs Harbor HQ level '+d.minHQ;const T=TIERS[d.minTier];return short?T[2]+' '+T[1]:`Grow your town into a ${T[1]} ${T[2]} — earn $${fmt(Math.max(0,T[0]-W.earned))} more`}
+function lockTxt(d,h,short){if(!h.hq&&d!==DEFS.hq&&d!==DEFS.jetty)return short?'🔒 Needs HQ':'Build the Harbour Master first. It unlocks everything else';if((d.minHQ||1)>h.hqLv)return short?'🔒 HQ level '+d.minHQ:'Upgrade the Harbour Master to level '+d.minHQ+' to unlock this';const T=TIERS[d.minTier];return short?'🔒 '+T[1]:`Unlocks when your town becomes a ${T[1]} ${T[2]}: earn $${fmt(Math.max(0,T[0]-W.earned))} more`}
 const pick2=(x,y,a)=>a[Math.floor(hash(x,y,12)*a.length)];
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 function conns(g,x,y,m){const out=[];for(let k=0;k<4;k++){const[dx,dy]=DIRS[k],nx=x+dx,ny=y+dy;if(g.in(nx,ny)?(g.road[ny*N+nx]&m):false)out.push(k)}
@@ -1574,13 +1594,14 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
  openDrawer(o){$('#drawer').classList.toggle('open',o);$('#buildBtn').style.display=o?'none':'';if(o){this.closeSheet();this.renderCards()}else{this.selectTool(null)}},
  renderCards(){const h=W.h;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat==this.cat));
   $('#cards').innerHTML=Object.entries(DEFS).filter(([k,d])=>d.cat==this.cat).map(([k,d])=>{const lock=locked(d,h),cap=Economy.cap(h,k),cnt=h.count(k);
-   return`<button class="card${this.tool==k?' on':''}${lock?' lock':''}" data-t="${k}"><span class="cnt">${d.caps?cnt+'/'+cap:k=='dredge'&&W.freeDig?W.freeDig+' free':''}</span><img alt="" src="${thumb(k,h)}"><div class="n">${k=='proc'?h.def.proc:k=='tree'?(h.def.tree=='palm'?'Palm Tree':'Pine Tree'):d.name}</div><div class="c">${lock?lockTxt(d,h,1):d.cost?'$'+fmt(d.cost)+(d.paint?'/tile':''):'Free'}</div></button>`}).join('');this.renderInfo()},
+   return`<button class="card${this.tool==k?' on':''}${lock?' lock':''}" data-t="${k}">${!lock&&d.caps&&cap>0&&cnt>=cap?'<span class="cnt full">Max</span>':!lock&&d.caps&&cnt>0?`<span class="cnt">${cnt} built</span>`:k=='dredge'&&W.freeDig?`<span class="cnt">${W.freeDig} free</span>`:''}<img alt="" src="${thumb(k,h)}"><div class="n">${k=='proc'?h.def.proc:k=='tree'?(h.def.tree=='palm'?'Palm Tree':'Pine Tree'):d.name}</div><div class="c">${lock?lockTxt(d,h,1):d.cost?'$'+fmt(d.cost)+(d.paint?'/tile':''):'Free'}</div></button>`}).join('');this.renderInfo()},
  selectTool(t,fromCard){if(t&&this.tool==t)t=null;this.tool=t;this.ghost=null;this.updGhostUI();if(t){SFX.tap();buzz(10);if(fromCard)this.suggest(t)}this.renderInfo();$('#drawer').classList.toggle('paint',!!(t&&DEFS[t].paint));$('#cards').querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t==t))},
  renderInfo(){const el=$('#info'),t=this.tool;if(!t){el.hidden=true;return}const h=W.h,d=DEFS[t],lock=locked(d,h),cap=Economy.cap(h,t),cnt=h.count(t);
   if(d.paint&&!lock){const free=t=='dredge'&&W.freeDig>0;const hint=t=='dredge'?'<b>Drag from land</b> to dig water · <b>from water</b> to add land':'<b>Tap</b> a spot to auto-lay · <b>drag</b> to paint · drag along it to remove';
-   el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${d.name}</b><span class="c">${free?W.freeDig+' free':'$'+fmt(d.cost)+'/tile'}</span></div><div class="ph">${hint} · ✌️ two fingers move</div></div><button id="infoDone">Done</button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null);return}
-  const warn=lock?lockTxt(d,h):d.caps&&cnt>=cap?`Limit reached (${cnt}/${cap}). Upgrade your HQ${d.tcaps?' or grow your town':''} for more.`:d.cost>W.coins?'Not enough coins yet':'';
-  el.innerHTML=`<div class="t"><b>${t=='proc'?h.def.proc:d.name}</b><div>${d.desc||''}</div><div class="meta">${d.cost?'Cost $'+fmt(d.cost)+(d.paint?' per tile':''):''}${d.upkeep?' · Upkeep $'+d.upkeep+'/day':''}${d.charm?' · +'+d.charm+'% charm':''}${d.caps?' · '+cnt+'/'+cap+' built':''}</div>${warn?`<div class="warn">${warn}</div>`:`<div class="meta">${d.paint?'Drag on the map to paint · two fingers to move':'Tap a tile on the map to place'}</div>`}</div><button id="infoDone">Done</button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null)},
+   el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${d.name}</b><span class="c">${free?W.freeDig+' free':'$'+fmt(d.cost)+'/tile'}</span></div><div class="ph">${hint} · ✌️ two fingers move</div></div><button id="infoDone" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null);return}
+  const full=d.caps&&cnt>=cap,need=d.cost>W.coins?d.cost-W.coins:0,nm=t=='proc'?h.def.proc:d.name;
+  const st=lock?['lock','🔒',lockTxt(d,h)]:full?['lock','✋',cap>0?`You have the most allowed (${cap}). Upgrade the Harbour Master${d.tcaps?' or grow your town':''} for more.`:'Upgrade the Harbour Master to build this']:need?['need','💰',`You need $${fmt(need)} more`]:['go','👆',d.place=='shore'?'Tap the water’s edge to place it':'Tap the map to place it'];
+  el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${nm}</b>${d.cost?`<span class="c">$${fmt(d.cost)}</span>`:''}</div><div class="ph">${d.desc||''}</div><div class="st ${st[0]}">${st[1]} ${st[2]}</div></div><button id="infoDone" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null)},
  suggest(t){const d=DEFS[t],h=W.h;if(d.paint||t=='tidy')return;if(d.needRail&&!h.grid.road.some(v=>v==2)){toast('Lay some Mini Rail track first, then build beside it');return}const pre=this.canPlace(t,-99,-99);if(pre&&!/shore|land|room|Clear|water|tile/i.test(pre)){toast(pre);return}
   const w=d.w||1,hh=d.h||1,c=R.tileAtF(R.W/2,R.H*.36,LZ);let best=null,bd=1e9;
   const g=h.grid,pair=PAIRS[t]||[];
@@ -1696,37 +1717,52 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
  inspectShip(s){this.sel={s};this.renderSheet();$('#sheet').classList.add('open')},
  closeSheet(){this.sel=null;$('#sheet').classList.remove('open')},
  renderSheet(){const el=$('#sheet'),h=W.h,sel=this.sel;if(!sel)return;let html='<div class="grab"></div>';
-  if(sel.s){const s=sel.s,v=s.crates.reduce((a,c)=>a+c.v,0);html+=`<h3>${s.def.name}</h3><p class="d">${s.state=='anchored'?'Bobbing at anchor, waiting for a free berth.':s.state=='docked'?(s.crates.length?`Carrying ${s.crates.length} crate${s.crates.length>1?'s':''} of ${h.def.good}, about $${fmt(v)}.`:'All unloaded — heading home soon.'):'Sailing along.'}</p><div class="btns">${s.state=='docked'&&s.crates.length?'<button class="bt go" id="sUnload">Unload</button>':''}<button class="bt" id="sClose">Close</button></div>`;if(el._h===html)return;el._h=html;el.innerHTML=html;
+  if(sel.s){const s=sel.s,v=s.crates.reduce((a,c)=>a+c.v,0);const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+   html+=`<div class="shd"><h3>${s.def.name}</h3><button class="ib" id="sClose" aria-label="Close">${X}</button></div><p class="d">${s.state=='anchored'?'Waiting at anchor for a free berth. Build another pier or crane berth to bring it in.':s.state=='docked'?(s.crates.length?`Carrying ${s.crates.length} crate${s.crates.length>1?'s':''} worth about $${fmt(v)}. Tap Unload, then keep tapping the bubble to speed it up.`:'Unloaded, and about to sail home.'):s.own?'One of your own boats, out at sea.':'Sailing along.'}</p>${s.state=='docked'&&s.crates.length?'<div class="btns"><button class="bt go" id="sUnload">Unload</button></div>':''}`;if(el._h===html)return;el._h=html;el.innerHTML=html;
    const u=$('#sUnload');if(u)u.onclick=()=>{W.unload(h,s);this.closeSheet()};$('#sClose').onclick=()=>this.closeSheet();return}
-  const b=sel.b;if(!h.buildings.includes(b)){this.closeSheet();return}const d=b.def,maxLv=d.maxLv||1,cost=Economy.upCost(b),lvCap=b.type=='hq'?5:Math.min(maxLv,h.hqLv);
-  let stats=[],acts='';
-  if(b.type=='jetty'){const bts=h.ships.filter(x=>x.own&&x.home==b.id),nm={docked:'at the jetty',toFish:'heading out 🚤',fishing:'fishing 🎣',arriving:'coming home'};stats.push(`Berths: ${W.jettyUse(h,b)}/${b.level}`+(b.level<3?` (Lv ${b.level+1}: ${b.level+1})`:''));for(const bt of bts)stats.push(`${OWNB[bt.kind]?OWNB[bt.kind].e:'⛵'} ${(OWNB[bt.kind]||OWNB.myboat).name}: ${nm[bt.state]||bt.state} · ${bt.crates.length}/${W.boatCap(h,bt)} fish`);if(!h.count('boatyard'))stats.push('Build a Boat Builder to add more boats')}
-  if(b.type=='boatyard'){const fj=W.freeJetty(h);if(b.order){const o=b.order;stats.push(o.wait?`${OWNB[o.k].name} ready — waiting for a free jetty berth`:`Building a ${OWNB[o.k].name} ${OWNB[o.k].e} · ${Math.ceil(o.t)}s`)}else stats.push(fj?'Free jetty berth ready':'No free jetty berth — build or upgrade a jetty');stats.push(`Your boats: ${h.ships.filter(x=>x.own).length}`);
-   if(!b.order&&!b.build)for(const k in OWNB){const o=OWNB[k],lockd=b.level<o.lv;acts+=`<button class="bt${lockd||!fj||W.coins<o.cost?'':' go'}" id="aB_${k}">${o.e} ${o.name} · $${o.cost}<small>${lockd?'Boat Builder Lv '+o.lv:o.cap+' fish a trip · '+o.time+'s'}</small></button>`}}
-  if(b.type=='market')stats.push(`Sells a fish crate every ${(6/b.level).toFixed(1)}s`,`Pays ×${(1.3+.15*(b.level-1)).toFixed(2)}`,`Sold so far: ${b.sold||0}`);
-  if(b.type=='station')stats.push(`${farmOf(h).e} ${h.farm||0}/12 ${farmOf(h).n} — tap a docked ship to load them`,`Export price $${Math.round((10+4*W.tier())*farmOf(h).m)} each`);
-  if(b.isStorage){const p=h.roadPath(b);stats.push(`${b.crates()} crates in ${b.used()}/${b.cap()} slots`,p?(p.rail?`Rail 🚂 · ${Economy.haul(b,true)} crates a trip`:`Road 🚚 · ${Economy.haul(b,false)} crates a trip`+(h.noStation?' (rail needs a station)':'')):'No road to exit',`Bulk ×${Economy.bulk(b.crates())}`);
-   if(b.items.length&&p){const r=Economy.payout(h,b.items.slice(0,Economy.haul(b,!!p.rail)),!!p.rail,b.type=='depot'&&p.rail);acts+=`<button class="bt go" id="aDo">Send ${b.crates()} crates<small>about $${fmt(r.total)}</small></button>`}}
-  if(b.type=='hq')stats.push(`Handles ${SHIPMAX[b.level-1]} visiting ships`+(b.level<5?` (Lv ${b.level+1}: ${SHIPMAX[b.level]})`:''),['Visitors: fishing boats (needs a pier)','Visitors: + sailboats (crane berth), Fish Market','Visitors: + container ships (crane Lv 2), +1 crate a ship','Visitors: more container ships','Visitors: the most ships, +2 crates a ship'][b.level-1],`Charm +${h.charm()}%`,`Upkeep $${h.upkeep()}/day`,`Shed holds ${b.cap()}`);
-  if(b.type=='packer'){stats.push(`Packs ${b.level} pallet${b.level>1?'s':''} per tap`);if(W.packOf(h,b))acts+='<button class="bt go" id="aDo">Pack Crates!</button>'}
-  if(b.def.drip){stats.push(`$${(60*b.def.drip[0]*b.level).toFixed(1)}/min`,`Holds up to $${b.def.drip[1]*b.level}`);if(b.coins>=1)acts+=`<button class="bt go" id="aDo">Collect $${Math.floor(b.coins)}</button>`}
-  if(b.type=='crane')stats.push(b.level>=2?'Welcomes container ships':'Sailboats & feeders');
-  if(b.type=='pier')stats.push(`+${b.level-1} crate per boat`);
-  if(b.type=='post')stats.push(`${b.level} helper${b.level>1?'s':''}`,`Acts every ${(7/b.level).toFixed(1)}s`);
-  if(b.type=='proc')stats.push(`+${20*b.level}% crate value`);
-  if(b.type=='tug')stats.push(`Ships arrive ${Math.round((1-Math.pow(.8,b.level))*100)}% sooner`);
+  const b=sel.b;if(!h.buildings.includes(b)){this.closeSheet();return}const d=b.def,maxLv=d.maxLv||1,cost=Economy.upCost(b),lv=b.level,lvCap=b.type=='hq'?5:['jetty','boatyard'].includes(b.type)?Math.min(maxLv,h.hqLv+1):Math.min(maxLv,h.hqLv);
+  const rows=[],R2=(i,k,v,n,warn)=>rows.push({i,k,v,n,warn});let acts='',next='';const own=h.ships.filter(x=>x.own);
+  if(b.type=='jetty'){const bts=own.filter(x=>x.home==b.id),nm={docked:'Moored here',toFish:'Heading out',fishing:'Fishing',arriving:'Coming home'};R2('⚓','Boat berths',`${W.jettyUse(h,b)} of ${lv} used`);
+   for(const bt of bts){const o=OWNB[bt.kind]||OWNB.myboat;R2(o.e,o.name,`${bt.crates.length}/${W.boatCap(h,bt)} 🐟`,nm[bt.state]||'')}
+   if(W.jettyUse(h,b)<lv&&h.count('boatyard'))R2('💡','A berth is free','','Order a boat at the Boat Builder');else if(!h.count('boatyard'))R2('💡','Want more boats?','','Build a Boat Builder, then upgrade this jetty');next=`room for ${lv+1} boats`}
+  if(b.type=='boatyard'){const fj=W.freeJetty(h),nf=h.buildings.filter(q=>q.type=='jetty'&&!q.build).reduce((a,q)=>a+Math.max(0,q.level-W.jettyUse(h,q)),0);
+   if(b.order){const o=b.order;R2(OWNB[o.k].e,o.wait?`${OWNB[o.k].name} is ready`:`Building a ${OWNB[o.k].name}`,o.wait?'Waiting':`${Math.ceil(o.t)}s`,o.wait?'It launches when a jetty berth is free':'',o.wait)}
+   R2('⚓','Free jetty berths',nf,nf?'':'Build or upgrade a jetty to make room',!nf);R2('⛵','Your boats',own.length);
+   if(!b.order&&!b.build)for(const k in OWNB){const o=OWNB[k],lockd=lv<o.lv,ok=!lockd&&fj&&W.coins>=o.cost;acts+=`<button class="bt${ok?' go':''}" id="aB_${k}">${o.e} Build ${o.name}<small>${lockd?'Needs Boat Builder level '+o.lv:!fj?'Needs a free jetty berth':`$${o.cost} · ${o.cap} fish a trip · ${o.time}s`}</small></button>`}next='builds Trawlers'}
+  if(b.type=='market'){R2('🐟','Sells',`1 fish crate every ${(6/lv).toFixed(1)}s`,'Taken from your storage');R2('💰','Pays',`${(1.3+.15*(lv-1)).toFixed(2)}× crate value`);R2('🧾','Sold so far',`${b.sold||0} crates`);next=`sells faster, ${(1.3+.15*lv).toFixed(2)}×`}
+  if(b.type=='station'){R2(farmOf(h).e,`${farmOf(h).n} waiting`,`${h.farm||0} of 12`,'Tap a docked ship to load them');R2('💰','Export price',`$${Math.round((10+4*W.tier())*farmOf(h).m)} each`)}
+  if(b.isStorage){const p=h.roadPath(b),n=b.crates(),bm=Economy.bulk(n);R2('📦','Stored',`${b.used()} of ${b.cap()} crates`);
+   if(!p)R2('⚠️','No road to the farms','','Tap the 🛣️ bubble to build one',1);else R2(p.rail?'🚂':'🚚',p.rail?'Sent by train':'Sent by van',`${Economy.haul(b,!!p.rail)} crates a trip`,!p.rail&&h.noStation?'Trains need a station on the line':'');
+   R2('🎁','Bulk bonus',bm>1?`×${bm}`:'none yet','Send 5+ crates for ×1.25, 10+ for ×1.5, 15+ for ×2');
+   if(b.items.length&&p){const r=Economy.payout(h,b.items.slice(0,Economy.haul(b,!!p.rail)),!!p.rail,b.type=='depot'&&p.rail);acts+=`<button class="bt go" id="aDo">Send ${Math.min(n,Economy.haul(b,!!p.rail))} crates<small>earns about $${fmt(r.total)}</small></button>`}
+   next=b.type=='hq'?'':`holds ${b.type=='depot'?[16,26,40][lv]:b.type=='yard'?[8,14,20][lv]:[12,20,30][lv]} crates`}
+  if(b.type=='hq'){R2('🚢','Visiting ships at once',SHIPMAX[lv-1]);R2('👋','Who can visit',['Fishing boats','+ Sailboats','+ Container ships','More container ships','The most ships'][lv-1],['Needs a pier','Need a crane berth','Need a level 2 crane berth','',''][lv-1]);
+   R2('✨','Town charm',`+${h.charm()}%`,'Every sale pays this much more');R2('🪙','Running costs',`$${h.upkeep()} a day`,'All buildings and roads');next=`${SHIPMAX[lv]} ships, holds ${b.cap()+2} crates`}
+  if(b.type=='packer'){R2('📦','Packs',`${lv} pallet${lv>1?'s':''} per tap`,'Needs 4 loose crates in the warehouse next door');if(W.packOf(h,b))acts+='<button class="bt go" id="aDo">Pack crates</button>';next=`${lv+1} pallets per tap`}
+  if(d.drip){R2('🪙','Earns',`$${(60*d.drip[0]*lv).toFixed(1)} a minute`);R2('🫙','Holds up to',`$${d.drip[1]*lv}`,'Collect before it fills up');if(b.coins>=1)acts+=`<button class="bt go" id="aDo">Collect $${Math.floor(b.coins)}</button>`;next='earns more'}
+  if(b.type=='crane'){R2('⛵','Welcomes',lv>=2?'Sailboats and container ships':'Sailboats',lv>=2&&h.hqLv<3?'Container ships need HQ level 3':'');next='container ships'}
+  if(b.type=='pier'){R2('🐟','Each visiting boat brings',lv>1?`+${lv-1} extra crate${lv>2?'s':''}`:'its usual catch');next=`+${lv} extra crate${lv>1?'s':''}`}
+  if(b.type=='post'){R2('🧑‍🔧','Helpers',lv);R2('⏱️','Each helper works every',`${(7/lv).toFixed(1)}s`);next=`${lv+1} helpers`}
+  if(b.type=='proc'){R2('✨','Crate value',`+${20*lv}%`);next=`+${20*(lv+1)}%`}
+  if(b.type=='tug'){R2('⏩','Ships arrive',`${Math.round((1-Math.pow(.8,lv))*100)}% sooner`);next=`${Math.round((1-Math.pow(.8,lv+1))*100)}% sooner`}
   if(b.type=='cat')acts+=`<button class="bt go" id="aDo">${b.catT>0?'Let it nap':'Pet the cat'}</button>`;
-  if(d.charm)stats.push(`+${d.charm}% charm`);if(d.upkeep)stats.push(`Upkeep $${d.upkeep*b.level}/day`);
-  if(b.build){const sh=Math.ceil(b.build.t/15);html+=`<h3>${nameOf(b,h)} <small>Lv ${b.level} → ${b.build.to}</small></h3><p class="d">Tiny builders are hammering away.</p><div class="meter"><i style="width:${Math.round((100-b.build.t/b.build.dur*100)/5)*5}%"></i></div><div class="btns"><button class="bt gem" id="aCheer" ${W.shells<sh?'disabled':''}>Cheer! Finish now<small>${sh} Starlight Shell${sh>1?'s':''}</small></button><button class="bt" id="aClose">Close</button></div>`}
-  else{const canUp=b.level<lvCap&&b.level<maxLv,why=b.level>=maxLv?'Max level':b.level>=lvCap?`Needs HQ level ${b.level+1}`:'';
-   html+=`<h3>${nameOf(b,h)} <small>Lv ${b.level}</small></h3><p class="d">${d.desc}</p><div class="stats">${stats.map(s=>`<span>${s}</span>`).join('')}</div>${b.isStorage?`<div class="meter"><i style="width:${b.used()/b.cap()*100}%"></i></div>`:''}
-   <div class="btns">${acts}${maxLv>1?`<button class="bt up" id="aUp" ${!canUp||W.coins<cost?'disabled':''}>${canUp?`Upgrade to Lv ${b.level+1}<small>$${fmt(cost)} · ${Economy.upTime(b)}s</small>`:why}</button>`:''}${b.type!='hq'?`<button class="bt red" id="aTidy">${this.tidyArm==b?'Tap again to tidy':'Tidy-Up'}<small>refund $${fmt(Math.floor((d.cost||0)*.75*b.level))}</small></button>`:''}<button class="bt" id="aClose">Close</button></div>`}
+  if(d.charm)R2('✨','Charm',`+${d.charm}%`,'Every sale pays this much more');if(d.upkeep)R2('🪙','Running cost',`$${d.upkeep*lv} a day`);
+  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+   BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>',
+   ref=Math.floor((d.cost||0)*.75*lv),tidy=b.type!='hq'&&!(b.type=='jetty'&&h.count('jetty')<2&&!h.hq),
+   head=(sub)=>`<div class="shd"><h3>${nameOf(b,h)} <small>${sub}</small></h3>${tidy?(this.tidyArm==b?`<button class="ib arm" id="aTidy">${BIN}Remove · +$${fmt(ref)}</button>`:`<button class="ib del" id="aTidy" aria-label="Remove">${BIN}</button>`):''}<button class="ib" id="aClose" aria-label="Close">${X}</button></div>`,
+   rowsH=rows.length?`<div class="rows">${rows.map(r=>`<div class="row${r.warn?' warn':''}"><span class="i">${r.i}</span><span class="k">${r.k}${r.n?`<small>${r.n}</small>`:''}</span>${r.v!==''&&r.v!=null?`<span class="v">${r.v}</span>`:''}</div>`).join('')}</div>`:'';
+  if(b.build){const sh=Math.ceil(b.build.t/15);html+=head(`Lv ${b.level} → ${b.build.to}`)+`<p class="d">The builders are at work: ${Math.ceil(b.build.t)}s to go.</p><div class="meter"><i style="width:${Math.round((100-b.build.t/b.build.dur*100)/5)*5}%"></i></div><div class="btns"><button class="bt gem" id="aCheer" ${W.shells<sh?'disabled':''}>Finish now<small>${sh} Starlight Shell${sh>1?'s':''}</small></button></div>`}
+  else{const canUp=b.level<lvCap&&b.level<maxLv,short=W.coins<cost;let up='';
+   if(maxLv>1){if(b.level>=maxLv)up='';else if(!canUp)up=`<button class="bt up" id="aUp" disabled>Upgrade to Lv ${lv+1}<small>Needs HQ level ${b.type=='jetty'||b.type=='boatyard'?lv:lv+1}</small></button>`;
+    else up=`<button class="bt up" id="aUp" ${short?'disabled':''}>Upgrade to Lv ${lv+1}<small>${short?`$${fmt(cost)} · need $${fmt(cost-W.coins)} more`:`$${fmt(cost)}${next?' · '+next:''}`}</small></button>`}
+   html+=head(`Lv ${lv}${b.level>=maxLv&&maxLv>1?' · max':''}`)+`<p class="d">${d.desc}</p>${rowsH}${b.isStorage?`<div class="meter"><i style="width:${b.used()/b.cap()*100}%"></i></div>`:''}${acts||up?`<div class="btns">${acts}${up}</div>`:''}`}
   if(el._h===html)return;el._h=html;el.innerHTML=html;const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
   on('aClose',()=>this.closeSheet());for(const k in OWNB)on('aB_'+k,()=>{W.orderBoat(h,b,k);this.renderSheet()});
   on('aDo',()=>{if(b.isStorage)W.dispatch(h,b);else if(b.type=='packer')W.pack(h,b);else if(b.def.drip){const n=Math.floor(b.coins);b.coins-=n;const p=P(b.cx(),b.cy(),LZ+40);W.earn(n,p[0],p[1],h);SFX.coin();buzz()}else if(b.type=='cat')this.petCat(b);this.renderSheet()});
   on('aUp',()=>{if(W.coins<cost)return;W.coins-=cost;b.build={t:Economy.upTime(b),dur:Economy.upTime(b),to:b.level+1};b.bounce=1;SFX.place();buzz(20);this.renderSheet();this.hud()});
   on('aCheer',()=>{const sh=Math.ceil(b.build.t/15);if(W.shells<sh)return;W.shells-=sh;W.finishBuild(h,b);this.renderSheet()});
-  on('aTidy',()=>{if(this.tidyArm!=b){this.tidyArm=b;this.renderSheet();return}this.tidyArm=null;const ref=Math.floor((d.cost||0)*.75*b.level);h.remove(b);W.coins+=ref;toast(`Tidied up · +$${fmt(ref)}`);SFX.soft();this.closeSheet()})},
+  on('aTidy',()=>{if(this.tidyArm!=b){this.tidyArm=b;this.renderSheet();return}this.tidyArm=null;const ref=Math.floor((d.cost||0)*.75*b.level);h.remove(b);W.coins+=ref;toast(`Removed · +$${fmt(ref)} back`);SFX.soft();this.closeSheet()})},
  refresh(){if(this.sel)this.renderSheet();if($('#drawer').classList.contains('open'))this.renderCards()},
  tickCoins(f){if(this._cd==null||W.coins<this._cd)this._cd=W.coins;else this._cd+=(W.coins-this._cd)*f;if(W.coins-this._cd<1)this._cd=W.coins;$('#coins').textContent=fmt(Math.floor(this._cd))},
  hud(){this.tickCoins(.35);{const k=W.tier(),T=TIERS[k],nx=TIERS[k+1],e=W.earned||0;$('#townIc').textContent=T[2];$('#townBar').firstChild.style.width=(nx?Math.min(100,(e-T[0])/(nx[0]-T[0])*100):100)+'%'}$('#shells').textContent=W.shells;const net=W.lastNet!=null?W.lastNet:W.dayIncome-W.harbors.filter(h=>h.unlocked).reduce((s,h)=>s+h.upkeep(),0);$('#net').textContent=(net>=0?'+$':'−$')+fmt(Math.abs(net))+'/d';$('#net').classList.toggle('neg',net<0);
