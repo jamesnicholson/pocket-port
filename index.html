@@ -219,7 +219,9 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmt=n=>{n=Math.floor(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n.toLocaleString('en-US')};
 function hash(x,y,s=0){let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
-let HMUL=1;const BIGH={hq:1.4,warehouse:1.4,proc:1.35,post:1.45,cafe:1.45,packer:1.45,lighthouse:1.2,crane:1.2,inn:1.35,bakery:1.45,market:1.35,windmill:1.3,belltower:1.15,gazebo:1.3,beachhut:1.4,icecream:1.3};
+const DECOR=new Set(['flowers','bench','lantern','tree','cat','icecream','fountain']);
+const PAIRS={packer:['warehouse','yard'],warehouse:['packer'],yard:['packer']};
+let HMUL=1;const BIGH={hq:1.25,warehouse:1.2,proc:1.2,post:1.25,cafe:1.25,packer:1.25,lighthouse:1.1,crane:1.1,inn:1.2,bakery:1.25,market:1.2,windmill:1.15,belltower:1.05,gazebo:1.15,beachhut:1.2,icecream:1.2};
 let ROT=0;try{ROT=+localStorage.getItem('cozyHarborRot')||0}catch(e){}
 const P0=(x,y,z=0)=>[(x-y)*TW/2,(x+y)*TH/2-(z>LZ?LZ+(z-LZ)*HMUL:z)];
 const angDiff=(a,b)=>{let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
@@ -976,10 +978,13 @@ function drawBubble(c,sx,sy,o,t,age=9){c.font='900 15px ui-rounded,Nunito,system
  if(o.full){const p=.5+.5*Math.sin(t*6);c.fillStyle='#E07A5F';c.beginPath();c.arc(x+w-4,y+4,7+p,0,6.28);c.fill();c.fillStyle='#fff';c.font='900 11px sans-serif';c.textAlign='center';c.fillText('!',x+w-4,y+8)}
  c.restore();const pad=Math.max(0,(56-h)/2);return{x:x-6,y:y-pad,w:w+12,h:h+pad*2+8}}
 
-R.xray=function(b,dep,h){const sel=UI.sel&&UI.sel.b;if(!sel||sel===b||!h.buildings.includes(sel))return false;
- if(this._xrSel!==sel||this._xrT!==W.time){this._xrSel=sel;this._xrT=W.time;this._xrDep=dk(sel.cx(),sel.cy())+(sel.w+sel.h)/2-1.5;const p=P(sel.cx(),sel.cy(),h.bz(sel));this._xrP=p;this._xrH=(HTS[sel.type]||30)*(BIGH[sel.type]||1)}
- if(dep<=this._xrDep)return false;const q=P(b.cx(),b.cy(),h.bz(b)),p=this._xrP,hb=(HTS[b.type]||30)*(BIGH[b.type]||1);
- return Math.abs(q[0]-p[0])<32*(b.w+sel.w)/2+10&&q[1]-hb<p[1]+8&&q[1]>p[1]-this._xrH};
+R.xray=function(b,dep,h){
+ if(this._xrT!==W.time||this._xrR!==ROT){this._xrT=W.time;this._xrR=ROT;const F=this._xrF=[];
+  const sel=UI.sel&&UI.sel.b;if(sel&&h.buildings.includes(sel))F.push({o:sel,dep:dk(sel.cx(),sel.cy())+(sel.w+sel.h)/2-1.5,p:P(sel.cx(),sel.cy(),h.bz(sel)),hh:(HTS[sel.type]||30)*(BIGH[sel.type]||1),w:sel.w});
+  const gh=UI.ghost;if(gh&&!gh.tidy){const d=DEFS[gh.type],w=d.w||1,hh=d.h||1;F.push({dep:dk(gh.x+w/2,gh.y+hh/2)+(w+hh)/2-1.5,p:P(gh.x+w/2,gh.y+hh/2,h.grid.z(gh.x,gh.y)||LZ),hh:(HTS[gh.type]||30)*(BIGH[gh.type]||1),w})}
+  for(const s of h.ships)if(s.state=='docked')F.push({dep:dk(s.x,s.y)-.2,p:P(s.x,s.y,0),hh:30*s.def.scale,w:1})}
+ const q=P(b.cx(),b.cy(),h.bz(b)),hb=(HTS[b.type]||30)*(BIGH[b.type]||1);
+ for(const f of this._xrF){if(f.o===b||dep<=f.dep)continue;if(Math.abs(q[0]-f.p[0])<32*(b.w+f.w)/2+6&&q[1]-hb<f.p[1]+8&&q[1]>f.p[1]-f.hh)return true}return false};
 R.vface=function(s){if(!ROT||!s.vd)return s.face;const r=rotD(s.vd[0],s.vd[1],ROT),q=r[0]-r[1];if(Math.abs(q)>.02)s._vf=q>0?1:-1;return s._vf||s.face};
 R.drawShadows=function(c,h,t){const g=h.grid;c.beginPath();
  for(const b of h.buildings){if(SHORE.has(b.type))continue;const z=h.bz(b),s=(HTS[b.type]||20)*(BIGH[b.type]||1)/70,k=.08,vx=s,vy=-s*.5;
@@ -1218,14 +1223,22 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   el.innerHTML=`<div class="t"><b>${t=='proc'?h.def.proc:d.name}</b><div>${d.desc||''}</div><div class="meta">${d.cost?'Cost $'+fmt(d.cost)+(d.paint?' per tile':''):''}${d.upkeep?' · Upkeep $'+d.upkeep+'/day':''}${d.charm?' · +'+d.charm+'% charm':''}${d.caps?' · '+cnt+'/'+cap+' built':''}</div>${warn?`<div class="warn">${warn}</div>`:`<div class="meta">${d.paint?'Drag on the map to paint · two fingers to move':'Tap a tile on the map to place'}</div>`}</div><button id="infoDone">Done</button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null)},
  suggest(t){const d=DEFS[t],h=W.h;if(d.paint||t=='tidy')return;const pre=this.canPlace(t,-99,-99);if(pre&&!/shore|land|room|Clear|water|tile/i.test(pre)){toast(pre);return}
   const w=d.w||1,hh=d.h||1,c=R.tileAtF(R.W/2,R.H*.36,LZ);let best=null,bd=1e9;
-  for(let y=0;y<=N-hh;y++)for(let x=0;x<=N-w;x++){const dd=Math.hypot(x+w/2-c[0],y+hh/2-c[1]);if(dd>=bd)continue;if(!this.canPlace(t,x,y)){bd=dd;best=[x,y]}}
+  const g=h.grid,pair=PAIRS[t]||[];
+  for(let y=0;y<=N-hh;y++)for(let x=0;x<=N-w;x++){let dd=Math.hypot(x+w/2-c[0],y+hh/2-c[1]);if(dd-6>=bd)continue;
+   let road=0,near=0,front=0,pairOk=!pair.length||t!='packer';
+   for(let yy=y-1;yy<=y+hh;yy++)for(let xx=x-1;xx<=x+w;xx++){if(!g.in(xx,yy))continue;const i=yy*N+xx;if(g.road[i])road=1;const id=g.occ[i];if(id){const o=h.byId(id);if(o&&pair.includes(o.type))pairOk=true;if(o&&!DECOR.has(o.type))near=1}}
+   for(let k=1;k<=3;k++)for(const[ax,ay]of[[x+w-1+k,y+hh-1+k],[x+w-1+k,y+hh-1],[x+w-1,y+hh-1+k]]){if(!g.in(ax,ay))continue;const id=g.occ[ay*N+ax];if(id){const o=h.byId(id);if(o&&!DECOR.has(o.type)&&!SHORE.has(o.type))front+=(4-k)}}
+   dd+=(road?-2.5:0)+front*1.2+(pairOk?0:8)-(DECOR.has(t)&&near?2:0);
+   if(dd>=bd)continue;if(!this.canPlace(t,x,y)){bd=dd;best=[x,y]}}
   if(!best){toast('No free spot for this here — try dredging or tidying up');return}
   this.ghost={type:t,x:best[0],y:best[1],ok:true,why:''};if(d.place=='shore'){const dk=h.dockFor({x:best[0],y:best[1]});this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-best[0],dk[1]-best[1]]:[1,0]}
   const z=d.place=='shore'?LZ:h.grid.z(best[0],best[1])||LZ,p=P(best[0]+w/2,best[1]+hh/2,z);R.vel={x:0,y:0};R.target={x:p[0],y:p[1]+R.H*.14/R.cam.z,z:R.cam.z};this.updGhostUI()},
  canPlace(t,x,y){const h=W.h,g=h.grid,d=DEFS[t];if((d.minHQ||1)>h.hqLv)return`Needs HQ level ${d.minHQ}`;if(d.caps&&h.count(t)>=Economy.cap(h,t))return'Limit reached — upgrade your HQ';if(d.cost>W.coins)return'Not enough Cozy Coins';
   const w=d.w||1,hh=d.h||1;
   if(d.place=='shore'){if(!h.shoreOK(x,y))return'Place in shallow water right beside the shore';return''}
-  for(let yy=y;yy<y+hh;yy++)for(let xx=x;xx<x+w;xx++){if(!g.land(xx,yy))return'Needs dry land';const i=yy*N+xx;if(g.occ[i])return'Something is already here';if(g.road[i])return'There is a path here — tidy it first';if(h.exit[0]==xx&&h.exit[1]==yy)return'Keep the exit clear'}return''},
+  for(let yy=y;yy<y+hh;yy++)for(let xx=x;xx<x+w;xx++){if(!g.land(xx,yy))return'Needs dry land';const i=yy*N+xx;if(g.occ[i])return'Something is already here';if(g.road[i])return'There is a path here — tidy it first';if(h.exit[0]==xx&&h.exit[1]==yy)return'Keep the exit clear'}
+  if(!DECOR.has(t)){for(let yy=y-1;yy<=y+hh;yy++)for(let xx=x-1;xx<=x+w;xx++){if(!g.in(xx,yy))continue;const id=g.occ[yy*N+xx];if(!id)continue;const o=h.byId(id);if(!o||DECOR.has(o.type)||SHORE.has(o.type)||(PAIRS[t]||[]).includes(o.type))continue;return'Leave a one-tile gap for a path'}}
+  return''},
  tap(sx,sy){
   for(let i=R.bubbles.length-1;i>=0;i--){const b=R.bubbles[i],r=b.r;if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){b.act();return}}
   const h=W.h;
