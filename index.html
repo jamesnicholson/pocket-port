@@ -461,10 +461,13 @@ class Harbor{
   const E=this.exit[1]*N+this.exit[0];
   for(let k=0;k<q.length;k++){const i=q[k];if(i==E)break;const x=i%N,y=(i/N)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.land(nx,ny)||g.occ[ny*N+nx])continue;const j=ny*N+nx;if(prev[j]<0){prev[j]=i;q.push(j)}}}
   if(prev[E]>=0)for(let i=E;;i=prev[i]){g.road[i]=1;if(prev[i]==i)break}
-  // pier
+  // pier: only on water that reaches the open sea (never an inland lake)
+  const sea=new Uint8Array(N*N),sq=[];for(let k=0;k<N;k++)for(const[x,y]of[[0,k],[N-1,k],[k,0],[k,N-1]]){const i=y*N+x;if(g.water(x,y)&&!sea[i]){sea[i]=1;sq.push(i)}}
+  for(let k=0;k<sq.length;k++){const i=sq[k],x=i%N,y=(i/N)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny)||!g.water(nx,ny))continue;const j=ny*N+nx;if(!sea[j]){sea[j]=1;sq.push(j)}}}
+  this.sea=sea;
   let pb=null,ps=1e9;
-  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(g.t[y*N+x]!=1)continue;if(!this.shoreOK(x,y))continue;const s=Math.hypot(x-hq[0]-1,y-hq[1]-1);if(s<ps){ps=s;pb=[x,y]}}
-  if(pb){this.add(new Building('pier',pb[0],pb[1]));let p2=null,s2=1e9;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(g.t[y*N+x]!=1||!this.shoreOK(x,y)||Math.abs(x-pb[0])+Math.abs(y-pb[1])<3)continue;const d2=Math.hypot(x-hq[0]-1,y-hq[1]-1);if(d2<s2){s2=d2;p2=[x,y]}}if(p2)this.add(new Building('pier',p2[0],p2[1]))}
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(g.t[y*N+x]!=1||!sea[y*N+x])continue;if(!this.shoreOK(x,y))continue;const s=Math.hypot(x-hq[0]-1,y-hq[1]-1);if(s<ps){ps=s;pb=[x,y]}}
+  if(pb){this.add(new Building('pier',pb[0],pb[1]));let p2=null,s2=1e9;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(g.t[y*N+x]!=1||!sea[y*N+x]||!this.shoreOK(x,y)||Math.abs(x-pb[0])+Math.abs(y-pb[1])<3)continue;const d2=Math.hypot(x-hq[0]-1,y-hq[1]-1);if(d2<s2){s2=d2;p2=[x,y]}}if(p2)this.add(new Building('pier',p2[0],p2[1]))}
   for(let i=0;i<N*N;i++)if(g.t[i]==3&&!g.road[i]&&!g.occ[i]&&hash(i%N,(i/N)|0,3+this.seed)<.14)g.tree[i]=1;
   this.findSpawns();
   if(tries<12&&(!this.exit||this.buildings.filter(b=>b.type=='pier').length<2||!this.spawns.length||!g.road.some(v=>v)))return this.generate(tries+1);
