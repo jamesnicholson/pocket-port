@@ -2,7 +2,7 @@
 
 A cute, cozy harbor-building game for your phone. Build piers, unload boats, pack crates, send them off by van and train, and grow four island harbors into a little maritime empire.
 
-**Play:** https://jamesnicholson.github.io/pocket-port/
+**Play:** https://jamesnicholson.github.io/pocket-harbor/
 
 - One self-contained `index.html`: HTML5 Canvas, CSS and vanilla JS, no external assets
 - Touch controls: pan, pinch zoom, rotate the view, tap to build
