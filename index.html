@@ -473,11 +473,19 @@ class Harbor{
  attention(){return this.ships.filter(s=>s.state=='docked'&&s.crates.length).length+(this.cafeReady()>=10?1:0)+this.storages().filter(b=>b.used()>=b.cap()).length}
  save(){const g=this.grid,t=[];for(let i=0;i<N*N;i++)t.push(g.t[i]|g.tree[i]<<2|g.road[i]<<3|g.e[i]<<5|g.home[i]<<7);
   return{id:this.id,hqSpot:this.hqSpot,farm:Math.min(12,(this.farm||0)+this.vehicles.reduce((a,v)=>a+(v.back?v.goods||0:0),0)+this.ships.reduce((a,v)=>a+(v.deck||0),0)),unlocked:this.unlocked,exit:this.exit,t:t.join(','),b:this.buildings.map(b=>b.save()),
-   s:this.ships.filter(s=>!s.own&&(s.state=='docked'||s.state=='anchored')).map(s=>({kind:s.kind,state:s.state,berth:s.berth,crates:s.crates,x:s.x,y:s.y})),
+   s:this.ships.filter(s=>s.own||s.state=='docked'||s.state=='anchored').map(s=>({kind:s.kind,state:s.state,berth:s.berth,crates:s.crates,x:s.x,y:s.y,...(s.own?{own:1,home:s.home,hd:s.hd,total:s.total,moved:s.moved,shoal:s.shoal?[s.shoal.x,s.shoal.y]:null,fishT:s.fishT||0}:{})})),
+   shoals:(this.shoals||[]).map(sh=>({x:sh.x,y:sh.y,n:sh.n,max:sh.max,reT:sh.reT||0})),
    transit:this.vehicles.filter(v=>!v.back).map(v=>({items:v.items,train:v.train,depot:v.depot}))}}
  load(o){const g=this.grid;this.unlocked=o.unlocked;this.exit=o.exit;o.t.split(',').forEach((v,i)=>{v=+v;g.t[i]=v&3;g.tree[i]=v>>2&1;g.road[i]=v>>3&3;g.e[i]=v>>5&3;g.home[i]=v>>7&1});this.farm=o.farm||0;this.hqSpot=o.hqSpot;g.refreshShore();
   g.occ.fill(0);this.buildings=[];this.noHQ=!o.b.some(bo=>bo.type=='hq');for(const bo of o.b){const b=new Building(bo.type,bo.x,bo.y);Object.assign(b,bo);b.bounce=0;NID=Math.max(NID,b.id+1);this.buildings.push(b);this.mark(b,b.id)}
-  this.ships=(o.s||[]).map(s=>new Ship({...s,path:[],face:1,dockT:20}));this.findSpawns();this.pathVer++;return o.transit||[]}
+  this.shoals=(o.shoals||[]).map(sh=>({...sh,ph:Math.random()*6}));
+  this.ships=(o.s||[]).map(s=>new Ship({...s,path:[],face:1,dockT:20}));this.findSpawns();this.pathVer++;
+  for(const s of this.ships){if(!s.own)continue;const sp=s.shoal;s.shoal=sp?this.shoals.find(q=>q.x==sp[0]&&q.y==sp[1])||null:null;const j=this.byId(s.home);if(!j||!j.dock){s.gone=1;continue}
+   if(s.state=='docked'){s.berth=j.id;s.leaveT=0;s.total=s.total||s.crates.length;s.moved=s.moved||0}
+   else if(s.state=='fishing'){if(!s.shoal||s.shoal.n<=0){if(s.crates.length)W.goHome(this,s);else W.goFish(this,s)}}
+   else if(s.state=='toFish'){const path=s.shoal&&s.shoal.n>0&&this.grid.waterPath(Math.floor(s.x),Math.floor(s.y),s.shoal.x,s.shoal.y);if(path){s.path=path;s.pi=0}else if(s.crates.length)W.goHome(this,s);else W.goFish(this,s)}
+   else W.goHome(this,s)}
+  this.ships=this.ships.filter(s=>!s.gone);return o.transit||[]}
 }
 
 /* ================= ECONOMY ================= */
