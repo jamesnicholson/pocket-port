@@ -637,7 +637,7 @@ class Harbor{
   let pb=null,ps=1e9;
   for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(g.t[y*N+x]!=1||!sea[y*N+x])continue;if(!this.shoreOK(x,y))continue;const s=Math.hypot(x-hq[0]-1,y-hq[1]-1);if(s<ps){ps=s;pb=[x,y]}}
   if(pb){this.add(new Building('pier',pb[0],pb[1]));let p2=null,s2=1e9;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(g.t[y*N+x]!=1||!sea[y*N+x]||!this.shoreOK(x,y)||Math.abs(x-pb[0])+Math.abs(y-pb[1])<3)continue;const d2=Math.hypot(x-hq[0]-1,y-hq[1]-1);if(d2<s2){s2=d2;p2=[x,y]}}if(p2)this.add(new Building('pier',p2[0],p2[1]))}
-  for(let i=0;i<N*N;i++)if(g.t[i]==3&&!g.road[i]&&!g.occ[i]&&hash(i%N,(i/N)|0,3+this.seed)<.14)g.tree[i]=1;
+  for(let i=0;i<N*N;i++)if(g.t[i]==3&&!g.road[i]&&!g.occ[i]){const x=i%N,y=(i/N)|0,f=fbm(x*.17,y*.17,(this.seed%97)+40);if(hash(x,y,3+this.seed)<(f>.5?.55:.07))g.tree[i]=1}this.rocks=[];this.wild=0;
   this.findSpawns();
   if(tries<12&&(!this.exit||this.buildings.filter(b=>b.type=='pier').length<2||!this.spawns.length||!g.road.some(v=>v)))return this.generate(tries+1);
  }
@@ -652,7 +652,7 @@ class Harbor{
  shoreOK(x,y){const g=this.grid;if(!g.in(x,y)||g.t[y*N+x]>1||g.occ[y*N+x])return false;let l=false,w=false;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){if(g.land(x+dx,y+dy))l=true;else if(g.in(x+dx,y+dy)&&!g.occ[(y+dy)*N+x+dx])w=true}return l&&w}
  dockFor(b){const g=this.grid;let best=null,bs=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=b.x+dx,y=b.y+dy;if(!g.in(x,y)||!g.water(x,y)||g.occ[y*N+x])continue;let s=0;for(const[ex,ey]of[[1,0],[-1,0],[0,1],[0,-1]])if(g.water(x+ex,y+ey))s++;s+=g.t[y*N+x]==0?.5:0;if(s>bs){bs=s;best=[x,y]}}return best}
  add(b){this.buildings.push(b);this.mark(b,b.id);if(['pier','crane','tug','jetty','boatyard'].includes(b.type)){b.dock=this.dockFor(b);if(b.dock)b.dir=[b.dock[0]-b.x,b.dock[1]-b.y]}this.pathVer++;return b}
- mark(b,v){if(v&&this.marks)this.marks=this.marks.filter(m=>m.x<b.x||m.x>=b.x+b.w||m.y<b.y||m.y>=b.y+b.h);for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*N+x;this.grid.occ[i]=v;if(v){this.grid.tree[i]=0;this.grid.home[i]=0}}}
+ mark(b,v){if(v&&this.rocks)this.rocks=this.rocks.filter(r=>r.x<b.x||r.x>=b.x+b.w||r.y<b.y||r.y>=b.y+b.h);if(v&&this.marks)this.marks=this.marks.filter(m=>m.x<b.x||m.x>=b.x+b.w||m.y<b.y||m.y>=b.y+b.h);for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*N+x;this.grid.occ[i]=v;if(v){this.grid.tree[i]=0;this.grid.home[i]=0}}}
  grow(){const g=this.grid,k=W.tier(),want=[0,4,8,13,19][k];let have=0;for(let i=0;i<N*N;i++)if(g.home[i])have++;if(have>=want)return null;
   const hq=this.hq,cands=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(g.t[i]!=3||g.occ[i]||g.road[i]||g.tree[i]||g.home[i])continue;
    if(this.exit&&Math.abs(this.exit[0]-x)+Math.abs(this.exit[1]-y)<2)continue;let rd=false,crowd=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=(y+dy)*N+x+dx;if(g.road[j]&1)rd=true;if(g.occ[j]&&this.byId(g.occ[j])&&!DECOR.has(this.byId(g.occ[j]).type))crowd++}
@@ -682,11 +682,11 @@ class Harbor{
  cafeReady(){return this.buildings.filter(b=>b.def.drip).reduce((s,b)=>s+Math.floor(b.coins),0)}
  attention(){return this.ships.filter(s=>s.state=='docked'&&s.crates.length).length+(this.cafeReady()>=10?1:0)+this.storages().filter(b=>b.used()>=b.cap()).length}
  save(){const g=this.grid,t=[];for(let i=0;i<N*N;i++)t.push(g.t[i]|g.tree[i]<<2|g.road[i]<<3|g.e[i]<<5|g.home[i]<<7);
-  return{id:this.id,hqSpot:this.hqSpot,marks:this.marks,farm:Math.min(12,(this.farm||0)+this.vehicles.reduce((a,v)=>a+(v.back?v.goods||0:0),0)+this.ships.reduce((a,v)=>a+(v.deck||0),0)),unlocked:this.unlocked,exit:this.exit,t:t.join(','),b:this.buildings.map(b=>b.save()),
+  return{id:this.id,hqSpot:this.hqSpot,marks:this.marks,rocks:this.rocks,wild:this.wild,farm:Math.min(12,(this.farm||0)+this.vehicles.reduce((a,v)=>a+(v.back?v.goods||0:0),0)+this.ships.reduce((a,v)=>a+(v.deck||0),0)),unlocked:this.unlocked,exit:this.exit,t:t.join(','),b:this.buildings.map(b=>b.save()),
    s:this.ships.filter(s=>s.own||s.state=='docked'||s.state=='anchored').map(s=>({kind:s.kind,state:s.state,berth:s.berth,crates:s.crates,x:s.x,y:s.y,...(s.own?{own:1,home:s.home,hd:s.hd,total:s.total,moved:s.moved,shoal:s.shoal?[s.shoal.x,s.shoal.y]:null,fishT:s.fishT||0}:{})})),
    shoals:(this.shoals||[]).map(sh=>({x:sh.x,y:sh.y,n:sh.n,max:sh.max,reT:sh.reT||0,sp:sh.sp,deep:sh.deep})),
    transit:this.vehicles.filter(v=>!v.back).map(v=>({items:v.items,train:v.train,depot:v.depot}))}}
- load(o){const g=this.grid;this.unlocked=o.unlocked;this.exit=o.exit;o.t.split(',').forEach((v,i)=>{v=+v;g.t[i]=v&3;g.tree[i]=v>>2&1;g.road[i]=v>>3&3;g.e[i]=v>>5&3;g.home[i]=v>>7&1});this.farm=o.farm||0;this.hqSpot=o.hqSpot;this.marks=o.marks;g.refreshShore();
+ load(o){const g=this.grid;this.unlocked=o.unlocked;this.exit=o.exit;o.t.split(',').forEach((v,i)=>{v=+v;g.t[i]=v&3;g.tree[i]=v>>2&1;g.road[i]=v>>3&3;g.e[i]=v>>5&3;g.home[i]=v>>7&1});this.farm=o.farm||0;this.hqSpot=o.hqSpot;this.marks=o.marks;this.rocks=o.rocks;this.wild=o.wild;g.refreshShore();
   g.occ.fill(0);this.buildings=[];this.noHQ=!o.b.some(bo=>bo.type=='hq');for(const bo of o.b){const b=new Building(bo.type,bo.x,bo.y);Object.assign(b,bo);b.bounce=0;NID=Math.max(NID,b.id+1);this.buildings.push(b);this.mark(b,b.id)}
   this.shoals=(o.shoals||[]).map(sh=>({...sh,ph:Math.random()*6}));
   this.ships=(o.s||[]).map(s=>new Ship({...s,path:[],face:1,dockT:20}));this.findSpawns();this.pathVer++;
@@ -774,7 +774,7 @@ class WorldManager{
   if(act)this.ambientTick(h,dt);
   // tourists
   if(this.night()<.3&&act){h.tourT-=dt*(this.weather=='sunny'?1:.5);if(h.tourT<=0){h.tourT=rnd(18,32);this.spawnTourist(h)}}
-  if(act)this.checkGoal(h);ensureMarks(h);this.ensureBoats(h);this.shoalTick(h,dt);this.yardTick(h,dt);this.marketTick(h,dt);
+  if(act)this.checkGoal(h);if(h.wild!=2)fillWild(h);ensureMarks(h);this.ensureBoats(h);this.shoalTick(h,dt);this.yardTick(h,dt);this.marketTick(h,dt);
   if(h.noHQ&&h.hq&&!h.hq.build){h.noHQ=0;if(act){toast('The Harbour Master is open! 🏠 Your catch now goes into storage — send it to the farms by road.','star');SFX.big();const q=P(h.hq.cx(),h.hq.cy(),LZ+50);this.fx.sparkle(q[0],q[1],30,['#F2B84B','#fff','#8FC79A'])}this.save()}
   for(const s of h.ships)this.updateShip(h,s,dt);
   h.ships=h.ships.filter(s=>!s.gone);
@@ -1430,6 +1430,33 @@ function drawMark(c,h,m,t,lights){const g=h.grid,z=g.land(m.x,m.y)?g.z(m.x,m.y):
   c.strokeStyle='#6B4A30';c.lineWidth=1.6;c.beginPath();c.moveTo(p[0]-7,p[1]-6);c.lineTo(p[0]-7,p[1]-20);c.moveTo(p[0]+7,p[1]-6);c.lineTo(p[0]+7,p[1]-20);c.stroke();c.fillStyle='#B5543A';c.beginPath();c.moveTo(p[0]-11,p[1]-19);c.lineTo(p[0],p[1]-27);c.lineTo(p[0]+11,p[1]-19);c.fill()}
  // a little glint so you know you can tap it
  if(!m.done){const tw=(t*1.3+m.x*.7)%2.4;if(tw<.7){const a=Math.sin(tw/.7*Math.PI),gx=p[0]+10,gy=p[1]-(k=='bottle'?10:22);c.fillStyle=`rgba(255,240,170,${a})`;c.beginPath();c.moveTo(gx,gy-5*a);c.lineTo(gx+1.2,gy);c.lineTo(gx,gy+5*a);c.lineTo(gx-1.2,gy);c.fill();c.fillRect(gx-5*a,gy-.6,10*a,1.2)}}}
+
+/* ---- wild land: forests + boulders in big empty spaces ---- */
+function fillWild(h){const g=h.grid,sd=(h.seed||7)%97;if(!h.rocks)h.rocks=[];
+ const keep=[];if(h.hqSpot)keep.push([h.hqSpot[0],h.hqSpot[1],5]);if(h.exit)keep.push([h.exit[0],h.exit[1],3]);for(const b of h.buildings)keep.push([b.x,b.y,b.type=='hq'?5:3]);
+ const near=(x,y)=>keep.some(([kx,ky,r])=>Math.abs(kx-x)<=r&&Math.abs(ky-y)<=r);
+ const empty=(x,y)=>{let tr=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(!g.in(xx,yy))return false;const j=yy*N+xx;if(g.t[j]<2||g.occ[j]||g.road[j]||g.home[j])return false;if(g.tree[j])tr++}return tr<=6};
+ const add=[],rocks=[];
+ for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const i=y*N+x;if(g.t[i]!=3||g.tree[i]||near(x,y)||!empty(x,y))continue;
+  const f=fbm(x*.17,y*.17,sd+40);
+  if(f>.47&&hash(x,y,sd+41)<.72)add.push(i);
+  else{const r=hash(x,y,sd+42);if(r<.05)rocks.push({x,y,big:1,v:Math.floor(hash(y,x,sd+43)*9)});else if(r<.14)rocks.push({x,y,big:0,v:Math.floor(hash(y,x,sd+44)*9)})}}
+ for(const i of add)g.tree[i]=1;
+ // little rock buddies round the big ones
+ for(const r of rocks){h.rocks.push(r);if(r.big)for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){const x=r.x+dx,y=r.y+dy,i=y*N+x;if(g.in(x,y)&&g.t[i]==3&&!g.tree[i]&&!g.occ[i]&&!g.road[i]&&hash(x,y,sd+45)<.3&&!h.rocks.some(q=>q.x==x&&q.y==y))h.rocks.push({x,y,big:0,v:Math.floor(hash(x,y,sd+46)*9)})}}
+ h.wild=2;g.ver++}
+function drawRock(c,h,r,t){const g=h.grid,z=g.z(r.x,r.y)||LZ,sd=r.v/9,cold=h.id=='puffin'||h.id=='aurora';
+ const stone=(cx,cy,rx,ry,tone)=>{const gg=c.createLinearGradient(cx-rx,cy-ry*1.6,cx+rx*.6,cy+ry*.2);gg.addColorStop(0,shade('#CFD3CB',tone));gg.addColorStop(.55,shade('#B0B5AC',tone));gg.addColorStop(1,shade('#8F958C',tone));c.fillStyle=gg;c.beginPath();c.moveTo(cx-rx,cy);c.bezierCurveTo(cx-rx,cy-ry*1.5,cx-rx*.3,cy-ry*1.9,cx+rx*.15,cy-ry*1.75);c.bezierCurveTo(cx+rx*.8,cy-ry*1.6,cx+rx,cy-ry*.7,cx+rx,cy);c.quadraticCurveTo(cx,cy+ry*.55,cx-rx,cy);c.fill();
+  c.fillStyle='rgba(255,255,255,.32)';c.beginPath();c.ellipse(cx-rx*.35,cy-ry*1.3,rx*.38,ry*.22,-.3,0,6.28);c.fill();
+  c.strokeStyle='rgba(70,75,70,.18)';c.lineWidth=.8;c.beginPath();c.moveTo(cx+rx*.1,cy-ry*1.6);c.quadraticCurveTo(cx+rx*.25,cy-ry*.9,cx+rx*.05,cy-ry*.3);c.stroke();
+  c.fillStyle=cold?'rgba(248,252,252,.95)':'rgba(120,170,105,.75)';c.beginPath();c.ellipse(cx-rx*.15,cy-ry*1.62,rx*.5,ry*.2,0,3.14,6.28);c.fill()};
+ const p=P(r.x+.5,r.y+.5,z);
+ // soft contact shadow
+ const R0=r.big?22:10;const sh=c.createRadialGradient(p[0],p[1]+1,1,p[0],p[1]+1,R0);sh.addColorStop(0,'rgba(40,60,45,.22)');sh.addColorStop(1,'rgba(40,60,45,0)');c.fillStyle=sh;c.beginPath();c.ellipse(p[0],p[1]+1,R0,R0*.45,0,0,6.28);c.fill();
+ if(r.big){const s0=.9+sd*.35;stone(p[0]-6*s0,p[1]+2,9*s0,7*s0,-.04);stone(p[0]+4*s0,p[1]-1,13*s0,10*s0,0);stone(p[0]+12*s0,p[1]+4,6*s0,4.5*s0,.03);
+  c.strokeStyle=shade((h.def&&h.def.grass)||'#A3C9A8',-.25);c.lineWidth=1;c.beginPath();for(const[a,b]of[[-14,4],[16,6],[-2,6]]){c.moveTo(p[0]+a*s0,p[1]+b);c.lineTo(p[0]+a*s0-1.5,p[1]+b-5);c.moveTo(p[0]+a*s0+1,p[1]+b);c.lineTo(p[0]+a*s0+2.5,p[1]+b-4)}c.stroke();
+  if(!cold&&sd>.55){c.fillStyle='#F4E1A0';c.beginPath();c.arc(p[0]-13*s0,p[1]+2,1.3,0,6.28);c.fill();c.fillStyle='#F4A6B7';c.beginPath();c.arc(p[0]+15*s0,p[1]+3,1.2,0,6.28);c.fill()}}
+ else{const s0=.8+sd*.4,ox=(sd-.5)*14;stone(p[0]+ox,p[1],6*s0,4.5*s0,0);if(sd>.4)stone(p[0]+ox+7*s0,p[1]+2,3.6*s0,2.8*s0,.03)}}
 const TREEMIX={sunbeam:['round','round','palm','blossom','round','palm','bush','round','round','palm'],coral:['palm','palm','banana','palm','round','palm','bush','banana'],puffin:['pine','pine','round','birch','pine','pine','bush','pine'],aurora:['pine','pine','pine','birch','pine','bush','pine']};
 function treeKind(h,x,y,e){const m=TREEMIX[h.id]||TREEMIX.sunbeam;if(e>=2&&hash(x,y,63)<.5&&(h.id=='puffin'||h.id=='aurora'))return'pine';return m[Math.floor(hash(x,y,61)*m.length)]}
 function drawTree(c,x,y,kind,t,s=1,snow,z=LZ){const p=P(x,y,z),sw=Math.sin(t*1.3+x*1.7+y)*2.2*s;
@@ -1651,6 +1678,7 @@ R.draw=function(t){const c=this.c,h=W.h,g=h.grid,dpr=this.dpr,cam=this.cam,z=cam
  {const tk=W.tier(),nt=W.night()>.4,LL=this.lights;for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;if(g.home[i]&&!g.occ[i]&&!g.road[i]&&g.land(x,y)){const pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const z=g.z(x,y);objs.push([dk(x+.5,y+.5)-.2,()=>drawCottage(c,x,y,z,t,LL,nt)])}
   else if(tk>=2&&g.road[i]==1&&g.land(x,y)&&!rampDir(g,x,y)&&(hash(x,y,51)<.22||hash(x,y,52)<.16)){const pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const z=g.z(x,y);objs.push([dk(x+.5,y+.5)-.1,()=>drawStreet(c,x,y,g,z,tk,t,LL,nt)])}}}
  for(let i=0;i<N*N;i++)if(g.tree[i]&&!g.occ[i]){const x=i%N,y=(i/N)|0,pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const tz=g.z(x,y),kd=treeKind(h,x,y,g.e[i]),ts=.82+hash(x,y,62)*.34,ox=(hash(x,y,64)-.5)*.3,oy=(hash(y,x,64)-.5)*.3;const sn=h.id=='aurora'||(h.id=='puffin'&&g.e[i]>=2);objs.push([dk(x+.5,y+.5)-.4,()=>drawTree(c,x+.5+ox,y+.5+oy,kd,t,ts,sn,tz)]);if((kd=='round'||kd=='pine')&&hash(x,y,67)<.4){const k2=hash(y,x,68)<.5?'bush':kd;objs.push([dk(x+.8,y+.25)-.41,()=>drawTree(c,x+.82,y+.22,k2,t,ts*.72,sn,tz)])}}
+ for(const r of h.rocks||[]){const i=r.y*N+r.x;if(g.occ[i]||g.road[i])continue;const pp=P(r.x+.5,r.y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(r.x+.5,r.y+.5)-.35,()=>drawRock(c,h,r,t)])}
  for(const m of h.marks||[]){const pp=P(m.x+.5,m.y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(m.x+.5,m.y+.5)-.25,()=>drawMark(c,h,m,t,this.lights)])}
  if(h.exit){const[ex,ey]=h.exit,ez=g.z(ex,ey)||LZ;objs.push([dk(ex+.5,ey+.5)-.3,()=>{const p=P(ex+.75,ey+.3,ez);c.strokeStyle='#6B4A30';c.lineWidth=2.5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-22);c.stroke();c.fillStyle='#C89B6D';c.beginPath();c.moveTo(p[0]-14,p[1]-30);c.lineTo(p[0]+12,p[1]-30);c.lineTo(p[0]+18,p[1]-25);c.lineTo(p[0]+12,p[1]-20);c.lineTo(p[0]-14,p[1]-20);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.fillRect(p[0]-14,p[1]-22,26,2);c.fillStyle='#FFFDF7';c.font='900 7px sans-serif';c.textAlign='center';c.fillText('FARMS',p[0]+1,p[1]-22.5)}])}
  for(const sh of h.shoals||[]){const p0=P(sh.x+.5,sh.y+.5);if(!vis(p0[0],p0[1]))continue;objs.push([dk(sh.x+.5,sh.y+.5)-.7,()=>{const a=sh.n>0?.4+.6*sh.n/sh.max:Math.max(0,(sh.reT||0)/25)*.3,p=P(sh.x+.5,sh.y+.5,0);c.save();c.globalAlpha=a;
@@ -1926,6 +1954,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    if(d.paint){if(this.tool=='road'||this.tool=='rail')this.tapRoad(sx,sy);else{this.paintAt(sx,sy);this.paintEnd()}return}
    if(this.tool=='tidy'){const b=h.at(x,y)||h.at(...R.tileAt(sx,sy,0));if(b){if(b.type=='hq'){toast('The Harbor Master stays put!');return}this.ghost={tidy:1,b,x:b.x,y:b.y,ok:1};this.updGhostUI();SFX.tap();return}
     const g=h.grid,i=y*N+x;if(g.in(x,y)&&g.road[i]){if(h.exit[0]==x&&h.exit[1]==y){toast('The exit road stays');return}const ref=Math.floor((g.road[i]&2?20:5)*.75);g.road[i]=h.exit[0]==x&&h.exit[1]==y?1:0;h.pathVer++;W.coins+=ref;SFX.soft();return}
+    {const ri=(h.rocks||[]).findIndex(r=>r.x==x&&r.y==y);if(ri>=0){h.rocks.splice(ri,1);SFX.soft();const p=P(x+.5,y+.5,LZ+6);W.fx.sparkle(p[0],p[1],6,['#C9CDC5','#fff']);return}}
     if(g.in(x,y)&&g.tree[i]){g.tree[i]=0;SFX.soft();const p=P(x+.5,y+.5,LZ+10);W.fx.sparkle(p[0],p[1],6,['#6FAE7E','#A3C9A8']);return}return}
    const ff=R.tileAtF(sx,sy,h.grid.z(x,y)||LZ),ox=d.w>1?Math.round(ff[0]-d.w/2):x,oy=d.h>1?Math.round(ff[1]-d.h/2):y;const why=this.canPlace(this.tool,ox,oy);this.ghost={type:this.tool,x:ox,y:oy,ok:!why,why};
    if(d.place=='shore'&&!why){const tb={x:ox,y:oy};const dk=h.dockFor(tb);this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-ox,dk[1]-oy]:[1,0]}
