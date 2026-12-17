@@ -238,6 +238,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pcWrap #postcard{width:100%;box-sizing:border-box}
 #pcWrap #pcFold{z-index:6}
 .toast{pointer-events:auto;cursor:pointer}
+#postcard .go{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:999px;background:#2E7D6B;color:#fff;font-size:11px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+#postcard .go:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -307,22 +309,32 @@ const FISHK={
  mackerel:{n:'Mackerel',col:'#4F8FB8',bel:'#D9ECF5',v:[12,16],w:34,sz:.95,r:'Common',stripe:1},
  snapper:{n:'Red Snapper',col:'#E07A5F',bel:'#F8D3C6',v:[18,24],w:16,sz:1,r:'Uncommon'},
  puffer:{n:'Pufferfish',col:'#F2C14E',bel:'#FFF1C9',v:[22,30],w:8,sz:.9,r:'Uncommon',round:1},
+ clown:{n:'Clownfish',col:'#F28C3C',bel:'#FFE0C2',v:[16,22],w:9,sz:.75,r:'Uncommon'},
+ tang:{n:'Blue Tang',col:'#4F7FE0',bel:'#A9C4F5',v:[20,26],w:7,sz:.85,r:'Uncommon'},
  tuna:{n:'Bluefin Tuna',col:'#34587A',bel:'#C9D8E4',v:[32,42],w:5,sz:1.3,r:'Rare',deep:1},
  sunfish:{n:'Moonfish',col:'#B9A6E0',bel:'#EFE8FA',v:[45,60],w:2,sz:1.25,r:'Rare',deep:1,round:1},
  swordfish:{n:'Swordfish',col:'#5D7FA8',bel:'#DCE6F0',v:[60,80],w:1.2,sz:1.4,r:'Very rare',deep:1,sword:1},
+ lantern:{n:'Lanternfish',col:'#3B4A80',bel:'#8FA3D8',v:[22,30],w:10,sz:.8,r:'Uncommon',night:1},
+ ghost:{n:'Ghost Fish',col:'#C9D9EC',bel:'#F2F7FC',v:[40,55],w:3,sz:.95,r:'Rare',night:1},
+ angler:{n:'Anglerfish',col:'#55597A',bel:'#9A9DB8',v:[70,95],w:1.2,sz:1.15,r:'Very rare',night:1,deep:1},
  koi:{n:'Golden Koi',col:'#F5A623',bel:'#FFF3DC',v:[60,80],w:0,sz:1.1,r:'Rod only',rod:1},
 };
-const FDESC={sardine:'Small and silvery. Big shoals of them flicker near the shore.',mackerel:'Fast swimmers with wavy stripes down their backs.',snapper:'A rosy reef fish. Fishermen say red means good luck.',puffer:'Puffs up into a spiky ball when it gets a fright.',tuna:'A powerful ocean traveller that loves deep water.',sunfish:'A gentle giant that floats at the surface to sunbathe.',swordfish:'Rare and fierce, with a long sword for a nose. Look for it far out in deep water.',koi:'A shimmering golden legend. Only a patient angler with a rod can land one.'};
-const FHOME={sardine:'Shallow water',mackerel:'Shallow and deep water',snapper:'Shallow and deep water',puffer:'Shallow water',tuna:'Deep water',sunfish:'Deep water',swordfish:'Deep water',koi:'Fishing mini-game only'};
+const FDESC={sardine:'Small and silvery. Big shoals of them flicker near the shore.',mackerel:'Fast swimmers with wavy stripes down their backs.',snapper:'A rosy reef fish. Fishermen say red means good luck.',puffer:'Puffs up into a spiky ball when it gets a fright.',tuna:'A powerful ocean traveller that loves deep water.',sunfish:'A gentle giant that floats at the surface to sunbathe.',swordfish:'Rare and fierce, with a long sword for a nose. Look for it far out in deep water.',clown:'Lives among the sea anemones and loves a cuddle in their tentacles.',tang:'A bright blue reef fish with a sunny yellow tail.',lantern:'Comes up at night with tiny glowing lights along its belly.',ghost:'A shy, see-through fish that drifts near the shore on dark nights.',angler:'Waits in the deep at night, dangling its little lamp to light the way.',koi:'A shimmering golden legend. Only a patient angler with a rod can land one.'};
+const FHOME={sardine:'Shallow water',mackerel:'Shallow and deep water',snapper:'Shallow and deep water',puffer:'Shallow water',tuna:'Deep water',sunfish:'Deep water',swordfish:'Deep water',clown:'Shallow water',tang:'Shallow water',lantern:'Any water · night only 🌙',ghost:'Shallow water · night only 🌙',angler:'Deep water · night only 🌙',koi:'Fishing mini-game only'};
 function logFish(k,v){const d=W.fishDex||(W.fishDex={}),b=W.fishBest||(W.fishBest={}),f=W.fishFirst||(W.fishFirst={}),nw=!d[k];d[k]=(d[k]||0)+1;if(!b[k]||v>b[k])b[k]=v;if(nw)f[k]=Date.now();return nw}
 const _fic={};function fishIcon(k){if(_fic[k])return _fic[k];const cv=document.createElement('canvas');cv.width=60;cv.height=44;const c=cv.getContext('2d');c.scale(2,2);drawFish(c,k,16,11,1.75,false);return _fic[k]=cv.toDataURL()}
-function rollFish(main,deep,luck){const ks=Object.keys(FISHK).filter(k=>!FISHK[k].rod);if(main){const mw=FISHK[main].w,mc=mw>=10?.55:mw>=5?.22:mw>=2?.12:.07;if(Math.random()<mc*(mw<10?luck:1))return main}let tot=0;const ws=ks.map(k=>{const f=FISHK[k];let w=f.w;if(f.deep)w*=deep?2.2:.35;if(f.w<10)w*=luck;tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<=0)return ks[i]}return'sardine'}
-function shoalSpecies(deep){const pool=deep?['mackerel','snapper','tuna','tuna','sunfish','swordfish','mackerel']:['sardine','sardine','mackerel','mackerel','snapper','puffer'];return pick(pool)}
+function rollFish(main,deep,luck){const nt=W.night()>.35,ks=Object.keys(FISHK).filter(k=>!FISHK[k].rod&&(!FISHK[k].night||nt));if(main){const mw=FISHK[main].w,mc=mw>=10?.55:mw>=5?.22:mw>=2?.12:.07;if(Math.random()<mc*(mw<10?luck:1))return main}let tot=0;const ws=ks.map(k=>{const f=FISHK[k];let w=f.w;if(f.night)w*=2.2;if(f.deep)w*=deep?2.2:.35;if(f.w<10)w*=luck;tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<=0)return ks[i]}return'sardine'}
+function shoalSpecies(deep){const pool=deep?['mackerel','snapper','tuna','tuna','sunfish','swordfish','mackerel']:['sardine','sardine','mackerel','mackerel','snapper','puffer','clown','tang'];return pick(pool)}
 const FART={
  sardine:{L:6.2,H:2.9,bk:'#6E9CC0',mid:'#B7D2E3',bel:'#F2F7FA',tail:'fork',spots:1},
  mackerel:{L:6.6,H:3.2,bk:'#4D86A6',mid:'#86BBD3',bel:'#E8F1F4',tail:'fork',tiger:1,finlets:'#3D7896'},
  snapper:{L:6,H:4.2,bk:'#E0705F',mid:'#F29A86',bel:'#FAD3C4',tail:'cut',spiny:1},
  puffer:{round:1,R:4.8,bk:'#E8B445',mid:'#F2C14E',bel:'#FFF3CC'},
+ clown:{L:5.6,H:3.3,bk:'#E8742A',mid:'#F59A4C',bel:'#FFC98F',tail:'cut',bands:1},
+ tang:{L:5.4,H:4.2,bk:'#3466D0',mid:'#5B8DEB',bel:'#9DBCF5',tail:'cut',tailCol:'#F7D046',swoosh:1},
+ lantern:{L:5.8,H:2.9,bk:'#28335E',mid:'#3F4F86',bel:'#7D8FC8',tail:'fork',glow:1},
+ ghost:{L:6,H:3.2,bk:'#B5C8E0',mid:'#D8E4F2',bel:'#F4F8FD',tail:'veil',ghost:1},
+ angler:{L:5.6,H:4.6,bk:'#43476A',mid:'#5F6488',bel:'#9396B4',tail:'cut',angler:1},
  tuna:{L:7.2,H:3.6,bk:'#40648C',mid:'#7096BA',bel:'#DCE5EE',tail:'moon',finlets:'#F2C14E',band:'#7FA5C6'},
  sunfish:{disc:1,R:4.9,bk:'#A795D4',mid:'#B9A6E0',bel:'#EFE9FA'},
  swordfish:{L:7.4,H:3.1,bk:'#52739E',mid:'#84A2C6',bel:'#E1E9F1',tail:'moon',bill:1,sail:1},
@@ -350,7 +362,7 @@ function drawFish(c,k,x,y,s,flip){const A=FART[k]||FART.sardine,f=FISHK[k]||{sz:
   c.fillStyle='rgba(255,255,255,.35)';for(const[a,b,r]of[[-1.5,-1.8,.55],[.4,-2.6,.45],[-2.8,-.2,.45],[-.6,.2,.4],[1.6,-1.2,.35]]){c.beginPath();c.arc(a,b,r,0,6.28);c.fill()}
   fin(shade(A.mid,.12),[1.4,.6,0,1.4,-.4,.2]);c.strokeStyle=out;c.lineWidth=.45;c.beginPath();c.arc(1.8,0,1.6,-1.2,1.2);c.stroke();
   eye(2.9,-1.1,1.05);cozy(3,.9,.8);smile(4.1,.4,.55);c.restore();return}
- const L=A.L,H=A.H,fc=shade(A.mid,-.06);
+ const L=A.L,H=A.H,fc=A.tailCol||shade(A.mid,-.06);if(A.ghost)c.globalAlpha=.82;
  // tail
  if(A.tail=='fork')fin(fc,[-L+.6,0,-L-1.6,-.8,-L-3.8,-3.2,-L-2.4,0,-L-3.8,3.2,-L-1.6,.8,-L+.6,0]);
  else if(A.tail=='moon')fin(shade(A.bk,.05),[-L+.6,0,-L-1.4,-.6,-L-4.6,-4.8,-L-2.8,0,-L-4.6,4.8,-L-1.4,.6,-L+.6,0]);
@@ -369,17 +381,23 @@ function drawFish(c,k,x,y,s,flip){const A=FART[k]||FART.sardine,f=FISHK[k]||{sz:
  if(A.spots){c.fillStyle='rgba(30,60,90,.45)';for(let q=0;q<4;q++){c.beginPath();c.arc(L*.3-q*1.5,-H*.32,.34,0,6.28);c.fill()}}
  if(A.band){c.fillStyle=A.band;c.globalAlpha=.55;c.fillRect(-L,-H*.2,L*1.6,H*.22);c.globalAlpha=1}
  if(A.koi){c.fillStyle='#F07A3A';for(const[a,b,rx,ry]of[[2.6,-1.6,2.2,1.6],[-1.6,-1.6,2.4,1.7],[-4.4,.2,1.4,1.1]]){c.beginPath();c.ellipse(a,b,rx,ry,.2,0,6.28);c.fill()}c.fillStyle='#2A2A2A';c.beginPath();c.ellipse(-.2,.6,.9,.6,0,0,6.28);c.fill();c.fillStyle='rgba(245,196,90,.25)';c.fillRect(-L,-H*1.2,L*2,H*.7)}
+ if(A.bands){for(const bx of[L*.42,-L*.12,-L*.68]){c.fillStyle='#2E2A2A';c.fillRect(bx-1.5,-H*1.3,3,H*2.6);c.fillStyle='#FFFFFF';c.fillRect(bx-1,-H*1.3,2,H*2.6)}}
+ if(A.swoosh){c.fillStyle='rgba(25,35,70,.55)';c.beginPath();c.moveTo(L*.5,-H*.5);c.quadraticCurveTo(-L*.2,-H*.95,-L*.8,-H*.1);c.quadraticCurveTo(-L*.2,-H*.4,L*.3,-H*.15);c.fill()}
+ if(A.ghost){c.fillStyle='rgba(160,190,230,.35)';c.beginPath();c.ellipse(-L*.1,0,L*.35,H*.35,0,0,6.28);c.fill()}
  // scale shimmer + top highlight
  c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=.35;for(let q=0;q<5;q++){const xx=L*.2-q*L*.22;c.beginPath();c.arc(xx,H*.1,1.1,-1.4,1.4);c.stroke()}
  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(L*.1,-H*.62,L*.45,H*.14,-.05,0,6.28);c.fill();c.restore();
  c.strokeStyle=out;c.lineWidth=lw;c.beginPath();c.moveTo(L,0);c.bezierCurveTo(L*.62,-H*1.18,-L*.5,-H*1.05,-L,-H*.22);c.lineTo(-L,H*.22);c.bezierCurveTo(-L*.5,H*1.05,L*.62,H*1.12,L,0);c.stroke();
+ if(A.glow){c.save();c.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const gx=L*.45-q*L*.26,gy=H*.45;const gg=c.createRadialGradient(gx,gy,0,gx,gy,1.6);gg.addColorStop(0,'rgba(170,245,255,.95)');gg.addColorStop(1,'rgba(120,220,255,0)');c.fillStyle=gg;c.beginPath();c.arc(gx,gy,1.6,0,6.28);c.fill()}c.restore()}
+ if(A.angler){c.strokeStyle='#43476A';c.lineWidth=.6;c.beginPath();c.moveTo(L*.3,-H*.85);c.quadraticCurveTo(L*.9,-H*1.9,L*1.35,-H*.95);c.stroke();const lx=L*1.35,ly=-H*.85,lg=c.createRadialGradient(lx,ly,0,lx,ly,3.4);lg.addColorStop(0,'rgba(255,248,190,1)');lg.addColorStop(.35,'rgba(255,230,120,.75)');lg.addColorStop(1,'rgba(255,220,100,0)');c.fillStyle=lg;c.beginPath();c.arc(lx,ly,3.4,0,6.28);c.fill();
+  c.fillStyle='#2A2C40';c.beginPath();c.moveTo(L*.98,H*.05);c.quadraticCurveTo(L*.55,H*.55,L*.2,H*.42);c.quadraticCurveTo(L*.6,H*.25,L*.98,H*.05);c.fill();c.fillStyle='#fff';for(let q=0;q<3;q++){c.beginPath();c.moveTo(L*.82-q*L*.17,H*.17+q*.35);c.lineTo(L*.76-q*L*.17,H*.4+q*.3);c.lineTo(L*.7-q*L*.17,H*.2+q*.35);c.fill()}}
  // gill, pectoral fin, mouth, bill, eye
  c.strokeStyle=shade(A.mid,-.18);c.lineWidth=.38;c.beginPath();c.arc(L*.5,0,H*.7,2.4,3.8);c.stroke();
  fin(shade(A.mid,.12),[L*.42,H*.15,L*.1,H*.75,L*.02,H*.2]);
  if(A.bill){c.fillStyle=shade(A.bk,.1);c.beginPath();c.moveTo(L-.6,-H*.28);c.lineTo(L+7,-H*.05);c.lineTo(L-.4,H*.05);c.fill();c.strokeStyle=out;c.lineWidth=lw;c.stroke()}
- else smile(L-1.1,H*.02,.6);
+ else if(!A.angler)smile(L-1.1,H*.02,.6);
  if(A.koi){c.strokeStyle='#C77A3A';c.lineWidth=.35;c.beginPath();c.moveTo(L-.4,H*.15);c.quadraticCurveTo(L+.6,H*.6,L+.2,H*1.1);c.stroke()}
- eye(L*.62,-H*.2,.55+H*.13);cozy(L*.6,H*.32,.55+H*.1);c.restore()}
+ eye(L*.62,-H*.2,.55+H*.13);cozy(L*.6,H*.32,.55+H*.1);c.globalAlpha=1;c.restore()}
 const OWNB={myboat:{name:'Fishing Boat',e:'⛵',cost:150,time:20,cap:4,lv:1},mytrawler:{name:'Trawler',e:'🚢',cost:600,time:40,cap:8,lv:2}};
 const SHORE=new Set(['pier','crane','tug','jetty','boatyard']),HTS={jetty:22,boatyard:40,station:42,depot:56,watertower:72,signal:34,hq:75,warehouse:55,proc:60,lighthouse:95,crane:70,post:45,cafe:42,packer:40,lantern:45,tree:40,cat:14,flowers:10,bench:14,inn:80,bakery:44,market:34,icecream:34,yard:20,windmill:62,fountain:26,gazebo:40,beachhut:30,belltower:92};
 const rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -1688,6 +1706,11 @@ const FISHES=[
  {k:'tuna',name:'Bluefin Tuna',col:'#34587A',v:[35,50],w:6,sz:1.35,diff:.85},
  {k:'sunfish',name:'Moonfish',col:'#B9A6E0',v:[45,65],w:3.5,sz:1.2,diff:.8},
  {k:'swordfish',name:'Swordfish',col:'#5D7FA8',v:[70,95],w:2,sz:1.3,diff:1},
+ {k:'clown',name:'Clownfish',col:'#F28C3C',v:[12,18],w:12,sz:.85,diff:.5},
+ {k:'tang',name:'Blue Tang',col:'#4F7FE0',v:[16,24],w:9,sz:.9,diff:.6},
+ {k:'lantern',name:'Lanternfish',col:'#3B4A80',v:[20,30],w:12,sz:.9,diff:.55,night:1},
+ {k:'ghost',name:'Ghost Fish',col:'#C9D9EC',v:[40,60],w:4,sz:1,diff:.8,night:1},
+ {k:'angler',name:'Anglerfish',col:'#55597A',v:[75,100],w:1.8,sz:1.2,diff:1,night:1},
  {k:'koi',name:'Golden Koi',col:'#F5A623',v:[60,80],w:2.5,sz:1.1,diff:.95,shell:1},
 ];
 const Fishing={on:false,st:'idle',t:0,cv:null,c:null,W:0,H:0,caught:0,log:{},
@@ -1700,7 +1723,7 @@ const Fishing={on:false,st:'idle',t:0,cv:null,c:null,W:0,H:0,caught:0,log:{},
  resize(){const d=Math.min(2,devicePixelRatio||1),r=this.cv.getBoundingClientRect();this.W=r.width;this.H=r.height;this.cv.width=r.width*d;this.cv.height=r.height*d;this.dpr=d},
  reset(){this.st='idle';this.t=0;this.prog=.35;this.zone=.5;this.zv=0;this.fp=.5;this.fv=0;this.cur=null;this.msg='Tap to cast!'},
  newShadow(){return{x:rnd(.05,.95),y:rnd(.45,.95),vx:rnd(-.05,.05),s:rnd(.7,1.3),ph:rnd(0,6)}},
- pickFish(){const rare=1+(W.h.hqLv-1)*.15;let tot=0;const ws=FISHES.map(f=>{const w=f.diff>.6?f.w*rare:f.w;tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<FISHES.length;i++){r-=ws[i];if(r<=0)return FISHES[i]}return FISHES[1]},
+ pickFish(){const rare=1+(W.h.hqLv-1)*.15,nt=W.night()>.35;let tot=0;const ws=FISHES.map(f=>{if(f.night&&!nt)return 0;const w=(f.diff>.6?f.w*rare:f.w)*(f.night?1.8:1);tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<FISHES.length;i++){r-=ws[i];if(r<=0)return FISHES[i]}return FISHES[1]},
  press(){SFX.init();if(this.st=='idle'){this.st='cast';this.t=0;this.bob={x:rnd(.3,.7),y:rnd(.55,.72)};SFX.soft();buzz(8)}
   else if(this.st=='wait'){this.st='miss';this.t=0;this.msg='Too early! The fish swam off.'}
   else if(this.st=='bite'){this.cur=this.pickFish();this.st='reel';this.t=0;this.prog=.3;this.zone=.5;this.zv=0;this.fp=.5;this.fv=0;SFX.tap();buzz(25)}
@@ -1828,7 +1851,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     if(d.mv){const tx=Math.min(d.dx,12),ty=Math.min(d.dy,10);pc.style.transform=`translate(${tx}px,${ty}px) rotate(${-3+tx*.06}deg)`;pc.style.opacity=String(Math.max(.35,1-Math.max(-tx,-ty,0)/140))}});
    const up=e=>{if(!d)return;const m=d.mv,dx=d.dx,dy=d.dy;d=null;pc.classList.remove('drag');pc.style.opacity='';if(!m)return;pc._sw=1;setTimeout(()=>pc._sw=0,50);if(dx<-45||dy<-35)set(true);else pc.style.transform=''};
    pc.addEventListener('pointerup',up);pc.addEventListener('pointercancel',up);if(!wr.classList.contains('mini'))setTimeout(()=>startAuto(9000),1500)}
-  $('#postcard').onclick=()=>{if($('#postcard')._sw)return;setTimeout(()=>this.pcTuck&&this.pcTuck(),250);const gl=W.goal();if(gl){SFX.tap();const h=W.h;if(gl.tool){this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
+  $('#postcard').onclick=e=>{if($('#postcard')._sw)return;const gl=W.goal();if(gl&&!(e.target&&e.target.closest&&e.target.closest('.go'))){this.pcTuck&&this.pcTuck();SFX.tap();return}setTimeout(()=>this.pcTuck&&this.pcTuck(),250);if(gl){SFX.tap();const h=W.h;if(gl.tool){this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
  },
  openDrawer(o){$('#drawer').classList.toggle('open',o);$('#buildBtn').style.display=o?'none':'';if(o){this.closeSheet();this.renderCards()}else{this.selectTool(null)}},
  renderCards(){const h=W.h;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat==this.cat));
@@ -2010,7 +2033,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#hName').textContent=W.h.def.name;let att=0;W.harbors.forEach((h,i)=>{if(h.unlocked&&i!=W.active)att+=h.attention()});$('#hBadge').textContent=att||'';$('#mapBadge').textContent=att||'';
   $('#pSpeed').textContent=W.speed?W.speed+'x':'❚❚';$('#streak').textContent=W.streak;const tide=W.tideHigh()>.5?'High':'Low';$('#timeTx').textContent=W.phase()+' · '+tide;drawTimeIcon();
   const o=W.order,gl=W.goal();if(gl){const h=W.h,pr=gl.prog?gl.prog(h):[gl.done(h)?1:0,1],money=pr[2]=='$',rw=gl.r;
-   $('#postcard').innerHTML=`<h4>🎯 Challenge ${W.goalI+1} of ${GOALS.length}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go">${gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
+   $('#postcard').innerHTML=`<h4>🎯 Challenge ${W.goalI+1} of ${GOALS.length}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go" role="button">${gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
   {const gl=W.goal(),o2=W.order;let ic='',pc=0,tx='';if(gl){const pr=gl.prog?gl.prog(W.h):[gl.done(W.h)?1:0,1];ic='🎯';pc=pr[0]/pr[1];tx=pr[2]=='$'?`$${fmt(pr[0])}/$${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}else if(o2){ic='📮';pc=o2.have/o2.need;tx=`${o2.have}/${o2.need}`}
    const key=(gl?'g'+W.goalI:'o'+(o2&&o2.need+o2.good));const wr=$('#pcWrap');if(this._pcKey&&this._pcKey!==key){if(wr.classList.contains('mini')){this.pcPeek&&this.pcPeek()}{const pcd=$('#postcard');pcd.classList.remove('pop');void pcd.offsetWidth;pcd.classList.add('pop')}}this._pcKey=key;
    $('#pcMini').innerHTML=`<span>${ic}</span><i class="mb"><i style="width:${Math.round(Math.min(1,pc)*100)}%"></i></i><span>${tx}</span>`;wr.hidden=!ic}
@@ -2048,7 +2071,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   if(!sel||!fd[sel])sel=ks.find(k=>fd[k]);const RC={Common:'#8FC79A',Uncommon:'#7FB8E0',Rare:'#B59AD8','Very rare':'#F2B84B','Rod only':'#F4A6B7'};
   const num=i=>'#'+String(i+1).padStart(3,'0');
   const det=sel?(()=>{const F=FISHK[sel],i=ks.indexOf(sel),dt=ff[sel]?new Date(ff[sel]).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'—';
-   return`<div class="dxd"><canvas id="dxBig" width="240" height="150"></canvas><div class="dxi"><small>${num(i)}</small><h3>${F.n}</h3><span class="dxr" style="background:${RC[F.r]}">${F.r}</span><p>${FDESC[sel]}</p></div></div>
+   return`<div class="dxd"><canvas id="dxBig" width="240" height="150"></canvas><div class="dxi"><small>${num(i)}</small><h3>${F.n}${F.night?' 🌙':''}</h3><span class="dxr" style="background:${RC[F.r]}">${F.r}</span><p>${FDESC[sel]}</p></div></div>
    <div class="dxs"><div><b>${fd[sel]}</b><small>caught</small></div><div><b>$${fb[sel]||'—'}</b><small>best catch</small></div><div><b>$${F.v[0]}–${F.v[1]}</b><small>usual price</small></div><div><b>${dt}</b><small>first caught</small></div></div>
    <p class="dxh">🌊 Lives in: <b>${FHOME[sel]}</b></p>`})():`<p class="sub" style="text-align:center;margin:10px 0">No fish yet! Send your fishing boat out to a shoal.</p>`;
   showModal(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">🐟 Fishdex</h2><button class="ib" data-close aria-label="Close" style="width:36px;height:36px;border-radius:50%;border:0;background:#F0E6D6;font-weight:900;font-size:15px;cursor:pointer">✕</button></div>
