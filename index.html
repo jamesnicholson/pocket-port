@@ -165,6 +165,30 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (min-width:700px){#hud .row{gap:8px}.pill{height:38px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.badge{animation:none}#drawer,#sheet{transition:none}}
 #pTown{gap:4px;padding:0 8px}#townBar{display:block;width:20px;height:6px;border-radius:3px;background:rgba(74,59,50,.15);overflow:hidden}#townBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8FC79A,#F2B84B);border-radius:3px;transition:width .4s}
+
+/* compact header */
+#hud{gap:5px}
+#hud .pill{height:32px;font-size:13.5px;padding:0 10px;gap:5px}
+#hud .stats{gap:7px;padding:0 11px 0 6px}
+#hud .stats .st{display:inline-flex;align-items:center;gap:4px}
+#hud .stats .dv{width:1px;height:16px;background:rgba(74,59,50,.15)}
+#hud .cv{display:flex;flex-direction:column;line-height:1;gap:1px}
+#hud .cv b{font-size:14px}
+#net{font-size:9.5px;font-weight:900;color:#2E7D6B;letter-spacing:.1px}#net.neg{color:#C0634A}
+#hud .star{color:#E0A030;font-size:14px}
+#hud .shell{width:16px;height:16px}#hud .coin{width:18px;height:18px}
+#hud .rnd{width:32px;padding:0;justify-content:center;font-size:13px;font-weight:900}
+#btnMenu{font-size:18px!important}
+#hud .chip{padding:0 9px 0 4px;font-size:12.5px}
+#hud .chip #pTime{display:inline-flex}#timeIc{width:22px;height:22px}
+#hName{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+#pTown{padding:0 8px!important}
+#side{top:calc(var(--st) + 84px);gap:8px}
+.rb{width:46px;height:46px}.rb svg{width:24px;height:24px}
+.rb.big{width:52px;height:52px}
+#postcard{top:calc(var(--st) + 84px)}
+.rb[hidden]{display:none}
+@media (orientation:landscape) and (max-height:500px){#side{top:calc(var(--st) + 6px)}#hud{right:calc(var(--sr) + 170px)}}
 </style>
 </head>
 <body>
@@ -172,26 +196,26 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <canvas id="cv"></canvas>
 <div id="hud">
  <div class="row">
-  <div class="pill" id="pCoins"><span class="coin">$</span><b id="coins">0</b></div>
-  <div class="pill" id="pNet"><span id="net">+$0/d</span></div>
-  <div class="pill" id="pShells"><svg class="shell" viewBox="0 0 20 20"><path d="M10 2C5 2 2 6 2 10l8 8 8-8c0-4-3-8-8-8z" fill="#F4A6B7"/><path d="M10 3v14M6 4l4 13M14 4l-4 13M3.5 7l6.5 10M16.5 7L10 17" stroke="#D9879A" stroke-width="1.1" fill="none"/></svg><b id="shells">0</b></div>
-  <div class="pill" id="pStreak" title="Cozy streak">★ <b id="streak">0</b></div>
+  <div class="pill stats">
+   <span class="st" id="pCoins"><span class="coin">$</span><span class="cv"><b id="coins">0</b><span id="net">+$0/d</span></span></span>
+   <i class="dv"></i><span class="st" id="pShells"><svg class="shell" viewBox="0 0 20 20"><path d="M10 2C5 2 2 6 2 10l8 8 8-8c0-4-3-8-8-8z" fill="#F4A6B7"/><path d="M10 3v14M6 4l4 13M14 4l-4 13M3.5 7l6.5 10M16.5 7L10 17" stroke="#D9879A" stroke-width="1.1" fill="none"/></svg><b id="shells">0</b></span>
+   <i class="dv"></i><span class="st" id="pStreak" title="Cozy streak"><span class="star">★</span><b id="streak">0</b></span>
+  </div>
   <div class="sp"></div>
-  <button class="pill" id="btnMenu" aria-label="Menu" style="padding:0 12px;font-size:20px">⋯</button>
+  <button class="pill rnd" id="pSpeed" aria-label="Game speed">1x</button>
+  <button class="pill rnd" id="btnMenu" aria-label="Menu">⋯</button>
  </div>
  <div class="row">
-  <button class="pill" id="pHarbor" aria-label="Switch harbor"><span id="hName">Sunbeam Cove</span><svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 1l4 5 4-5" stroke="#4A3B32" stroke-width="2" fill="none" stroke-linecap="round"/></svg><em class="badge" id="hBadge"></em></button>
-  <div class="pill" id="pTime"><canvas id="timeIc" width="44" height="44"></canvas><span id="timeTx">Morning</span></div>
-  <button class="pill" id="pTown" aria-label="Town prosperity"><span id="townIc">🛖</span><i id="townBar"><i></i></i></button>
-  <button class="pill" id="pSpeed" aria-label="Game speed">1x</button>
+  <button class="pill chip" id="pHarbor" aria-label="Switch harbour"><span id="pTime"><canvas id="timeIc" width="44" height="44"></canvas></span><span id="hName">Sunbeam Cove</span><svg width="9" height="7" viewBox="0 0 10 8"><path d="M1 1l4 5 4-5" stroke="#4A3B32" stroke-width="2" fill="none" stroke-linecap="round"/></svg><em class="badge" id="hBadge"></em><span id="timeTx" hidden></span></button>
+  <button class="pill chip" id="pTown" aria-label="Town growth"><span id="townIc">🛖</span><i id="townBar"><i></i></i></button>
   <div class="sp"></div>
  </div>
 </div>
 <button id="postcard" aria-label="Postcard order"></button>
 <div id="side">
  <button class="rb big" id="btnMap" aria-label="Sea map"><svg viewBox="0 0 32 32"><path d="M3 7l8-3 10 3 8-3v21l-8 3-10-3-8 3z" fill="#8ED8D8" stroke="#4A3B32" stroke-width="2" stroke-linejoin="round"/><path d="M11 4v21M21 7v21" stroke="#4A3B32" stroke-width="2"/><path d="M6 13c2-2 3 1 4-1M14 18c2-2 4 1 5-1M23 12c1 2 3 0 3 2" stroke="#F6E6C9" stroke-width="2" fill="none" stroke-linecap="round"/></svg><em class="badge" id="mapBadge"></em></button>
- <button class="rb" id="btnLog" aria-label="Ship logbook"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="3" fill="#E07A5F" stroke="#4A3B32" stroke-width="2"/><rect x="10" y="9" width="12" height="7" rx="2" fill="#FFFDF7"/><circle cx="16" cy="22" r="2.5" fill="#F2B84B"/></svg></button>
- <button class="rb" id="btnFish" aria-label="Go fishing"><svg viewBox="0 0 32 32"><path d="M8 27 L22 5" stroke="#8B6A4E" stroke-width="2.6" stroke-linecap="round"/><path d="M22 5 Q27 14 24 22" stroke="#4A3B32" stroke-width="1.2" fill="none"/><circle cx="24" cy="23" r="3" fill="#E07A5F"/><path d="M5 20 q4-4 8 0 q-4 4-8 0z M13 20 l3-2 v4z" fill="#4DA6C9"/></svg><span class="fhint">Fish!</span></button>
+ <button class="rb" id="btnLog" aria-label="Ship logbook" hidden><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="3" fill="#E07A5F" stroke="#4A3B32" stroke-width="2"/><rect x="10" y="9" width="12" height="7" rx="2" fill="#FFFDF7"/><circle cx="16" cy="22" r="2.5" fill="#F2B84B"/></svg></button>
+ <button class="rb" id="btnFish" aria-label="Go fishing" hidden><svg viewBox="0 0 32 32"><path d="M8 27 L22 5" stroke="#8B6A4E" stroke-width="2.6" stroke-linecap="round"/><path d="M22 5 Q27 14 24 22" stroke="#4A3B32" stroke-width="1.2" fill="none"/><circle cx="24" cy="23" r="3" fill="#E07A5F"/><path d="M5 20 q4-4 8 0 q-4 4-8 0z M13 20 l3-2 v4z" fill="#4DA6C9"/></svg><span class="fhint">Fish!</span></button>
  <button class="rb" id="btnRot" aria-label="Rotate view"><svg viewBox="0 0 32 32"><path d="M8 13 A9 9 0 0 1 24 11" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round"/><path d="M25 5 L25 12 L18 12" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 19 A9 9 0 0 1 8 21" fill="none" stroke="#E07A5F" stroke-width="2.6" stroke-linecap="round"/><path d="M7 27 L7 20 L14 20" fill="none" stroke="#E07A5F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="rb" id="btnCenter" aria-label="Center harbor"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" fill="none" stroke="#4A3B32" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="#E07A5F"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/></svg></button>
 </div>
@@ -1588,7 +1612,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#gOk').onclick=()=>this.confirmGhost();$('#gNo').onclick=()=>{this.ghost=null;this.updGhostUI();SFX.soft()};
   $('#pTown').onclick=()=>{const k=W.tier(),T=TIERS[k],nx=TIERS[k+1];SFX.tap();toast(nx?`${T[2]} ${T[1]} · earn $${fmt(nx[0]-(W.earned||0))} more from ships & trains to become a ${nx[1]} ${nx[2]} (${TIER_PERKS[k+1]})`:`${T[2]} ${T[1]} — your town is at its finest!`,'star')};
   $('#pSpeed').onclick=()=>{const s=[0,1,2,3];W.speed=s[(s.indexOf(W.speed)+1)%4];SFX.tap();this.hud()};
-  $('#pHarbor').onclick=()=>this.openSea();$('#btnMap').onclick=()=>this.openSea();
+  $('#pHarbor').onclick=e=>{if(e.target.closest('#pTime')){SFX.tap();toast(`${W.phase()} · ${W.tideHigh()>.5?'High':'Low'} tide · ${({sunny:'Sunny',drizzle:'Drizzle',cloudy:'Cloudy'})[W.weather]||W.weather}`);return}this.openSea()};$('#btnMap').onclick=()=>this.openSea();
   $('#btnCenter').onclick=()=>{R.center();SFX.tap()};$('#btnFish').onclick=()=>Fishing.open();$('#btnRot').onclick=()=>R.rotate();window.__fish=Fishing;window.__P=P;window.__rot=()=>ROT;window.__SHIPMAX=SHIPMAX;$('#btnLog').onclick=()=>this.openLog();$('#postcard').onclick=()=>{const gl=W.goal();if(gl){SFX.tap();const h=W.h;if(gl.tool){this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
  },
  openDrawer(o){$('#drawer').classList.toggle('open',o);$('#buildBtn').style.display=o?'none':'';if(o){this.closeSheet();this.renderCards()}else{this.selectTool(null)}},
@@ -1806,8 +1830,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    else if(GOODS[k]){for(let i=0;i<3;i++)drawCrate(c,-10+i*10,6-(i==1?10:0),7,GOODS[k])}
    else{const b={cat:'cat',pallet:'packer',hq5:'hq',night:'lantern',bulk:'warehouse',order:'post'}[k];if(b){c.setTransform(1,0,0,1,0,0);c.scale(b=='hq'||b=='warehouse'?.62:1.05,b=='hq'||b=='warehouse'?.62:1.05);const bb=new Building(b,0,0);NID--;bb.bounce=0;const ct=P(bb.w/2,bb.h/2,LZ);c.translate(b=='hq'||b=='warehouse'?103-ct[0]:61-ct[0],b=='hq'||b=='warehouse'?150-ct[1]:84-ct[1]);if(b=='warehouse')bb.items=[{n:4,packed:true},{n:1,col:'#E07A5F'},{n:1,col:'#8FC79A'}];drawBuilding(c,bb,W.h,0,null,true)}}})})},
  openOrder(){const o=W.order;SFX.tap();showModal(`<h2>Pinned Postcard</h2><p class="sub">“Dear Harbor Master, could you send us ${o.need} crates of ${o.good}? We'd be ever so grateful!”</p><div class="wb"><div><b>${o.have}/${o.need}</b>Delivered</div><div><b>$${fmt(o.c)}</b>+ ${o.s} Starlight Shells</div></div><p class="sub">Crates count when they reach the farms or arrive by trade ferry.</p><button class="bt go" style="width:100%" data-close>Will do!</button>`)},
- openMenu(){SFX.tap();showModal(`<h2>Harbor Settings</h2><div class="btns" style="margin-top:10px"><button class="bt" id="mSnd">Sound: ${SFX.muted?'Off':'On'}</button><button class="bt" id="mSave">Save now</button><button class="bt" id="mHelp">How to play</button></div><button class="bt" id="mTidy" style="width:100%;margin-top:10px">🧹 Tidy town layout</button>${UI.lastTidy?'<button class="bt" id="mUndo" style="width:100%;margin-top:8px">↩︎ Undo tidy</button>':''}<button class="bt go" id="mNew" style="width:100%;margin-top:10px">🎲 New game · fresh map</button><p class="sub" id="mMsg" style="margin-top:12px">Your harbor saves itself every few seconds.</p><button class="bt" style="width:100%;margin-top:6px" data-close>Close</button>`,()=>{
-  $('#mTidy').onclick=()=>{closeModal();UI.tidyTown();R.center(true)};if($('#mUndo'))$('#mUndo').onclick=()=>{closeModal();UI.undoTidy()};
+ openMenu(){SFX.tap();showModal(`<h2>Harbor Settings</h2><div class="btns" style="margin-top:10px"><button class="bt" id="mSnd">Sound: ${SFX.muted?'Off':'On'}</button><button class="bt" id="mSave">Save now</button><button class="bt" id="mHelp">How to play</button><button class="bt" id="mLog">📒 Logbook</button></div><p class="sub" style="margin:14px 0 6px;font-weight:900">Dev</p><div class="btns"><button class="bt" id="mFish">🎣 Fishing mini-game</button></div><button class="bt" id="mTidy" style="width:100%;margin-top:10px">🧹 Tidy town layout<small>Moves your buildings into neat rows around the Harbour Master and adds any missing roads. You can undo it.</small></button>${UI.lastTidy?'<button class="bt" id="mUndo" style="width:100%;margin-top:8px">↩︎ Undo tidy</button>':''}<button class="bt go" id="mNew" style="width:100%;margin-top:10px">🎲 New game · fresh map</button><p class="sub" id="mMsg" style="margin-top:12px">Your harbor saves itself every few seconds.</p><button class="bt" style="width:100%;margin-top:6px" data-close>Close</button>`,()=>{
+  $('#mTidy').onclick=()=>{closeModal();UI.tidyTown();R.center(true)};$('#mLog').onclick=()=>{closeModal();UI.openLog()};$('#mFish').onclick=()=>{closeModal();Fishing.open()};if($('#mUndo'))$('#mUndo').onclick=()=>{closeModal();UI.undoTidy()};
   $('#mNew').onclick=e=>{const el=e.currentTarget;if(el.dataset.arm){try{localStorage.removeItem('cozyHarborEmpire.v2')}catch(_){}try{Object.assign(W,new WorldManager());W.newGame();W.save();closeModal();UI.tool=null;UI.ghost=null;UI.sel=null;UI.closeSheet&&UI.closeSheet();UI.renderCards&&UI.renderCards();UI.hud();R.center(false);SFX.big();toast('A fresh harbor! You have 10 free dredges to shape the coast')}catch(err){console.warn(err);W.fresh=1;location.reload()}return}el.dataset.arm=1;el.classList.add('red');el.textContent='Tap again — your current harbor will be lost'};
   $('#mSnd').onclick=()=>{SFX.muted=!SFX.muted;$('#mSnd').textContent='Sound: '+(SFX.muted?'Off':'On')};$('#mSave').onclick=()=>{W.save();$('#mMsg').textContent='Saved!'};
   $('#mHelp').onclick=()=>showModal(`<h2>How to play</h2><p>1. Boats dock at piers and crane berths. Tap their bubble to unload crates into storage.</p><p>2. Tap “Ready to Send!” on the HQ or a warehouse to truck crates along roads to the FARMS sign for coins. Bigger batches pay more: 5+ ×1.25, 10+ ×1.5, 15+ ×2.</p><p>3. A packing shed beside a warehouse turns 4 crates into a pallet worth +30%.</p><p>4. Decorations raise Harbor Charm, a tip bonus on every crate. Upgrade the HQ to unlock more.</p><p>5. Open the Sea Map to unlock new harbors and send trade ferries between them.</p><p class="sub">One finger pans, two fingers pinch to zoom. Tap with the road tool to auto-lay a road, drag to paint, drag along a road to remove it. The Dredger shows glowing shoreline you can dig.</p><button class="bt go" style="width:100%" data-close>Got it</button>`);
