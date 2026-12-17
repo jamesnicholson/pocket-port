@@ -1638,9 +1638,9 @@ function drawIcon(c,k,x,y){if(k=='crate')drawCrate(c,x,y+.5,8.5,'#C8915A');else 
 function bubW(c,o){const tw=o.label?c.measureText(o.label).width:0;return Math.max(44,tw+(o.icon||o.fishK?38:0)+22)}
 function tileQuad(c,x,y,z,col){c.fillStyle=col;c.beginPath();const a=P(x,y,z),b=P(x+1,y,z),d=P(x+1,y+1,z),e=P(x,y+1,z);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.5;c.stroke()}
 function drawBubble(c,sx,sy,o,t,age=9){c.font='900 15px ui-rounded,Nunito,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';const w=bubW(c,o),h=40,bob=o.still?0:Math.sin(t*3+sx*.01)*3;
- const ap=Math.min(1,age/.38);let sc=ap<1?1+2.4*Math.pow(ap-1,3)+1.4*Math.pow(ap-1,2):1;if(o.pop!=null&&o.pop<1)sc*=1+.22*Math.sin(Math.min(1,o.pop*2.2)*Math.PI)*(1-o.pop);c.save();c.translate(sx,sy);c.scale(sc,sc);c.translate(-sx,-sy);
+ const ap=Math.min(1,age/.38);let sc=ap<1?1+2.4*Math.pow(ap-1,3)+1.4*Math.pow(ap-1,2):1;if(o.pop!=null&&o.pop<1)sc*=1+.22*Math.sin(Math.min(1,o.pop*2.2)*Math.PI)*(1-o.pop);c.save();if(o.alpha!=null)c.globalAlpha=o.alpha;c.translate(sx,sy);c.scale(sc,sc);c.translate(-sx,-sy);
  const x=sx-w/2,y=sy-h-12+bob;
- if(o.hot&&o.ring){const g=.5+.5*Math.sin(t*4.5);c.save();c.globalAlpha=.35+.35*g;c.shadowColor=o.ring;c.shadowBlur=14+g*10;c.fillStyle=o.ring;rrect(c,x-3,y-3,w+6,h+6,22);c.fill();c.restore()}
+ if(o.hot&&o.ring){const g=.5+.5*Math.sin(t*4.5);c.save();c.globalAlpha=(.35+.35*g)*(o.alpha!=null?o.alpha:1);c.shadowColor=o.ring;c.shadowBlur=14+g*10;c.fillStyle=o.ring;rrect(c,x-3,y-3,w+6,h+6,22);c.fill();c.restore()}
  c.save();c.shadowColor='rgba(60,40,20,.28)';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle=o.bg||'#FFFDF7';rrect(c,x,y,w,h,20);c.fill();c.restore();
  c.fillStyle='rgba(255,255,255,.7)';rrect(c,x+8,y+3,w-16,6,3);c.fill();
  if(o.icon){c.fillStyle=o.ring?shade(o.ring,.55):'#F3EBDD';c.beginPath();c.arc(x+21,y+h/2,14,0,6.28);c.fill()}
@@ -1725,8 +1725,8 @@ function drawGhost(c,gh,h,t){if(gh.tidy){const b=gh.b,z=h.bz(b);c.globalAlpha=.5
  c.globalAlpha=.7;const b=new Building(gh.type,gh.x,gh.y);NID--;b.bounce=0;if(shore){b.dir=gh.dir||[1,0];b.dock=gh.dock||null}c.save();if(!shore)c.translate(0,-(z-LZ));drawBRot(c,b,h,t,null,true);c.restore();c.globalAlpha=1}
 R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this.bubbles=[];const list=[],add=(wx,wy,o,act,key)=>{const[sx,sy]=this.ws(wx,wy);list.push({sx,sy,wx,wy,o,act,key:key||(Math.round(wx)+','+Math.round(wy))})};
  for(const s of h.ships){const p=P(s.x,s.y,22*s.def.scale+10);
-  const cg=s.own&&s.caught&&W.time-s.caught.t<2.2?s.caught:null;
-  if(s.own&&(s.state=='fishing'||(cg&&s.state=='arriving'))&&cg){const CF=FISHK[cg.k],cap=W.boatCap(h,s),rr=CF.w<10;add(p[0],p[1],{fishK:cg.k,label:`${cg.gold?'Golden ':''}${CF.n}!${rr||cg.gold?' ✨':''}`,ring:cg.gold?'#F2C14E':rr?RCOL[CF.r]:'#8FC79A',hot:rr||cg.gold?1:0,pop:(W.time-cg.t)/.6,sub:`+$${cg.v} · ${s.crates.length}/${cap} in the hold`,prog:s.crates.length/cap},()=>W.reel(h,s),'F'+s.id)}
+  const cg=s.own&&s.caught&&W.time-s.caught.t<2.6?s.caught:null;
+  if(s.own&&(s.state=='fishing'||(cg&&s.state=='arriving'))&&cg){const CF=FISHK[cg.k],cap=W.boatCap(h,s),rr=CF.w<10;add(p[0],p[1],{fishK:cg.k,label:`${cg.gold?'Golden ':''}${CF.n}!${rr||cg.gold?' ✨':''}`,ring:cg.gold?'#F2C14E':rr?RCOL[CF.r]:'#8FC79A',hot:rr||cg.gold?1:0,pop:(W.time-cg.t)/.6,alpha:clamp((2.6-(W.time-cg.t))/.6,0,1),sub:`+$${cg.v} · ${s.crates.length}/${cap} in the hold`,prog:s.crates.length/cap},()=>W.reel(h,s),'C'+s.id)}
   else if(s.own&&s.state=='fishing'){const cap=W.boatCap(h,s),nk=W.nextFish(h,s),NF=nk&&FISHK[nk],big=NF&&RTIME[NF.r]>=2.2,ct=W.catchTime(h,s);add(p[0],p[1],{icon:'fish',label:big?`${NF.r=='Legendary'?'🌟':'✨'} Big bite! ${s.crates.length}/${cap}`:`Fishing… ${s.crates.length}/${cap}`,ring:big?RCOL[NF.r]:'#5FA8D3',hot:big?1:0,prog:Math.min(1,(s.crates.length+Math.min(1,(s.fishT||0)/ct))/cap)},()=>W.reel(h,s),'F'+s.id)}
   else if(W.canLoad(h,s)){const cap=W.deckCap(s);add(p[0],p[1],{icon:'crate',label:`Load ${farmOf(h).e} ${s.deck||0}/${cap}`,ring:'#8FC79A',hot:1,prog:(s.deck||0)/cap},()=>W.loadGood(h,s),'L'+s.id)}
   else if(s.state=='docked'&&s.crates.length){const full=h.storages().length&&!h.storages().some(b=>b.used()<b.cap());if(full)add(p[0],p[1],{icon:'z',label:'📦🚫',bg:'#F3EBDD',still:1},()=>toast('Every warehouse is full — tap Ready to Send first'));
