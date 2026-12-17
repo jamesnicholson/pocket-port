@@ -10,7 +10,7 @@
 :root{--sand:#F6E6C9;--shallow:#8ED8D8;--deep:#4DA6C9;--roof:#E07A5F;--grass:#A3C9A8;--cream:#FFFDF7;--ink:#4A3B32;--ink2:#8C786A;--gold:#F2B84B;--pink:#F4A6B7;--sh:0 4px 14px rgba(60,40,20,.18);--r:18px;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#4DA6C9;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;
+html,body{margin:0;height:100%;overflow:hidden;background:#4DA6C9;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;
 font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 #app{position:fixed;inset:0;height:100dvh;width:100vw}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -221,6 +221,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .dxr,.dxc span{display:inline-block;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:900;color:#fff}.dxi p{margin:6px 0 0;font-size:13px;line-height:1.35}
 .dxs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}.dxs div{background:#F6EFE3;border-radius:12px;padding:6px 2px;text-align:center}.dxs b{display:block;font-size:14px}.dxs small{font-size:10px;font-weight:800;color:var(--ink2)}
 .dxh{margin:6px 2px 10px;font-size:13px}
+#mc.dexm{display:flex;flex-direction:column;overflow:hidden;height:min(780px,100%)}
+.dxgw{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin:0 -8px -10px;padding:2px 8px 14px;border-radius:0 0 18px 18px}
+.dxov{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(40,60,80,.28);padding:16px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.dxcard{position:relative;background:var(--cream);border-radius:24px;box-shadow:0 14px 40px rgba(30,40,60,.4);width:min(420px,100%);padding:16px 16px 14px;animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
+.dxcard .dxx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#F0E6D6;font-weight:900;font-size:14px;cursor:pointer}
+.dxnav{display:flex;gap:8px;margin-top:10px}.dxnav button{flex:1;border:0;border-radius:14px;background:#F0E6D6;font:inherit;font-weight:900;padding:10px;cursor:pointer}.dxnav button:disabled{opacity:.35}
+.dxd.no canvas{filter:brightness(0) opacity(.2)}
 .dxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .dxc{position:relative;border:2px solid transparent;background:#F6EFE3;border-radius:16px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
 .dxc:active{transform:scale(.94)}.dxc.on{border-color:#7FB8E0;background:#EAF5FA}.dxc small{position:absolute;left:8px;top:5px;font-size:10px;font-weight:900;color:var(--ink2)}
@@ -2094,9 +2102,9 @@ function toast(s,kind){const box=$('#toasts');toastSpot();kind=kind||(/sticker/i
  const ic={coin:'<i class="ti" style="background:#F2B84B">$</i>',star:'<i class="ti" style="background:#F2B84B">★</i>',shell:'<i class="ti" style="background:#F4A6B7">✦</i>',warn:'<i class="ti" style="background:#E07A5F">!</i>',sun:'<i class="ti" style="background:#7FB8E0">☀</i>',info:'<i class="ti" style="background:#8FC79A">i</i>',fish:'<i class="ti" style="background:#4DA6C9">❯</i>'}[kind]||(/^fish:/.test(kind)&&FISHK[kind.slice(5)]?`<i class="ti tfish"><img src="${fishIcon(kind.slice(5))}" alt=""></i>`:'');
  const el=document.createElement('div');el.className='toast t-'+kind;el._s=s;el.innerHTML=ic+'<span></span><b class="x"></b>';el.querySelector('span').textContent=s;el.onclick=()=>{clearTimeout(el._to);el.classList.add('out');setTimeout(()=>el.remove(),300);const fk=/^fish:/.test(kind)&&kind.slice(5);if(fk&&W.fishDex&&W.fishDex[fk])UI.openDex(fk);if(/^boat:/.test(kind))UI.openBoats(kind.slice(5))};if(/^boat:/.test(kind))el.classList.add('tap');if(/^fish:/.test(kind)&&W.fishDex&&W.fishDex[kind.slice(5)])el.classList.add('tap');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();
  if(kind=='warn')buzz([8,40,8]);el._to=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450)},kind=='warn'?3000:2400)}
-function showModal(html,bind){$('#mc').innerHTML=html;$('#modal').hidden=false;$('#mc').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);bind&&bind()}
-function closeModal(){$('#modal').hidden=true;UI.sea=null}
-$('#modal').addEventListener('pointerdown',e=>{if(e.target.id=='modal')closeModal()});
+function showModal(html,bind){$('#mc').className='';document.querySelectorAll('.dxov').forEach(e=>e.remove());$('#mc').innerHTML=html;$('#modal').hidden=false;$('#mc').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);bind&&bind()}
+function closeModal(){document.querySelectorAll('.dxov').forEach(e=>e.remove());$('#modal').hidden=true;UI.sea=null}
+$('#modal').addEventListener('pointerdown',e=>{if(e.target.id=='modal'&&!document.querySelector('.dxov'))closeModal()});
 
 const thumbs={};
 function thumb(type,h){const k=h.id+type;if(thumbs[k])return thumbs[k];const rr=ROT;ROT=0;try{return thumb0(type,h,k)}finally{ROT=rr}}
@@ -2355,19 +2363,28 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    s.spots.push({x,y,r:R0*1.1,i})});
   for(const f of W.ferries){const a=pos[f.from],b=pos[f.to],k=1-f.t/f.dur,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-30,x=(1-k)*(1-k)*a[0]+2*(1-k)*k*mx+k*k*b[0],y=(1-k)*(1-k)*a[1]+2*(1-k)*k*my+k*k*b[1];drawShipSprite(c,'ferry',x,y+Math.sin(t*3)*1.5,b[0]>a[0]?1:-1,.8,t)}
   const n=W.night();if(n>0){c.fillStyle=`rgba(40,50,110,${n*.35})`;c.fillRect(0,0,w,h)}},
- openDex(sel){SFX.tap();const fd=W.fishDex||{},fb=W.fishBest||{},ff=W.fishFirst||{},ks=Object.keys(FISHK),got=ks.filter(k=>fd[k]).length,tot=ks.reduce((a,k)=>a+(fd[k]||0),0);
-  if(!sel||!fd[sel])sel=ks.find(k=>fd[k]);const RC={Common:'#8FC79A',Uncommon:'#7FB8E0',Rare:'#B59AD8','Very rare':'#F2B84B',Legendary:'#E07A5F','Rod only':'#F4A6B7'};
+ openDex(sel){SFX.tap();const fd=W.fishDex||{},ks=Object.keys(FISHK),got=ks.filter(k=>fd[k]).length,tot=ks.reduce((a,k)=>a+(fd[k]||0),0);
   const num=i=>'#'+String(i+1).padStart(3,'0');
-  const det=sel?(()=>{const F=FISHK[sel],i=ks.indexOf(sel),dt=ff[sel]?new Date(ff[sel]).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'—';
-   return`<div class="dxd"><canvas id="dxBig" width="240" height="150"></canvas><div class="dxi"><small>${num(i)}</small><h3>${F.n}${F.night?' 🌙':''}</h3><span class="dxr" style="background:${RC[F.r]}">${F.r}</span><p>${FDESC[sel]}</p></div></div>
-   <div class="dxs"><div><b>${fd[sel]}</b><small>caught</small></div><div><b>$${fb[sel]||'—'}</b><small>best catch</small></div><div><b>$${F.v[0]}–${F.v[1]}</b><small>usual price</small></div><div><b>${dt}</b><small>first caught</small></div></div>
-   <p class="dxh">🌊 Lives in: <b>${FHOME[sel]}</b></p>`})():`<p class="sub" style="text-align:center;margin:10px 0">No fish yet! Send your fishing boat out to a shoal.</p>`;
   showModal(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">🐟 Fishdex</h2><button class="ib" data-close aria-label="Close" style="width:36px;height:36px;border-radius:50%;border:0;background:#F0E6D6;font-weight:900;font-size:15px;cursor:pointer">✕</button></div>
-  <div class="dxp"><div class="dxbar"><i style="width:${got/ks.length*100}%"></i></div><span>${got} / ${ks.length} found · ${tot} caught</span></div>${det}
-  <div class="dxg">${ks.map((k,i)=>`<button class="dxc ${fd[k]?'':'no'} ${k==sel?'on':''}" data-k="${k}"><small>${num(i)}</small><canvas data-f="${k}" width="144" height="92"></canvas><b>${fd[k]?FISHK[k].n:'???'}</b><span style="background:${fd[k]?RC[FISHK[k].r]:'#E4DCCD'}">${fd[k]?'×'+fd[k]:FISHK[k].r}</span></button>`).join('')}</div>`,()=>{
+  <div class="dxp"><div class="dxbar"><i style="width:${got/ks.length*100}%"></i></div><span>${got} / ${ks.length} found · ${tot} caught</span></div>
+  <div class="dxgw"><div class="dxg">${ks.map((k,i)=>`<button class="dxc ${fd[k]?'':'no'}" data-k="${k}"><small>${num(i)}</small><canvas data-f="${k}" width="144" height="92"></canvas><b>${fd[k]?FISHK[k].n:'???'}</b><span style="background:${fd[k]?RCOL[FISHK[k].r]:'#E4DCCD'}">${fd[k]?'×'+fd[k]:FISHK[k].r}</span></button>`).join('')}</div></div>`,()=>{
+   $('#mc').classList.add('dexm');
    document.querySelectorAll('.dxc canvas').forEach(cv=>{const c=cv.getContext('2d');c.scale(2,2);drawFish(c,cv.dataset.f,39,24,2.9,false)});
-   const b=$('#dxBig');if(b){const c=b.getContext('2d');c.scale(2,2);c.fillStyle='rgba(127,184,224,.18)';c.beginPath();c.ellipse(60,62,50,8,0,0,6.28);c.fill();drawFish(c,sel,62,38,4.6,false)}
-   document.querySelectorAll('.dxc').forEach(el=>el.onclick=()=>{if(el.classList.contains('no')){toast(`Not caught yet. Try: ${FHOME[el.dataset.k].toLowerCase()}`);return}UI.openDex(el.dataset.k)})})},
+   document.querySelectorAll('.dxc').forEach(el=>el.onclick=()=>UI.fishCard(el.dataset.k));
+   if(sel)UI.fishCard(sel,1)})},
+ fishCard(k,quiet){if(!quiet)SFX.tap();document.querySelectorAll('.dxov').forEach(e=>e.remove());const fd=W.fishDex||{},fb=W.fishBest||{},ff=W.fishFirst||{},ks=Object.keys(FISHK),F=FISHK[k],i=ks.indexOf(k),has=!!fd[k];
+  document.querySelectorAll('.dxc.on').forEach(e=>e.classList.remove('on'));const card=document.querySelector(`.dxc[data-k="${k}"]`);if(card){card.classList.add('on');card.scrollIntoView({block:'nearest'})}
+  const dt=ff[k]?new Date(ff[k]).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'—';
+  const ov=document.createElement('div');ov.className='dxov';ov.innerHTML=`<div class="dxcard"><button class="dxx" aria-label="Back to the list">✕</button>
+   <div class="dxd ${has?'':'no'}"><canvas id="dxBig" width="240" height="150"></canvas><div class="dxi"><small>#${String(i+1).padStart(3,'0')}</small><h3>${has?F.n:'???'}${F.night?' 🌙':''}</h3><span class="dxr" style="background:${RCOL[F.r]}">${F.r}</span><p>${has?FDESC[k]:'Not caught yet. Keep fishing!'}</p></div></div>
+   ${has?`<div class="dxs"><div><b>${fd[k]}</b><small>caught</small></div><div><b>$${fb[k]||'—'}</b><small>best catch</small></div><div><b>$${F.v[0]}–${F.v[1]}</b><small>usual price</small></div><div><b>${dt}</b><small>first caught</small></div></div>`:''}
+   <p class="dxh">🌊 Lives in: <b>${FHOME[k]}</b></p>
+   <div class="dxnav"><button data-d="-1" ${i>0?'':'disabled'}>‹ Previous</button><button data-d="1" ${i<ks.length-1?'':'disabled'}>Next ›</button></div></div>`;
+  $('#modal').appendChild(ov);
+  const b=ov.querySelector('#dxBig'),c=b.getContext('2d');c.scale(2,2);c.fillStyle='rgba(127,184,224,.18)';c.beginPath();c.ellipse(60,62,50,8,0,0,6.28);c.fill();drawFish(c,k,62,38,4.6,false);
+  const close=()=>{ov.remove();document.querySelectorAll('.dxc.on').forEach(e=>e.classList.remove('on'))};
+  ov.querySelector('.dxx').onclick=close;ov.addEventListener('pointerdown',e=>{if(e.target===ov)close()});
+  ov.querySelectorAll('.dxnav button').forEach(bt=>bt.onclick=()=>UI.fishCard(ks[i+(+bt.dataset.d)]))},
  openBoats(sel){SFX.tap();const bd=W.boatDex||{},got=BOATK.filter(k=>bd[k]&&bd[k].n).length,tot=BOATK.reduce((a,k)=>a+((bd[k]&&bd[k].n)||0),0);
   if(!sel||!bd[sel])sel=BOATK.find(k=>bd[k]&&bd[k].n);const num=i=>'#'+String(i+1).padStart(2,'0');
   const det=sel?(()=>{const e=bd[sel],i=BOATK.indexOf(sel);return`<div class="dxd"><canvas id="dxBig" width="240" height="150"></canvas><div class="dxi"><small>${num(i)}</small><h3>${SHIPS[sel].name}</h3><span class="dxr" style="background:#7FB8E0">Met ×${e.n}</span><p>${BOATW[sel]}.</p></div></div>
