@@ -296,7 +296,7 @@ const DEFS={
  post:{name:'Harbor Post Office',cat:'cargo',cost:2500,upkeep:40,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,desc:'Hires harbor helpers who unload, pack and dispatch for you.'},
  road:{name:'Cobblestone Road',cat:'paths',cost:5,paint:1,desc:'Tap a spot to auto-lay road to it, or drag to paint. Ramps appear on slopes; over water it builds a bridge (4× price). Drag along a road to remove it.'},
  rail:{name:'Mini Rail',cat:'rail',cost:20,paint:1,minHQ:2,desc:'Tap to auto-lay, drag to paint, drag along rail to remove. Storage beside rail sends a little train: +10% value.'},
- station:{name:'Little Train Station',cat:'rail',cost:700,upkeep:12,place:'land',caps:[0,1,1,2,2],tcaps:[0,1,1,1,2],minTier:1,minHQ:2,needRail:1,charm:2,desc:'Trains stop here and bring farm goods back from the countryside — the next ship buys them as exports. Train deliveries +10%.'},
+ station:{name:'Little Train Station',cat:'rail',cost:700,upkeep:12,place:'land',caps:[0,1,1,2,2],tcaps:[0,1,1,1,2],minTier:1,minHQ:2,needRail:1,charm:2,desc:'Trains stop here and bring countryside goods back (🍓 strawberries, 🍍 pineapples, 🧶 wool or 🍯 honey, by harbour) — the next ship buys them as exports. Train deliveries +10%.'},
  depot:{name:'Freight Depot',w:2,h:2,cat:'rail',cost:1100,upkeep:18,place:'land',caps:[0,1,1,2,3],tcaps:[0,0,0,1,2],minTier:3,minHQ:2,needRail:1,maxLv:3,desc:'A big rail warehouse beside the track: holds 16 crates (26, 40). Its trains pay +15%.'},
  watertower:{name:'Water Tower',cat:'rail',cost:380,upkeep:4,place:'land',caps:[0,1,1,1,1],minTier:2,minHQ:2,charm:2,desc:'Tops up the engines: every train runs 30% faster.'},
  signal:{name:'Signal Box',cat:'rail',cost:140,place:'land',charm:2,desc:'A tiny signal cabin with a swinging arm. +2% charm. Fits anywhere.'},
@@ -600,8 +600,8 @@ class WorldManager{
   else if(s.state=='anchored'){s.moving=false;s.dockT+=dt;s.hd=(s.hd||0)+Math.sin(this.time*.3+s.phase)*.12*dt;if(Math.random()<dt){const free=h.freeBerths().filter(b=>s.wantKind!='sail'||b.type=='crane');if(free.length){const b=free[0];const path=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),b.dock[0],b.dock[1]);if(path){s.state='arriving';s.berth=b.id;s.path=path;s.pi=0;s.kind=this.kindFor(b);s.crates=this.cargo(h,s.kind,b)}}}}
   if(s.bounce>0)s.bounce=Math.max(0,s.bounce-dt*2.5);
  }
- exportTo(h,s){if(!h.farm)return;const n=Math.min(h.farm,s.kind=='dinghy'?2:s.kind=='trawler'?4:6);h.farm-=n;const each=10+4*this.tier(),tot=Math.round(n*each*(1+Economy.bonus(h)));
-  const p=P(s.x,s.y,LZ+34);this.earn(tot,p[0],p[1],h);if(h===this.h){this.fx.text(p[0],p[1]-18,`Exported 🌾×${n}`,'#8B6A4E');SFX.seq([392,523,659],.07)}}
+ exportTo(h,s){if(!h.farm)return;const n=Math.min(h.farm,s.kind=='dinghy'?2:s.kind=='trawler'?4:6);h.farm-=n;const each=Math.round((10+4*this.tier())*farmOf(h).m),tot=Math.round(n*each*(1+Economy.bonus(h)));
+  const p=P(s.x,s.y,LZ+34);this.earn(tot,p[0],p[1],h);if(h===this.h){this.fx.text(p[0],p[1]-18,`Exported ${farmOf(h).e}×${n}`,'#8B6A4E');SFX.seq([392,523,659],.07)}}
  sendAway(s,h=this.h){const hh=this.harbors.find(x=>x.ships.includes(s))||h;const sp=s.spawn||pick(hh.spawns);const p=hh.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sp[0],sp[1]);s.state='leaving';s.berth=null;s.path=p||[];s.pi=0;if(!p)s.gone=1}
  /* --- cargo chain --- */
  unload(h,s,auto=false){if(s.state!='docked'||!s.crates.length)return false;const st=h.storages().filter(b=>b.used()<b.cap());if(!st.length){if(!auto){toast('Storage is full — send some crates first!');SFX.soft()}return false}
@@ -636,7 +636,7 @@ class WorldManager{
  loadTick(h,b,dt){const L=b.loading;L.t+=dt;L.hop-=dt;if(L.hop<=0){L.hop=.32;this.hopCrate(h,b)}
   if(L.t>=L.dur){b.loading=null;h.vehicles.push(new Vehicle({stops:L.train?h.stationStops(L.path):null,path:L.path,items:L.items,train:L.train,depot:b.type=='depot'&&L.train,col:pick(['#E07A5F','#7FB8E0','#8FC79A','#F2B84B'])}));b.bounce=.8;
    if(h===this.h){SFX.seq([523,659,784],.07);const p=P(b.cx(),b.cy(),h.bz(b)+40);this.fx.text(p[0],p[1],L.train?'Choo choo!':'Off it goes!','#2E7D6B')}}}
- deliver(h,v){if(v.train){const n=v.items.reduce((s,i)=>s+i.n,0),bring=clamp(Math.ceil(n/3),1,3);h.farm=Math.min(12,(h.farm||0)+bring);if(h===this.h){const st=h.buildings.find(b=>b.type=='station');if(st){st.bounce=.8;const q=P(st.cx(),st.cy(),LZ+44);this.fx.text(q[0],q[1],`+${bring} 🌾 farm goods`,'#8B6A4E')}}}
+ deliver(h,v){if(v.train){const n=v.items.reduce((s,i)=>s+i.n,0),bring=clamp(Math.ceil(n/3),1,3);h.farm=Math.min(12,(h.farm||0)+bring);if(h===this.h){const st=h.buildings.find(b=>b.type=='station');if(st){st.bounce=.8;const q=P(st.cx(),st.cy(),LZ+44);this.fx.text(q[0],q[1],`+${bring} ${farmOf(h).e} ${farmOf(h).n}`,'#8B6A4E')}}}
   const r=Economy.payout(h,v.items,v.train,v.depot);const rush=Math.random()<PACE.rushChance;if(rush)r.total*=2;const e=h.exit,p=P(e[0]+.5,e[1]+.5,LZ+24);this.earn(r.total,p[0],p[1],h);
   const rec=r.total>(this.bestDel||0)&&r.n>=4;if(rec)this.bestDel=r.total;
   if(h===this.h){const gold=v.items.filter(i=>i.gold).length;if(r.m>1)this.fx.text(p[0],p[1]-24,'Bulk x'+r.m,'#2E7D6B');if(gold)this.fx.text(p[0],p[1]-48,gold+' golden!','#B5781E');
@@ -778,14 +778,52 @@ function drawBridge(c,x,y,g,kind,t){const z=LZ+1,i=y*N+x,rd=j=>j>=0&&j<N*N&&g.ro
  for(const o of[.08,.92]){c.beginPath();if(ax){c.moveTo(...P(x,y+o,z+5));c.lineTo(...P(x+1,y+o,z+5))}else{c.moveTo(...P(x+o,y,z+5));c.lineTo(...P(x+o,y+1,z+5))}c.stroke();
   for(let k=0;k<=1;k+=.25){c.beginPath();if(ax){c.moveTo(...P(x+k,y+o,z));c.lineTo(...P(x+k,y+o,z+5))}else{c.moveTo(...P(x+o,y+k,z));c.lineTo(...P(x+o,y+k,z+5))}c.stroke()}}}
 
+const FARM={sunbeam:{n:'Strawberries',e:'🍓',m:1},coral:{n:'Pineapples',e:'🍍',m:1.2},puffin:{n:'Wool',e:'🧶',m:1.3},aurora:{n:'Honey',e:'🍯',m:1.5}};
+const farmOf=h=>FARM[h&&h.id]||FARM.sunbeam;
+function drawFarmPile(c,h,x,y,z,n){const k=h?h.id:'sunbeam';for(let i=0;i<n;i++){const q=P(x+(i%3)*.09,y+(i/3|0)*.16,z),ox=q[0],oy=q[1];
+  if(k=='coral'){c.fillStyle='#C9A24B';c.beginPath();c.ellipse(ox,oy-3.4,2.8,3.6,0,0,6.28);c.fill();c.strokeStyle='rgba(120,80,20,.45)';c.lineWidth=.6;c.beginPath();c.moveTo(ox-2,oy-5);c.lineTo(ox+2,oy-1.6);c.moveTo(ox+2,oy-5);c.lineTo(ox-2,oy-1.6);c.stroke();
+   c.fillStyle='#5E9E5A';for(const a of[-.5,0,.5]){c.beginPath();c.moveTo(ox-1,oy-6.6);c.lineTo(ox+a*5,oy-11);c.lineTo(ox+1,oy-6.6);c.fill()}}
+  else if(k=='puffin'){c.fillStyle='#F4F1EA';c.beginPath();c.ellipse(ox,oy-3,4,3.4,0,0,6.28);c.fill();c.fillStyle='#FFFFFF';for(const[a,b]of[[-2,-4.5],[1.5,-5],[0,-2.5]]){c.beginPath();c.arc(ox+a,oy+b,1.6,0,6.28);c.fill()}c.strokeStyle='#C9604A';c.lineWidth=.8;c.beginPath();c.moveTo(ox-3.6,oy-3);c.lineTo(ox+3.6,oy-3);c.stroke()}
+  else if(k=='aurora'){c.fillStyle='rgba(242,170,40,.92)';c.beginPath();c.ellipse(ox,oy-3.4,2.8,3.4,0,0,6.28);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.fillRect(ox-1.8,oy-5,1,3);c.fillStyle='#E07A5F';c.fillRect(ox-2.4,oy-7.6,4.8,1.6);c.fillStyle='#FFFDF7';c.fillRect(ox-1.2,oy-3.8,2.4,1.6)}
+  else{c.fillStyle='#B98A5E';c.beginPath();c.moveTo(ox-4,oy-5);c.lineTo(ox+4,oy-5);c.lineTo(ox+3,oy);c.lineTo(ox-3,oy);c.closePath();c.fill();c.strokeStyle='rgba(90,60,30,.4)';c.lineWidth=.6;c.beginPath();c.moveTo(ox-3.5,oy-2.5);c.lineTo(ox+3.5,oy-2.5);c.stroke();
+   for(let j=0;j<4;j++){c.fillStyle='#E0434F';c.beginPath();c.arc(ox-2.4+j*1.6,oy-5.6-(j%2),1.3,0,6.28);c.fill()}c.fillStyle='#6FAE5E';c.fillRect(ox-1,oy-7.6,2,1)}}}
 const TIERS=[[0,'Hamlet','🛖'],[1500,'Village','🏡'],[6000,'Town','🏘️'],[20000,'Port Town','⚓'],[60000,'Harbour City','🌆']];
 const TIER_PERKS=['','Little Train Station · cottages by your roads','Water Tower · flower boxes on the streets','Freight Depot · street lamps','2nd station & depot · bunting and a bustling town'];
 function locked(d,h){return(d.minHQ||1)>h.hqLv||(d.minTier||0)>W.tier()}
 function lockTxt(d,h,short){if((d.minHQ||1)>h.hqLv)return short?'HQ Lv '+d.minHQ:'Needs Harbor HQ level '+d.minHQ;const T=TIERS[d.minTier];return short?T[2]+' '+T[1]:`Grow your town into a ${T[1]} ${T[2]} — earn $${fmt(Math.max(0,T[0]-W.earned))} more`}
 const pick2=(x,y,a)=>a[Math.floor(hash(x,y,12)*a.length)];
-function drawRoad(c,x,y,g,z=LZ){const k=.03;poly(c,[P(x+k,y+k,z),P(x+1-k,y+k,z),P(x+1-k,y+1-k,z),P(x+k,y+1-k,z)],'#D3C6B1');for(let a=0;a<3;a++)for(let b=0;b<3;b++){if(hash(x*3+a,y*3+b,13)<.22)continue;const p=P(x+.18+a*.32,y+.18+b*.32,z);c.fillStyle='#B9AB93';c.beginPath();c.ellipse(p[0],p[1]+.9,5,2.5,0,0,6.28);c.fill();c.fillStyle=hash(x*3+a,y*3+b,24)<.5?'#E9E1D3':'#DDD3C2';c.beginPath();c.ellipse(p[0],p[1],4.4,2.1,0,0,6.28);c.fill()}}
-
-
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+function conns(g,x,y,m){const out=[];for(let k=0;k<4;k++){const[dx,dy]=DIRS[k],nx=x+dx,ny=y+dy;if(g.in(nx,ny)?(g.road[ny*N+nx]&m):false)out.push(k)}
+ if(out.length<=1){for(let k=0;k<4;k++){const[dx,dy]=DIRS[k];if(!g.in(x+dx,y+dy)&&!out.includes(k)&&(out.length==0||out[0]==(k+2)%4)){out.push(k);break}}}return out}
+function drawRoad(c,x,y,g,z=LZ){const cs=conns(g,x,y,1),w=.31,rects=[[.5-w,.5-w,.5+w,.5+w]];
+ for(const k of cs){const[dx,dy]=DIRS[k];rects.push(dx==1?[.5,.5-w,1,.5+w]:dx==-1?[0,.5-w,.5,.5+w]:dy==1?[.5-w,.5,.5+w,1]:[.5-w,0,.5+w,.5])}
+ const R4=(r,e,zz)=>[P(x+r[0]-e,y+r[1]-e,zz),P(x+r[2]+e,y+r[1]-e,zz),P(x+r[2]+e,y+r[3]+e,zz),P(x+r[0]-e,y+r[3]+e,zz)];
+ for(const r of rects)poly(c,R4(r.map((v,i)=>i<2?Math.max(0,v):Math.min(1,v)),.045,z),'#BFAF95');
+ for(const r of rects)poly(c,R4(r,0,z),'#DCD0BB');
+ c.fillStyle='rgba(160,140,110,.28)';for(let a=0;a<4;a++)for(let b=0;b<4;b++){const u=.14+a*.24+(hash(x*4+a,y*4+b,13)-.5)*.06,v=.14+b*.24+(hash(y*4+b,x*4+a,13)-.5)*.06;if(!rects.some(r=>u>r[0]+.04&&u<r[2]-.04&&v>r[1]+.04&&v<r[3]-.04))continue;const q=P(x+u,y+v,z);c.beginPath();c.ellipse(q[0],q[1],3.2,1.5,0,0,6.28);c.fill()}
+ if(cs.length==2&&(cs[0]+2)%4==cs[1]){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.1;c.setLineDash([3,4]);c.beginPath();const a=cs[0]%2==0;if(a){c.moveTo(...P(x,y+.5,z));c.lineTo(...P(x+1,y+.5,z))}else{c.moveTo(...P(x+.5,y,z));c.lineTo(...P(x+.5,y+1,z))}c.stroke();c.setLineDash([])}}
+function trackPaths(cs){/* centre lines in tile units, list of point arrays */const E=k=>[.5+DIRS[k][0]*.5,.5+DIRS[k][1]*.5],used=new Set(),paths=[];
+ for(const k of cs)if(!used.has(k)&&cs.includes((k+2)%4)&&!used.has((k+2)%4)){used.add(k);used.add((k+2)%4);paths.push([E(k),E((k+2)%4)])}
+ const left=cs.filter(k=>!used.has(k));
+ while(left.length>=2){const a=left.shift(),b=left.shift();const A=E(a),B=E(b),C=[A[0]+B[0]-.5,A[1]+B[1]-.5],r=.5,pts=[];
+  const a0=Math.atan2(A[1]-C[1],A[0]-C[0]);let a1=Math.atan2(B[1]-C[1],B[0]-C[0]);let d=a1-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  for(let i=0;i<=8;i++){const t=a0+d*i/8;pts.push([C[0]+Math.cos(t)*r,C[1]+Math.sin(t)*r])}paths.push(pts)}
+ if(left.length){const k=left[0];if(paths.length)paths.push([E(k),[.5,.5]]);else paths.push([E(k),[.5-DIRS[k][0]*.35,.5-DIRS[k][1]*.35]])}
+ if(!cs.length)paths.push([[0,.5],[1,.5]]);return paths}
+function strip(pts,off){return pts.map((q,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;return[q[0]-ty/l*off,q[1]+tx/l*off]})}
+function drawTrack(c,x,y,z,paths,ballast){const G=q=>P(x+q[0],y+q[1],z);
+ if(ballast)for(const pts of paths){const L=strip(pts,.3),Rr=strip(pts,-.3);poly(c,[...L.map(G),...Rr.reverse().map(G)],'#C9BCA8')}
+ c.strokeStyle='#8B6A4E';c.lineWidth=2.6;for(const pts of paths){let acc=0;const seg=[];for(let i=1;i<pts.length;i++)seg.push(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const tot=seg.reduce((a,b)=>a+b,0);
+  for(let s0=.12;s0<tot;s0+=.25){let r=s0,i=0;while(i<seg.length-1&&r>seg[i]){r-=seg[i];i++}const f=seg[i]?r/seg[i]:0,a=pts[i],b=pts[i+1],q=[lerp(a[0],b[0],f),lerp(a[1],b[1],f)];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+   c.beginPath();c.moveTo(...G([q[0]+ty*.22,q[1]-tx*.22]));c.lineTo(...G([q[0]-ty*.22,q[1]+tx*.22]));c.stroke()}}
+ for(const[col,dz]of[['#5E6E7B',1],['#B8C7D2',2.1]]){c.strokeStyle=col;c.lineWidth=1.6;for(const pts of paths)for(const o of[.17,-.17]){const L=strip(pts,o);c.beginPath();c.moveTo(...P(x+L[0][0],y+L[0][1],z+dz));for(let i=1;i<L.length;i++)c.lineTo(...P(x+L[i][0],y+L[i][1],z+dz));c.stroke()}}}
+function drawRail(c,x,y,g,z=LZ){drawTrack(c,x,y,z,trackPaths(conns(g,x,y,2)),true)}
+function drawCrossing(c,x,y,g,z,t){drawRoad(c,x,y,g,z);const rc=conns(g,x,y,2),rd=conns(g,x,y,1);drawTrack(c,x,y,z+.3,trackPaths(rc),false);
+ const perp=rd.some(k=>!rc.includes(k)&&!rc.includes((k+2)%4));if(!perp)return;
+ const ax=rc.some(k=>k%2==0);const near=(W.h&&W.h.grid===g)?W.h.vehicles.some(v=>v.train&&v.path[v.pi]&&Math.abs(v.path[v.pi][0]-x)+Math.abs(v.path[v.pi][1]-y)<=2):false;
+ for(const[u,v]of ax?[[.12,.12],[.88,.88]]:[[.88,.12],[.12,.88]]){const a=P(x+u,y+v,z),b=P(x+u,y+v,z+12);c.strokeStyle='#FFFDF7';c.lineWidth=1.6;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+  c.save();c.translate(b[0],b[1]);c.rotate(.6);c.fillStyle='#FFFDF7';c.fillRect(-4,-.8,8,1.6);c.rotate(-1.2);c.fillRect(-4,-.8,8,1.6);c.restore();
+  const on=near&&((t*4|0)%2==(u<.5?0:1));c.fillStyle=on?'#FF6B5A':'#6B3A35';c.beginPath();c.arc(b[0],b[1]+3,1.5,0,6.28);c.fill();if(on){c.fillStyle='rgba(255,107,90,.35)';c.beginPath();c.arc(b[0],b[1]+3,4,0,6.28);c.fill()}}}
 function drawCottage(c,x,y,z,t,lights,night){const s=hash(x,y,41),walls=['#FFF4E0','#FDE8D8','#EAF2E3','#E8F0F7'],roofs=['#E07A5F','#6FAE7E','#5E9EC4','#C9604A','#B59AD8'],wl=walls[(s*4)|0],rf=roofs[(hash(y,x,42)*5)|0];
  const flip=hash(x,y,43)<.5,x0=x+.2,y0=y+.24,x1=x+.8,y1=y+.76;
  poly(c,[P(x+.08,y+.08,z),P(x+.92,y+.08,z),P(x+.92,y+.92,z),P(x+.08,y+.92,z)],'rgba(120,170,110,.35)');
@@ -799,19 +837,6 @@ function drawStreet(c,x,y,g,z,k,t,lights,night){const h1=hash(x,y,51);
  if(k>=3&&hash(x,y,52)<.16){const a=P(x+.92,y+.08,z),b=P(x+.92,y+.08,z+20);c.strokeStyle='#4A3B32';c.lineWidth=1.4;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.fillStyle=night?'#FFE9A8':'#FFFDF7';c.beginPath();c.arc(b[0],b[1]-1.5,2.4,0,6.28);c.fill();
   if(night&&lights)lights.push([b[0],b[1],22,'255,220,150']);
   if(k>=4){c.strokeStyle='rgba(74,59,50,.5)';c.lineWidth=.7;const e=P(x+.92,y+1.08,z+18);c.beginPath();c.moveTo(b[0],b[1]);c.quadraticCurveTo((b[0]+e[0])/2,(b[1]+e[1])/2+5,e[0],e[1]);c.stroke();for(let i=1;i<5;i++){const f=i/5,px=lerp(b[0],e[0],f),py=lerp(b[1],e[1],f)+Math.sin(f*Math.PI)*5;c.fillStyle=['#E07A5F','#F2B84B','#7FB8E0','#8FC79A'][i%4];c.beginPath();c.moveTo(px-1.6,py);c.lineTo(px+1.6,py);c.lineTo(px,py+3);c.fill()}}}}
-function drawCrossing(c,x,y,g,z,t){drawRoad(c,x,y,g,z);const rl=(xx,yy)=>g.in(xx,yy)&&(g.road[yy*N+xx]&2),ax=rl(x+1,y)||rl(x-1,y)||!(rl(x,y+1)||rl(x,y-1));
- poly(c,ax?[P(x,y+.26,z),P(x+1,y+.26,z),P(x+1,y+.74,z),P(x,y+.74,z)]:[P(x+.26,y,z),P(x+.74,y,z),P(x+.74,y+1,z),P(x+.26,y+1,z)],'#B7AA95');
- for(const[col,dz]of[['#5E6E7B',.4],['#B8C7D2',1]]){c.strokeStyle=col;c.lineWidth=1.6;for(const o of[.32,.68]){c.beginPath();if(ax){c.moveTo(...P(x,y+o,z+dz));c.lineTo(...P(x+1,y+o,z+dz))}else{c.moveTo(...P(x+o,y,z+dz));c.lineTo(...P(x+o,y+1,z+dz))}c.stroke()}}
- // crossing posts with blinking lamps when a train is near
- const near=(W.h&&W.h.grid===g)?W.h.vehicles.some(v=>v.train&&v.path[v.pi]&&Math.abs(v.path[v.pi][0]-x)+Math.abs(v.path[v.pi][1]-y)<=2):false;
- for(const[u,v]of ax?[[.12,.12],[.88,.88]]:[[.88,.12],[.12,.88]]){const a=P(x+u,y+v,z),b=P(x+u,y+v,z+12);c.strokeStyle='#FFFDF7';c.lineWidth=1.6;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
-  c.fillStyle='#D9534F';c.fillRect(b[0]-1,a[1]-9,2,2);c.fillRect(b[0]-1,a[1]-5,2,2);
-  c.save();c.translate(b[0],b[1]);c.rotate(.6);c.fillStyle='#FFFDF7';c.fillRect(-4,-.8,8,1.6);c.rotate(-1.2);c.fillRect(-4,-.8,8,1.6);c.restore();
-  const on=near&&((t*4|0)%2==(u<.5?0:1));c.fillStyle=on?'#FF6B5A':'#6B3A35';c.beginPath();c.arc(b[0],b[1]+3,1.5,0,6.28);c.fill();if(on){c.fillStyle='rgba(255,107,90,.35)';c.beginPath();c.arc(b[0],b[1]+3,4,0,6.28);c.fill()}}}
-function drawRail(c,x,y,g,z=LZ){poly(c,[P(x+.05,y+.05,z),P(x+.95,y+.05,z),P(x+.95,y+.95,z),P(x+.05,y+.95,z)],'#C9BCA8');const alongX=(g.in(x+1,y)&&(g.road[y*N+x+1]&2))||(g.in(x-1,y)&&(g.road[y*N+x-1]&2))||!((g.in(x,y+1)&&(g.road[(y+1)*N+x]&2))||(g.in(x,y-1)&&(g.road[(y-1)*N+x]&2)));
- c.strokeStyle='#8B6A4E';c.lineWidth=3;for(let k=.15;k<1;k+=.25){c.beginPath();if(alongX){c.moveTo(...P(x+k,y+.2,z));c.lineTo(...P(x+k,y+.8,z))}else{c.moveTo(...P(x+.2,y+k,z));c.lineTo(...P(x+.8,y+k,z))}c.stroke()}
- for(const[col,dz]of[['#5E6E7B',0],['#B8C7D2',1.2]]){c.strokeStyle=col;c.lineWidth=1.6;for(const o of[.32,.68]){c.beginPath();if(alongX){c.moveTo(...P(x,y+o,z+1+dz));c.lineTo(...P(x+1,y+o,z+1+dz))}else{c.moveTo(...P(x+o,y,z+1+dz));c.lineTo(...P(x+o,y+1,z+1+dz))}c.stroke()}}}
-
 /* ---- building art ---- */
 function drawBuilding(c,b,h,t,lights,ghost){const o=HMUL;HMUL=BIGH[b.type]||1;try{drawBuilding0(c,b,h,t,lights,ghost)}finally{HMUL=o}}
 function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.level,hd=h?h.def:HARBORS[0],roof=hd.roof;
@@ -863,7 +888,7 @@ function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.leve
   c.strokeStyle='#6B5444';c.lineWidth=1.6;for(const v of[.15,.85]){const a=P(x+.9,y+v,z),bb=P(x+.9,y+v,z+15);c.beginPath();c.moveTo(...a);c.lineTo(...bb);c.stroke()}
   poly(c,[P(x+.6,y+.08,z+15),P(x+1,y+.08,z+15),P(x+1,y+.92,z+15),P(x+.6,y+.92,z+15)],'#E07A5F');for(let k=0;k<4;k++)poly(c,[P(x+.6+k*.1,y+.08,z+15),P(x+.65+k*.1,y+.08,z+15),P(x+.65+k*.1,y+.92,z+15),P(x+.6+k*.1,y+.92,z+15)],'#FFFDF7');
   poly(c,[P(x+1,y+.08,z+15),P(x+1,y+.92,z+15),P(x+1,y+.92,z+13),P(x+1,y+.08,z+13)],'#C9604A');
-  {const fg=h?Math.min(6,h.farm||0):0;for(let i=0;i<fg;i++){const q=P(x+.72+(i%3)*.09,y+.2+(i/3|0)*.16,z),sk=['#E8D3A6','#D9BE8A'][i%2];c.fillStyle=sk;c.beginPath();c.ellipse(q[0],q[1]-3,3.4,3.6,0,0,6.28);c.fill();c.fillStyle='#B59565';c.fillRect(q[0]-1.5,q[1]-7.5,3,1.6);c.fillStyle='#8FC79A';c.fillRect(q[0]-.5,q[1]-10,1,2.6)}}
+  {const fg=h?Math.min(6,h.farm||0):0;if(fg)drawFarmPile(c,h,x+.72,y+.2,z,fg)}
   {const sp=P(x+.37,y+.5,z+31);c.fillStyle='#4A3B32';rrect(c,sp[0]-13,sp[1]-5,26,8,2);c.fill();c.fillStyle='#FFFDF7';c.font='900 5.5px sans-serif';c.textAlign='center';c.fillText('STATION',sp[0],sp[1]+.8)}
   break}
  case'depot':{const H=22+lv*3;box(c,x+.12,y+.12,x+1.88,y+1.88,LZ,H,'#C46F55','#B5654A','#A2573F');
@@ -1404,7 +1429,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   const f=from[1]*N+from[0];dist[f]=0;prev[f]=f;open.push(f);let end=-1;
   while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(dist[open[k]]<dist[open[bi]])bi=k;const i=open[bi];open[bi]=open[open.length-1];open.pop();
    if(i!=f&&goal(i)){end=i;break}const x=i%N,y=(i/N)|0;
-   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny))continue;const wet=!g.land(nx,ny);if(wet&&!(g.road[ny*N+nx]||h.bridgeOK(nx,ny)))continue;const j=ny*N+nx;if(g.occ[j]&&!goal(j))continue;if(!stepOK(g,i,j))continue;const c=dist[i]+((g.road[j]&v)?.15:wet&&!g.road[j]?4:1)+(g.home[j]?.8:0)+(g.e[j]!=g.e[i]?.4:0)+(g.tree[j]?.3:0);if(c<dist[j]){if(dist[j]>=1e9)open.push(j);dist[j]=c;prev[j]=i}}}
+   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny))continue;const wet=!g.land(nx,ny);if(wet&&!(g.road[ny*N+nx]||h.bridgeOK(nx,ny)))continue;const j=ny*N+nx;if(g.occ[j]&&!goal(j))continue;if(!stepOK(g,i,j))continue;const pi=prev[i],turn=pi>=0&&pi!=i&&((i-pi)!=(j-i)),c=dist[i]+((g.road[j]&v)?.15:wet&&!g.road[j]?4:1)+(g.road[j]&&!(g.road[j]&v)?1.6:0)+(turn?.45:0)+(g.home[j]?.8:0)+(g.e[j]!=g.e[i]?.4:0)+(g.tree[j]?.3:0);if(c<dist[j]){if(dist[j]>=1e9)open.push(j);dist[j]=c;prev[j]=i}}}
   if(end<0)return null;const out=[];for(let i=end;;i=prev[i]){out.push(i);if(prev[i]==i)break}return out.reverse()},
  tidyFits(h,b,x,y,gap){const g=h.grid;if(x<0||y<0||x+b.w>N||y+b.h>N)return false;
   for(let yy=y;yy<y+b.h;yy++)for(let xx=x;xx<x+b.w;xx++){const i=yy*N+xx;if(!g.land(xx,yy)||g.occ[i]||g.road[i]||(h.exit[0]==xx&&h.exit[1]==yy))return false}
@@ -1477,7 +1502,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    const u=$('#sUnload');if(u)u.onclick=()=>{W.unload(h,s);this.closeSheet()};$('#sClose').onclick=()=>this.closeSheet();return}
   const b=sel.b;if(!h.buildings.includes(b)){this.closeSheet();return}const d=b.def,maxLv=d.maxLv||1,cost=Economy.upCost(b),lvCap=b.type=='hq'?5:Math.min(maxLv,h.hqLv);
   let stats=[],acts='';
-  if(b.type=='station')stats.push(`🌾 ${h.farm||0}/12 farm goods — the next ship buys them`,`Export price $${10+4*W.tier()} each`);
+  if(b.type=='station')stats.push(`${farmOf(h).e} ${h.farm||0}/12 ${farmOf(h).n} from the countryside — the next ship buys them`,`Export price $${Math.round((10+4*W.tier())*farmOf(h).m)} each`);
   if(b.isStorage){const p=h.roadPath(b);stats.push(`${b.crates()} crates in ${b.used()}/${b.cap()} slots`,p?(p.rail?'Rail connected 🚂':'Road connected'):'No road to exit',`Bulk ×${Economy.bulk(b.crates())}`);
    if(b.items.length&&p){const r=Economy.payout(h,b.items,!!p.rail,b.type=='depot'&&p.rail);acts+=`<button class="bt go" id="aDo">Send ${b.crates()} crates<small>about $${fmt(r.total)}</small></button>`}}
   if(b.type=='hq')stats.push(`Handles ${SHIPMAX[b.level-1]} ships`+(b.level<5?` (Lv ${b.level+1}: ${SHIPMAX[b.level]})`:''),`Charm +${h.charm()}%`,`Upkeep $${h.upkeep()}/day`,`Shed holds ${b.cap()}`);
