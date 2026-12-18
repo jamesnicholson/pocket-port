@@ -977,7 +977,7 @@ class WorldManager{
   let rate=1;rate/=Math.pow(.8,h.buildings.filter(b=>b.type=='tug').reduce((s,b)=>s+b.level,0));if(this.tideHigh()>.6)rate*=1.15;if(this.night()>.5&&!h.count('lighthouse'))rate*=.45;
   h.spawnT-=dt*rate;
   if(h.spawnT<=0){h.spawnT=rnd(...PACE.shipEvery)*SHIPRATE[h.hqLv-1];this.trySpawn(h)}
-  if(act){this.ambientTick(h,dt);lifeTick(h,dt)}
+  if(act){this.ambientTick(h,dt);lifeTick(h,dt);for(const b of h.buildings)if(b.wantRoad){if(h.roadPath(b)){b.wantRoad=0;continue}const rp=UI.roadPlan(h,b);if(rp&&this.coins>=rp.cost)UI.autoRoad(h,b)}}
   // tourists
   if(this.night()<.3&&act){h.tourT-=dt*(this.weather=='sunny'?1:.5);if(h.tourT<=0){h.tourT=rnd(18,32);this.spawnTourist(h)}}
   if(act)this.checkGoal(h);if(h.wild==2){for(const r of h.rocks||[])if(r.big&&hash(r.x,r.y,9)<.35)r.big=2;h.wild=3}else if(h.wild!=3)fillWild(h);ensureMarks(h);this.ensureBoats(h);this.shoalTick(h,dt);this.yardTick(h,dt);this.marketTick(h,dt);
@@ -2240,7 +2240,7 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
  for(const b of h.buildings){const top=P(b.cx(),b.cy(),h.bz(b)+(HTS[b.type]||36)*(BIGH[b.type]||1)*.82+6);
   if(b.build){add(top[0],top[1],{icon:'clock',label:Math.ceil(b.build.t)+'s',bg:'#FFF3D6',wob:1},null,'U'+b.id);continue}
   if(b.type=='boatyard'&&b.order){const o=b.order;add(top[0],top[1],{icon:'z',label:o.wait?'⚓❓':`${OWNB[o.k].e} ${Math.ceil(o.t)}s`,ring:'#7FB8E0',prog:1-o.t/o.dur,wob:o.wait?0:1},()=>UI.inspect(b),'Y'+b.id);continue}
-  if(b.isStorage&&b.items.length){const path=h.roadPath(b);if(!path)add(top[0],top[1],{icon:'road',label:'🛣️❓',bg:'#F3EBDD'},()=>UI.autoRoad(h,b));
+  if(b.isStorage&&b.items.length){const path=h.roadPath(b);if(!path){const rp=UI.roadPlan(h,b),ok=rp&&W.coins>=rp.cost;add(top[0],top[1],rp?{icon:'road',label:b.wantRoad&&!ok?`🛣️ ⏳ $${fmt(rp.cost)}`:`🛣️ $${fmt(rp.cost)}`,ring:ok?'#F2B84B':'#C9B79C',hot:ok?1:0,prog:b.wantRoad&&!ok?Math.min(1,W.coins/Math.max(1,rp.cost)):undefined,sub:ok?'Tap to build the road':b.wantRoad?'Saving up…':'Needs a road'}:{icon:'road',label:'🛣️❓',bg:'#F3EBDD'},()=>UI.autoRoad(h,b),'R'+b.id)}
    else if(b.loading){const L=b.loading;add(top[0],top[1],{icon:'van',label:'🚚⏳',ring:'#7FB8E0',prog:Math.min(1,L.t/L.dur),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'🔥 x'+(W.combo+1):null},()=>W.hurryLoad(h,b),'b'+b.id)}
    else{const n=b.crates(),m=Economy.bulk(n),full=b.used()>=b.cap(),T=[[5,1.25],[10,1.5],[15,2]].find(t=>n<t[0]);
     if(full||n>=PACE.sendMin||(b.idleT||0)>PACE.sendWait){const lo=T?[0,5,10][[5,10,15].indexOf(T[0])]:15;
@@ -2521,9 +2521,15 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   if(!todo.length)return 0;const nb=todo.filter(i=>!g.land(i%N,(i/N)|0)&&!g.road[i]).length,cost=(todo.length+nb*3)*d.cost;if(W.coins<cost){toast(`Needs $${fmt(cost)} for ${todo.length} tiles`);SFX.soft();return -1}
   W.coins-=cost;todo.forEach((i,k)=>{g.road[i]|=v;g.tree[i]=0;g.home[i]=0;const p=P(i%N+.5,((i/N)|0)+.5,g.z(i%N,(i/N)|0));W.fx.add({k:'spark',x:p[0],y:p[1],vx:0,vy:-30,col:'#fff',life:.5,t:-k*.04});setTimeout(()=>SFX.crate(k),k*40)});
   h.pathVer++;buzz(12);toast(`${todo.length} tile${todo.length>1?'s':''} of ${v==2?'rail':'road'}${nb?` incl. ${nb} bridge`:''} · −$${fmt(cost)}`);UI.hud();return todo.length},
- autoRoad(h,b,free){const g=h.grid,E=h.exit[1]*N+h.exit[0];let best=null;
-  for(const[x,y]of h.adj(b)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>i==E,1);if(r&&(!best||r.length<best.length))best=[y*N+x].concat(r)}
-  if(!best){if(!free)toast('No room for a road to the FARMS sign');return 0}if(free)return this.layRoute(h,best,1,1);const n=this.layRoute(h,best,1);if(n>=0){W.sticker('road');b.bounce=.6;if(n==0)toast('Already connected!')}},
+ roadPlan(h,b){if(b._rp&&b._rp.v==h.pathVer&&b._rp.x==b.x&&b._rp.y==b.y)return b._rp.p;const g=h.grid,E=h.exit[1]*N+h.exit[0],on=new Uint8Array(N*N),q=[E];on[E]=1;
+  while(q.length){const i=q.pop(),x=i%N,y=(i/N)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny))continue;const j=ny*N+nx;if(on[j]||!(g.road[j]&1)||!stepOK(g,i,j))continue;on[j]=1;q.push(j)}}
+  let best=null;for(const[x,y]of h.adj(b)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>on[i]==1,1);if(r&&(!best||r.length<best.length))best=r}
+  let p=null;if(best){const d=DEFS.road,todo=best.filter(i=>(g.land(i%N,(i/N)|0)||h.bridgeOK(i%N,(i/N)|0)||g.road[i])&&!g.occ[i]&&!(g.road[i]&1)),nb=todo.filter(i=>!g.land(i%N,(i/N)|0)&&!g.road[i]).length;p={tiles:best,n:todo.length,cost:(todo.length+nb*3)*d.cost}}
+  b._rp={v:h.pathVer,x:b.x,y:b.y,p};return p},
+ autoRoad(h,b,free){const p=this.roadPlan(h,b);
+  if(!p){if(!free)toast('No room for a road to the FARMS sign');return 0}if(free)return this.layRoute(h,p.tiles,1,1);
+  if(W.coins<p.cost){b.wantRoad=1;b.bounce=.4;SFX.soft();toast(`Saving up for the road 🛣️ It builds itself at $${fmt(p.cost)}`);return -1}
+  b.wantRoad=0;const n=this.layRoute(h,p.tiles,1);if(n>=0){W.sticker('road');b.bounce=.6;if(n==0)toast('Already connected!')}},
  tapRoad(sx,sy){const h=W.h,g=h.grid,v=this.tool=='rail'?2:1;let[x,y]=R.pick(sx,sy);{const w=R.tileAt(sx,sy,0);if(!g.land(x,y)&&g.in(w[0],w[1])&&!g.land(w[0],w[1])){x=w[0];y=w[1]}}if(!g.land(x,y)&&!h.bridgeOK(x,y)&&!g.road[y*N+x]){toast('Roads go on land, or bridge across water');return}const i=y*N+x;
   if(g.road[i]&v){this.eraseAt(sx,sy);this.paintEnd();return}
   const r=this.route(h,[x,y],j=>(g.road[j]&v)||j==h.exit[1]*N+h.exit[0],v);if(!r||r.length>18){this.paintAt(sx,sy);this.paintEnd();return}
