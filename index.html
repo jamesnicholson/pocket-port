@@ -1790,7 +1790,7 @@ function forestSpot(h,x,y){const g=h.grid;return g.t[y*N+x]==3&&!g.road[y*N+x]&&
 function personTick(h,a,dt,nt){
  if(!walkable(h,a.fx,a.fy)&&a.f>=1){const sp=lifeSpot(h,'person');if(sp){a.fx=a.tx=sp[0];a.fy=a.ty=sp[1];a.path=[]}}
  if(a.st=='relax'||a.st=='buy'||a.st=='hobby'){a.moving=0;a.t-=dt;if(a.st=='relax'&&(W.weather=='drizzle'||nt>.5))a.t=0;if(a.st=='hobby'&&(W.weather=='drizzle'||(a.hobby=='camp')!=(nt>.45)))a.t=Math.min(a.t,.01);
-  if(a.t<=0){if(a.st=='buy'){a.carry=pick(['sardine','mackerel','snapper','sardine','tang','herring','cod'].filter(k=>FISHK[k]));const v=rint(2,5),p=P(a.fx+.5,a.fy+.5,(h.grid.z(a.fx,a.fy)||LZ)+26);W.earn(v,p[0],p[1],h,'🐟 sold');SFX.note(rnd(900,1100),0,.1,.12)}a.st='idle';a.hobby=null;a.wait=rnd(.3,1.5)}
+  if(a.t<=0){if(a.st=='buy'){a.carry=pick(['sardine','mackerel','snapper','sardine','tang','herring','cod'].filter(k=>FISHK[k]));const v=rint(2,5),p=P(a.fx+.5,a.fy+.5,(h.grid.z(a.fx,a.fy)||LZ)+26);W.earn(v,p[0],p[1],h,{s:'Fish sold',fish:a.carry});SFX.note(rnd(900,1100),0,.1,.12)}a.st='idle';a.hobby=null;a.wait=rnd(.3,1.5)}
   a.px=a.fx+.5;a.py=a.fy+.5;return}
  if(a.f<1){a.f=Math.min(1,a.f+a.sp*.95*dt);a.moving=1}
  else{a.fx=a.tx;a.fy=a.ty;
