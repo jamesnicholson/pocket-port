@@ -798,7 +798,7 @@ class Building{
  cap(){return this.type=='hq'?6+2*(this.level-1):this.type=='depot'?[16,26,40][this.level-1]:this.type=='yard'?[8,14,20][this.level-1]:[12,20,30][this.level-1]}
  used(){return this.items.length}
  loose(){return this.items.filter(i=>!i.packed).length}
- crates(){return this.items.reduce((s,i)=>s+i.n,0)}
+ crates(){return this.items.reduce((s,i)=>s+(i.n>0?i.n:1),0)}
  cx(){return this.x+this.w/2}cy(){return this.y+this.h/2}
  save(){const{id,type,x,y,level,coins,catT,build,dir,dock,order}=this,items=this.loading?this.items.concat(this.loading.items):this.items;return{id,type,x,y,level,items,coins:Math.floor(coins*100)/100,catT,build,dir,dock,order}}
 }
@@ -2241,8 +2241,8 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
    else if(b.loading){const L=b.loading;add(top[0],top[1],{icon:'van',label:'🚚⏳',ring:'#7FB8E0',prog:Math.min(1,L.t/L.dur),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'🔥 x'+(W.combo+1):null},()=>W.hurryLoad(h,b),'b'+b.id)}
    else{const n=b.crates(),m=Economy.bulk(n),full=b.used()>=b.cap(),T=[[5,1.25],[10,1.5],[15,2]].find(t=>n<t[0]);
     if(full||n>=PACE.sendMin||(b.idleT||0)>PACE.sendWait){const lo=T?[0,5,10][[5,10,15].indexOf(T[0])]:15;
-     add(top[0],top[1],{icon:'van',label:`🚚 ${n}`+(m>1?` ×${m}`:''),ring:full?'#E07A5F':'#7FB8E0',hot:1,full,prog:T?(n-lo)/(T[0]-lo):1,sub:full?'📦 full!':T?`+${T[0]-n} → ×${T[1]}`:'🌟 max'},()=>W.dispatch(h,b),'b'+b.id)}
-    else add(top[0],top[1],{icon:'crate',label:`${n}/${PACE.sendMin}`,bg:'#F3EBDD',still:1,prog:n/PACE.sendMin},()=>toast(`Fill up a little more — ${PACE.sendMin-n} more crate${PACE.sendMin-n>1?'s':''} to send`),'b'+b.id)}}
+     add(top[0],top[1],{icon:'van',label:Number.isFinite(n)?`🚚 ${n}`+(m>1?` ×${m}`:''):'🚚 Send!',ring:full?'#E07A5F':'#7FB8E0',hot:1,full,prog:T?(n-lo)/(T[0]-lo):1,sub:full?'📦 full!':T?`+${T[0]-n} → ×${T[1]}`:'🌟 max'},()=>W.dispatch(h,b),'b'+b.id)}
+    else add(top[0],top[1],{icon:'crate',label:Number.isFinite(n)?`${n}/${PACE.sendMin}`:'📦',bg:'#F3EBDD',still:1,prog:n/PACE.sendMin},()=>toast(`Fill up a little more — ${PACE.sendMin-n} more crate${PACE.sendMin-n>1?'s':''} to send`),'b'+b.id)}}
   else if(b.type=='packer'&&W.packOf(h,b))add(top[0],top[1],{icon:'box',label:'📦➕📦',ring:'#C89B6D',hot:1},()=>W.pack(h,b),'b'+b.id);
   else if(b.def.drip&&b.coins>=5)add(top[0],top[1]+12,{icon:'coin',label:'$'+Math.floor(b.coins),ring:b.coins>=b.def.drip[1]*b.level*.95?'#F2B84B':null,hot:b.coins>=b.def.drip[1]*b.level*.95},()=>{const n=Math.floor(b.coins);b.coins-=n;W.earn(n,top[0],top[1]+12,h);b.bounce=.8;SFX.coin();buzz()},'b'+b.id)}
  c.font='900 15px ui-rounded,Nunito,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';const now=t,seen=new Set();
