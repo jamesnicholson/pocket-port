@@ -505,7 +505,7 @@ const FART={
  gurnet:{bk: '#7094B1', mid: '#7FA8C9', bel: '#DBE7F0', L: 6.0, H: 3.4, tail: 'veil', swoosh: 1},
  turbot:{bk: '#887963', mid: '#9A8A70', bel: '#E3DED7', L: 5.6, H: 4.4, tail: 'cut', spots: 1},
  ling:{bk: '#6F795D', mid: '#7E8A6A', bel: '#DBDED5', L: 7.4, H: 2.6, tail: 'fork'},
- skate:{bk: '#9F8463', mid: '#B59670', bel: '#EAE2D7', R: 4.6, disc: 1, spots: 1},
+ skate:{ray:1,bk: '#9F8463', mid: '#B59670', bel: '#EAE2D7', R: 4.6, disc: 1, spots: 1},
  marlin:{bk: '#295384', mid: '#2F5E96', bel: '#C5D2E2', L: 7.8, H: 3.4, tail: 'moon', bill: 1, sail: 1},
  halibut:{bk: '#7B6B56', mid: '#8C7A62', bel: '#DFDAD3', L: 6.6, H: 4.6, tail: 'cut', spots: 1},
  sailfish:{bk: '#33629B', mid: '#3A6FB0', bel: '#C8D7E9', L: 7.6, H: 3.2, tail: 'moon', bill: 1, sail: 1},
@@ -527,7 +527,7 @@ const FART={
  gulper:{bk: '#37334D', mid: '#3E3A58', bel: '#C9C8D0', L: 7.6, H: 2.4, tail: 'veil', glow: 1},
  barreleye:{bk: '#7D94B0', mid: '#8EA8C8', bel: '#DFE7F0', L: 5.4, H: 3.6, tail: 'veil', ghost: 1, glow: 1},
  lanternshark:{bk: '#344161', mid: '#3B4A6E', bel: '#C8CCD6', L: 6.8, H: 2.8, tail: 'fork', glow: 1},
- moonray:{bk: '#9BA2BE', mid: '#B0B8D8', bel: '#E9EBF4', R: 4.6, disc: 1, glow: 1},
+ moonray:{ray:1,bk: '#9BA2BE', mid: '#B0B8D8', bel: '#E9EBF4', R: 4.6, disc: 1, glow: 1},
  raindrop:{bk: '#7EACC5', mid: '#8FC3E0', bel: '#E0EEF6', L: 5.0, H: 2.6, tail: 'fork', spots: 1},
  puddle:{bk: '#708D6B', mid: '#7FA07A', bel: '#DBE4DA', L: 5.6, H: 3.4, tail: 'cut', bands: 1},
  drizzle:{bk: '#93A1B1', mid: '#A7B7C9', bel: '#E6EBF0', L: 5.6, H: 3.0, tail: 'fork', ghost: 1},
@@ -576,6 +576,12 @@ function drawFish(c,k,x,y,s,flip){const A=FART[k]||FART.sardine,f=FISHK[k]||{sz:
   fin(shade(A.mid,.1),[1,1,-.6,2.6,-1.6,1.4]);
   c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(-1,-2.6,1.8,.8,-.3,0,6.28);c.fill();
   eye(2.1,-1.1,1.2);cozy(2.4,1.3,.9);smile(3.6,.6,.7);c.restore();return}
+ if(A.ray){const R=A.R||4.6;c.strokeStyle=shade(A.bk,-.15);c.lineWidth=.7;c.lineCap='round';c.beginPath();c.moveTo(-R*.6,0);c.quadraticCurveTo(-R*1.5,.6,-R*2.2,-.4);c.stroke();c.fillStyle=A.bk;c.beginPath();c.moveTo(-R*1.25,-.2);c.lineTo(-R*1.05,-.9);c.lineTo(-R*.95,-.1);c.fill();
+  const g2=c.createLinearGradient(0,-R,0,R);g2.addColorStop(0,A.bk);g2.addColorStop(.5,A.mid);g2.addColorStop(1,A.bel);c.fillStyle=g2;c.beginPath();c.moveTo(R*1.05,0);c.quadraticCurveTo(R*.4,-R*.35,-R*.1,-R*1.1);c.quadraticCurveTo(-R*.45,-R*.4,-R*.8,0);c.quadraticCurveTo(-R*.45,R*.4,-R*.1,R*1.1);c.quadraticCurveTo(R*.4,R*.35,R*1.05,0);c.fill();c.strokeStyle=out;c.lineWidth=lw;c.stroke();
+  c.fillStyle='rgba(255,255,255,.4)';for(const[a,b,r]of[[-.8,-1.6,.5],[.2,-2.6,.4],[-1.6,1.4,.45],[.6,1.8,.4],[-2.2,-.4,.35]]){c.beginPath();c.arc(a,b,r,0,6.28);c.fill()}
+  if(A.spots){c.fillStyle=shade(A.bk,-.2);for(const[a,b,r]of[[-.2,-1,.45],[-1.2,.6,.4],[.8,.9,.35]]){c.beginPath();c.arc(a,b,r,0,6.28);c.fill()}}
+  if(A.glow){c.fillStyle='rgba(200,240,255,.85)';for(const[a,b]of[[1.4,-1.5],[1.4,1.5],[-1.5,-2.3],[-1.5,2.3]]){c.beginPath();c.arc(a,b,.4,0,6.28);c.fill()}}
+  eye(2.3,-.9,.8);cozy(2.6,.7,.6);smile(3.3,.2,.45);c.restore();return}
  if(A.disc){const R=A.R,fc=shade(A.mid,-.1);
   fin(fc,[-1,-R+.6,.2,-R-6,2.4,-R-5.4,3.2,-R-2,1.6,-R+.6]);fin(fc,[-1,R-.6,.2,R+6,2.4,R+5.4,3.2,R+2,1.6,R-.6]);
   c.fillStyle=shade(A.mid,.05);c.beginPath();c.moveTo(-R+.8,-R*.75);for(let q=0;q<5;q++){const yy=-R*.75+q*R*.375;c.quadraticCurveTo(-R-1.6,yy+R*.19,-R+.8,yy+R*.375)}c.fill();c.strokeStyle=out;c.lineWidth=lw;c.stroke();
@@ -848,6 +854,7 @@ class Harbor{
  stationStops(path){const out={};const seen=new Set();path.forEach(([x,y],k)=>{for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=this.at(x+dx,y+dy);if(o&&o.type=='station'&&!seen.has(o.id)&&k>0){seen.add(o.id);out[k]=o.id}}});return out}
  touchesRail(x,y,w,hh){const g=this.grid;for(let yy=y-1;yy<=y+hh;yy++)for(let xx=x-1;xx<=x+w;xx++){if(!g.in(xx,yy))continue;const ax=xx<x||xx>=x+w,ay=yy<y||yy>=y+hh;if(ax!=ay&&(g.road[yy*N+xx]&2))return true}return false}
  bridgeOK(x,y){const g=this.grid,i=y*N+x;if(!g.in(x,y)||g.land(x,y)||g.occ[i]||x==0||y==0||x==N-1||y==N-1)return false;for(const b of this.buildings)if(b.dock&&b.dock[0]==x&&b.dock[1]==y)return false;return true}
+ seaReach(x,y){const g=this.grid,seen=new Uint8Array(N*N),q=[y*N+x];seen[y*N+x]=1;for(let k=0;k<q.length;k++){const i=q[k],cx=i%N,cy=(i/N)|0;if(cx==0||cy==0||cx==N-1||cy==N-1)return true;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,j=ny*N+nx;if(!g.in(nx,ny)||seen[j]||g.t[j]>1)continue;seen[j]=1;q.push(j)}}return false}
  shoreOK(x,y){const g=this.grid;if(!g.in(x,y)||g.t[y*N+x]>1||g.occ[y*N+x])return false;let l=false,w=false;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){if(g.land(x+dx,y+dy))l=true;else if(g.in(x+dx,y+dy)&&!g.occ[(y+dy)*N+x+dx])w=true}return l&&w}
  dockFor(b){const g=this.grid;let best=null,bs=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=b.x+dx,y=b.y+dy;if(!g.in(x,y)||!g.water(x,y)||g.occ[y*N+x])continue;let s=0;for(const[ex,ey]of[[1,0],[-1,0],[0,1],[0,-1]])if(g.water(x+ex,y+ey))s++;s+=g.t[y*N+x]==0?.5:0;if(s>bs){bs=s;best=[x,y]}}return best}
  add(b){this.buildings.push(b);this.mark(b,b.id);if(['pier','crane','tug','jetty','boatyard'].includes(b.type)){b.dock=this.dockFor(b);if(b.dock)b.dir=[b.dock[0]-b.x,b.dock[1]-b.y]}this.pathVer++;return b}
@@ -1003,7 +1010,8 @@ class WorldManager{
  spawnTourist(h){if(h.spawns.length<2)return;const a=pick(h.spawns),b=pick(h.spawns);if(Math.hypot(a[0]-b[0],a[1]-b[1])<8)return;const path=h.grid.waterPath(a[0],a[1],b[0],b[1]);if(!path)return;h.tourists.push(new Ship({kind:'tourist',x:a[0]+.5,y:a[1]+.5,path,tipped:0}))}
  ambientTick(h,dt){const want=8;
   if(!h.ambient.length)for(let k=0;k<5;k++)this.addAmbient(h);else if(h.ambient.length<want&&Math.random()<dt*.06)this.addAmbient(h,1);
-  for(const s of h.ambient){if(s.tipT>0)s.tipT-=dt;if(s.bounce>0)s.bounce=Math.max(0,s.bounce-dt*2.5);
+  for(const s of h.ambient){if(s.kind=='icecream'&&this.weather!='sunny'&&!s.leaving&&h.spawns.length){const sp=pick(h.spawns),pp=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sp[0],sp[1]);if(pp){s.path=pp.concat([offPt(sp)]);s.pi=0;s.leaving=1}}
+   if(s.tipT>0)s.tipT-=dt;if(s.bounce>0)s.bounce=Math.max(0,s.bounce-dt*2.5);
    if(s.pi>=s.path.length){if(s.leaving){s.gone=1;continue}s.moving=false;s.wait-=dt;if(s.wait<=0&&h.spawns.length&&h.ambient.length>3&&Math.random()<.07){const sp=pick(h.spawns),pp=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),sp[0],sp[1]);if(pp){s.path=pp.concat([offPt(sp)]);s.pi=0;s.leaving=1;continue}}if(s.wait<=0){const d=this.randWater(h,s);if(d){const p=h.grid.waterPath(Math.floor(s.x),Math.floor(s.y),d[0],d[1]);if(p&&p.length>2){s.path=p;s.pi=0}}s.wait=rnd(2,7)}}
    else this.moveAlong(s,dt,s.def.speed)}
   if(h.ambient.some(s=>s.gone))h.ambient=h.ambient.filter(s=>!s.gone)}
@@ -1774,7 +1782,7 @@ function personPlan(h,a,nt){const rain=W.weather=='drizzle',r=Math.random();let 
  else if(!rain&&nt<.45&&r<.72){goal=(x,y)=>beachSpot(h,x,y)&&Math.random()<.35;st='beach'}
  else{const tx=rint(1,N-2),ty=rint(1,N-2),rd=h.grid.road;goal=(x,y)=>(Math.abs(x-tx)+Math.abs(y-ty)<3)||(rd[y*N+x]&&Math.random()<.04)}
  const path=findPath(h,a.fx,a.fy,goal);if(!path||!path.length){a.wait=1;return}a.path=path;a.st=st}
-function callBuyers(h,b){if(!h.life)return;const spots=shopSpots(h).filter(q=>q[2]===b);if(!spots.length)return;
+function callBuyers(h,b){if(h!==W.h){const n=rint(1,3);W.earn(n*rint(2,5),null,null,h);return}if(!h.life)return;const spots=shopSpots(h).filter(q=>q[2]===b);if(!spots.length)return;
  const folk=h.life.filter(a=>a.k=='person'&&!a.leave&&a.st!='buy'&&a.st!='shop'&&Math.abs(a.fx-b.x)+Math.abs(a.fy-b.y)<14).sort((p,q)=>(Math.abs(p.fx-b.x)+Math.abs(p.fy-b.y))-(Math.abs(q.fx-b.x)+Math.abs(q.fy-b.y)));
  let n=0;for(const a of folk){if(n>=Math.min(3,spots.length))break;const sp=spots[n%spots.length];if(a.f<1){a.fx=a.tx;a.fy=a.ty;a.f=1}const path=findPath(h,a.fx,a.fy,(x,y)=>x==sp[0]&&y==sp[1]);if(!path)continue;a.path=path;a.st='shop';a.shop=b.id;a.carry=null;a.say=0;n++;
   if(n==1&&h===W.h){const p=P(a.fx+.5,a.fy+.5,(h.grid.z(a.fx,a.fy)||LZ)+26);W.fx.text(p[0],p[1],'🐟 Fresh fish!','#4A86A8')}}}
@@ -2444,7 +2452,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   const z=d.place=='shore'?LZ:h.grid.z(best[0],best[1])||LZ,p=P(best[0]+w/2,best[1]+hh/2,z);R.vel={x:0,y:0};R.target={x:p[0],y:p[1]+R.H*.14/R.cam.z,z:R.cam.z};this.updGhostUI()},
  canPlace(t,x,y){const h=W.h,g=h.grid,d=DEFS[t];if(locked(d,h))return lockTxt(d,h);if(d.caps&&h.count(t)>=Economy.cap(h,t))return d.tcaps?'Limit reached — upgrade your HQ or grow your town':'Limit reached — upgrade your HQ';if(d.cost>W.coins)return'Not enough Cozy Coins';
   const w=d.w||1,hh=d.h||1;
-  if(d.place=='shore'){if(!h.shoreOK(x,y))return'Place in shallow water right beside the shore';return''}
+  if(d.place=='shore'){if(!h.shoreOK(x,y))return'Place in shallow water right beside the shore';if(!h.seaReach(x,y))return'Boats can’t reach this pond from the sea. Try the coast!';return''}
   for(let yy=y;yy<y+hh;yy++)for(let xx=x;xx<x+w;xx++){if(!g.land(xx,yy))return'Needs dry land';const i=yy*N+xx;if(g.occ[i])return'Something is already here';if(g.road[i])return'There is a path here — tidy it first';if(h.exit[0]==xx&&h.exit[1]==yy)return'Keep the exit clear'}
   if(d.needRail&&!h.touchesRail(x,y,w,hh))return'Build it right beside a Mini Rail track';
   if(!DECOR.has(t)){for(let yy=y-1;yy<=y+hh;yy++)for(let xx=x-1;xx<=x+w;xx++){if(!g.in(xx,yy))continue;const id=g.occ[yy*N+xx];if(!id)continue;const o=h.byId(id);if(!o||DECOR.has(o.type)||SHORE.has(o.type)||(PAIRS[t]||[]).includes(o.type))continue;return'Leave a one-tile gap for a path'}}
