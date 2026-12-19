@@ -214,6 +214,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fdex .no canvas{filter:brightness(0) opacity(.18)}
 .ti.tfish{background:#DDF0F5}.ti.tfish img{width:24px;height:auto}
 
+.ug{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F0E6D6}.ue{font-size:26px;width:32px;text-align:center}.ut{flex:1}.ut b{font-size:14px}.ut small{color:#E2A93A;letter-spacing:1px;font-size:11px}.ut p{margin:2px 0 0;font-size:12px;color:#8C786A;line-height:1.3}.ug .bt{min-width:86px;padding:8px 10px;flex:none}.ug .bt[disabled]{opacity:.45}
 #pCotd{gap:3px;padding:0 9px;color:#C9912A;font-size:13px}#cotdIc{width:28px;height:18px}
 .dxsets{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:-2px 0 4px;touch-action:pan-x;scrollbar-width:none}.dxsets::-webkit-scrollbar{display:none}
 .dxset{flex:0 0 auto;background:#FFF6E8;border-radius:12px;padding:6px 9px;min-width:138px;font-size:12px}.dxset b{display:block;font-size:12px;white-space:nowrap}.dxset>i{display:block;height:5px;background:#EADFCC;border-radius:3px;margin:4px 0;overflow:hidden}.dxset>i>i{display:block;height:100%;background:#8FC79A}.dxset small{color:#8C786A;font-weight:700;white-space:nowrap}.dxset.on{background:#E6F4E4}
@@ -325,7 +326,7 @@ const $=s=>document.querySelector(s);
 const PACE={
  unloadEvery:1.05,   // seconds per crate while a boat unloads on its own
  helperEvery:1.5,    // seconds per crate when a Post Office helper unloads
- moor:5,            // seconds a boat takes to tie up before you can unload it
+ moor:3,            // seconds a boat takes to tie up before you can unload it
  quickDock:10,       // start unloading within this many seconds of docking for +10% value
  goldChance:.08,     // chance a crate is a golden crate (worth 3x)
  comboGap:.75,       // seconds between taps that keep a hurry-combo going
@@ -451,7 +452,7 @@ function offPt(sp,d=6){const[x,y]=sp,m=Math.min(x,N-1-x,y,N-1-y);return m==x?[-d
 const RTIME={Common:1,Uncommon:1.5,Rare:2.2,'Very rare':3,Legendary:4.2,'Rod only':1},RCOL={Common:'#8FC79A',Uncommon:'#7FB8E0',Rare:'#B59AD8','Very rare':'#F2B84B',Legendary:'#E07A5F','Rod only':'#F4A6B7'};
 const BOATK=['row','kayak','dinghy','yacht','trawler','fishing','sail','tourist','container','canoe','pedalo','houseboat','lobster','icecream','tallship','steamer','lifeboat','pirate','sub','research'],BOATW={row:'Paddles about near the shore',kayak:'Glides along the shallows',dinghy:'Sails around for fun',yacht:'Cruises past on sunny days',trawler:'Fishes in deeper water',fishing:'Visits your Fishing Pier',sail:'Brings cargo to your Crane Berth',tourist:'Sails by on sunny days',container:'Visits big Crane Berths',canoe:'Two friends paddle along the coast',pedalo:'Pedals slowly round the bay',houseboat:'Drifts by with the kettle on',lobster:'Checks its lobster pots near the rocks',icecream:'Sells ice cream on sunny days',tallship:'A rare visitor with three masts',steamer:'Chugs past with its wheels turning',lifeboat:'Patrols the coast to keep everyone safe',pirate:'Kids playing pirates, arr!',sub:'Pops up to say hello, then dives',research:'Scientists studying the sea'};
 const _fic={};function fishIcon(k){if(_fic[k])return _fic[k];const cv=document.createElement('canvas');cv.width=60;cv.height=44;const c=cv.getContext('2d');c.scale(2,2);drawFish(c,k,16,11,1.75,false);return _fic[k]=cv.toDataURL()}
-function rollFish(main,deep,luck,big){const nt=W.night()>.35,rn=W.weather=='drizzle',gh=W.golden()>.3,ks=Object.keys(FISHK).filter(k=>{const f=FISHK[k];return!f.rod&&(!f.night||nt)&&(!f.rain||rn)&&(!f.dusk||gh)&&(big||!f.big)});if(main&&!big&&FISHK[main].big){if(Math.random()<.05)rollFish.miss=main;main=null}if(main){const mw=FISHK[main].w,mc=mw>=10?.55:mw>=5?.22:mw>=2?.12:.07;if(Math.random()<mc*(mw<10?luck:1))return main}let tot=0;const ws=ks.map(k=>{const f=FISHK[k];let w=f.w;if(f.night)w*=2.2;if(f.rain||f.dusk)w*=3;if(f.deep)w*=deep?2.2:.35;if(f.w<10)w*=luck;if(k===W.cotd)w*=3;tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<=0)return ks[i]}return'sardine'}
+function rollFish(main,deep,luck,big){luck=(luck||1)*(1+.15*UPG('lures'));const nt=W.night()>.35,rn=W.weather=='drizzle',gh=W.golden()>.3,ks=Object.keys(FISHK).filter(k=>{const f=FISHK[k];return!f.rod&&(!f.night||nt)&&(!f.rain||rn)&&(!f.dusk||gh)&&(big||!f.big)});if(main&&!big&&FISHK[main].big){if(Math.random()<.05)rollFish.miss=main;main=null}if(main){const mw=FISHK[main].w,mc=mw>=10?.55:mw>=5?.22:mw>=2?.12:.07;if(Math.random()<mc*(mw<10?luck:1))return main}let tot=0;const ws=ks.map(k=>{const f=FISHK[k];let w=f.w;if(f.night)w*=2.2;if(f.rain||f.dusk)w*=3;if(f.deep)w*=deep?2.2:.35;if(f.w<10)w*=luck;if(k===W.cotd)w*=3;tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<=0)return ks[i]}return'sardine'}
 function shoalSpecies(deep){const ks=Object.keys(FISHK).filter(k=>{const f=FISHK[k];return!f.rod&&!f.big&&!f.night&&!f.rain&&!f.dusk&&!!f.deep==!!deep&&f.r!='Legendary'&&f.r!='Very rare'});if(!ks.length)return deep?'mackerel':'sardine';let tot=0;const ws=ks.map(k=>{const w=Math.sqrt(FISHK[k].w);tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<=0)return ks[i]}return ks[0]}
 const FART={
  squid:{squid:1,bk:'#B565A3',mid:'#D891C8',bel:'#F6DDF0'},
@@ -917,7 +918,7 @@ class Harbor{
 /* ================= ECONOMY ================= */
 const Economy={
  bulk:n=>n>=15?2:n>=10?1.5:n>=5?1.25:1,
- bonus(h){let b=h.charm()/100+W.streak*.02;const p=h.buildings.filter(b=>b.type=='proc');if(p.length)b+=.2*Math.max(...p.map(x=>x.level));if(W.weather=='sunny'&&W.night()<.5)b+=.05;return b},
+ bonus(h){let b=h.charm()/100+W.streak*.02+.08*UPG('market');const p=h.buildings.filter(b=>b.type=='proc');if(p.length)b+=.2*Math.max(...p.map(x=>x.level));if(W.weather=='sunny'&&W.night()<.5)b+=.05;return b},
  haul(b,train){return train?(b.type=='depot'?40:24):6},
  payout(h,items,train,depot){const n=items.reduce((s,i)=>s+i.n,0),base=items.reduce((s,i)=>s+i.v,0),m=this.bulk(n);return{total:Math.round(base*m*(1+this.bonus(h))*(train?1.1+.1*Math.min(2,h.count('station'))+(depot?.15:0):1)),n,m}},
  upCost(b){return b.type=='hq'?HQCOST[b.level]:Math.round(b.def.cost*Math.pow(2.2,b.level))},
@@ -970,9 +971,9 @@ class WorldManager{
    toast(`Your town grew into a ${T[1]} ${T[2]} — new: ${TIER_PERKS[k]}`,'star');if(UI.renderCards)UI.renderCards();this.save()}}
  earn(n,wx,wy,h,lab){this.coins+=n;this.dayIncome+=n;this.earned=(this.earned||0)+n;this.tierUp();if(h===this.h&&wx!=null){if(lab)this.fx.text(wx,wy,lab.s+'  +$'+fmt(n),'#2E7D6B',lab.fish);else this.fx.text(wx,wy,'+$'+fmt(n));const[sx,sy]=R.ws(wx,wy);if(sx>-20&&sx<R.W+20&&sy>-20&&sy<R.H+20)R.flyCoins(sx,sy,n)}}
  sticker(k){if(!this.stickers[k]){this.stickers[k]=1;const s=STICKERS.find(s=>s[0]==k);if(s)toast('New sticker: '+s[1]+'!');SFX.big()}}
- newOrder(){const un=this.harbors.filter(h=>h.unlocked),h=pick(un),need=6+4*un.length+rint(0,4);this.order={gk:h.def.gk,good:h.def.good,need,have:0,c:need*45,s:2+un.length}}
+ newOrder(){const un=this.harbors.filter(h=>h.unlocked),h=pick(un),need=Math.round((6+4*un.length+rint(0,4))*(1+this.tier()*1.5));this.order={gk:h.def.gk,good:h.def.good,need,have:0,c:Math.round(need*32*(1+.25*UPG('lights'))/10)*10,s:2+un.length}}
  update(dt){
-  if(!this.cotd)this.pickCotd();if(!this._setChk&&this.time>3){this._setChk=1;this.checkSets()}
+  if(!this.cotd)this.pickCotd();if(this.h&&this.h.hq&&this.coins>=900&&!(this.hints||{}).upg){(this.hints=this.hints||{}).upg=1;toast('✨ You can spend coins on Harbour upgrades: faster boats, bigger nets and more. Tap your coins!','star')}if(!this._setChk&&this.time>3){this._setChk=1;this.checkSets()}
   this.time+=dt;const prevD=this.dayT;this.dayT=(this.dayT+dt/DAY)%1;if(this.dayT<prevD)this.sunrise();this.tideT+=dt;
   if(this.night()>.9&&!this.stickers.night&&this.time>5)this.sticker('night');
   for(const h of this.harbors)if(h.unlocked)this.updateHarbor(h,dt);
@@ -1030,7 +1031,7 @@ class WorldManager{
  addAmbient(h,edge){const kind=Math.random()<.42?pick(['canoe','pedalo','houseboat','lobster','icecream','lifeboat','pirate','sub','canoe','lobster','pedalo','steamer','research','tallship'].filter(k=>k!='icecream'||W.weather=='sunny')):pick(['row','kayak','yacht','dinghy','dinghy','trawler','row','kayak']);if(edge&&h.spawns.length){const sp=pick(h.spawns),o=offPt(sp),d=this.randWater(h,{x:sp[0],y:sp[1]})||sp;const pp=h.grid.waterPath(sp[0],sp[1],d[0],d[1]);h.ambient.push(new Ship({kind,x:o[0]+.5,y:o[1]+.5,path:[o,sp].concat(pp||[]),pi:0,var:rint(0,5),wait:rnd(2,5),tipT:0,crates:[]}));return}
   const w=this.randWater(h);if(!w)return;h.ambient.push(new Ship({kind,x:w[0]+.5,y:w[1]+.5,path:[],pi:0,var:rint(0,5),wait:rnd(0,3),tipT:0,crates:[]}))}
  randWater(h,near){const g=h.grid;for(let k=0;k<25;k++){const x=near?Math.floor(near.x+rnd(-9,9)):rint(0,N-1),y=near?Math.floor(near.y+rnd(-9,9)):rint(0,N-1);if(g.in(x,y)&&g.water(x,y)&&!g.occ[y*N+x]&&!h.buildings.some(b=>b.dock&&b.dock[0]==x&&b.dock[1]==y))return[x,y]}return null}
- moveAlong(s,dt,sp){if(s.pi>=s.path.length)return true;s.moving=true;const last=s.path.length-1;
+ moveAlong(s,dt,sp){if(s.pi>=s.path.length)return true;if(s.own)sp*=1+.12*UPG('sails');s.moving=true;const last=s.path.length-1;
   while(s.pi<last){const q=s.path[s.pi];if(Math.hypot(q[0]+.5-s.x,q[1]+.5-s.y)<.6)s.pi++;else break}
   const[tx,ty]=s.path[s.pi];const dx=tx+.5-s.x,dy=ty+.5-s.y,d=Math.hypot(dx,dy);
   if(d<1e-4){s.pi++;return s.pi>=s.path.length}
@@ -1055,7 +1056,7 @@ class WorldManager{
   SFX.crate(s.deck);buzz(8);const p=P(s.x,s.y,LZ+20);this.fx.sparkle(p[0],p[1],6,['#fff','#F2B84B','#8FC79A']);
   const full=s.deck>=this.deckCap(s);if(full||!h.farm)this.fx.text(p[0],p[1]-14,full?'Deck full! ⛵':'All loaded!','#2E7D6B');else this.fx.text(p[0],p[1]-10,farmOf(h).e+' '+s.deck+'/'+this.deckCap(s),'#8B6A4E')}
 
- boatCap(h,s){return(OWNB[s.kind]||OWNB.myboat).cap}
+ boatCap(h,s){return(OWNB[s.kind]||OWNB.myboat).cap+UPG('nets')}
  jettyUse(h,j){return h.ships.filter(s=>s.own&&s.home==j.id).length+h.buildings.filter(b=>b.order&&b.order.home==j.id).length}
  freeJetty(h){return h.buildings.find(b=>b.type=='jetty'&&!b.build&&b.dock&&this.jettyUse(h,b)<b.level)}
  ensureBoats(h){if(h.ships.some(s=>s.own)||h.buildings.some(b=>b.order))return;const j=h.buildings.find(b=>b.type=='jetty'&&!b.build&&b.dock);if(!j)return;
@@ -1114,13 +1115,13 @@ class WorldManager{
   for(const st of h.storages())if(!st.loading&&st.used()>=st.cap()*.75){if(this.dispatch(h,st,true)){this.dockHi(h,b,'Off to the farms!');return}}}
  dockHi(h,b,m){b.bounce=.5;if(h===this.h){const p=P(b.cx(),b.cy(),h.bz(b)+42);this.fx.text(p[0],p[1],'🧑‍🔧 '+m,'#4A86A8')}}
  festStat(k){return k=='sent'?(this.sent||0):k=='earned'?(this.earned||0):((this.stat||{})[k]||0)}
- festGoal(){const f=this.fest||(this.fest={i:0,base:null,stars:0}),F=FEST[f.i%FEST.length],need=F.need(f.i);if(f.base==null)f.base=this.festStat(F.k);const got=()=>Math.max(0,this.festStat(F.k)-f.base);
-  return{fest:F,t:F.t(need),why:`${F.e} ${F.n}! Festivals keep coming. Each one you finish earns your harbour a star ⭐`,r:[120+f.i*30,2],done:()=>got()>=need,prog:()=>F.money?[Math.min(need,got()),need,'$']:[Math.min(need,got()),need]}}
+ festGoal(){const f=this.fest||(this.fest={i:0,base:null,stars:0}),F=FEST[f.i%FEST.length],need=f.need??(f.need=F.need(f.i));if(f.base==null)f.base=this.festStat(F.k);const got=()=>Math.max(0,this.festStat(F.k)-f.base);
+  return{fest:F,t:F.t(need),why:`${F.e} ${F.n}! Festivals keep coming. Each one you finish earns your harbour a star ⭐`,r:[Math.round((150+f.i*40)*(1+this.tier()*.7)*(1+.25*UPG('lights'))/10)*10,2+Math.floor(f.i/5)],done:()=>got()>=need,prog:()=>F.money?[Math.min(need,got()),need,'$']:[Math.min(need,got()),need]}}
  sellCatch(h,s,tapped){if(this.grantWish(h,s))return true;const c=s.crates.shift();if(!c)return false;if(!this.gift&&!h.hq&&h===this.h){this.gift=1;setTimeout(()=>{this.coins+=50;const q=P(s.x,s.y,LZ+30);this.fx.sparkle(q[0],q[1],20,['#F4A6B7','#fff','#F2B84B']);SFX.seq([659,784,988],.08);toast('🎁 A neighbour popped by with a welcome gift: +$50 for your harbour fund!','star')},1400)}const v=Math.round(c.v*(s.quick?1.1:1));s.moved++;s.unlT=0;const j=h.byId(s.berth);if(j){j.anim=1.2;j.bounce=.35;if(!s.crates.length)callBuyers(h,j)}
   const p=P(s.x,s.y,LZ+16);this.earn(v,p[0],p[1]-64,h,{s:(c.gold?'Golden ':'')+((FISHK[c.sp]||{n:'Fish'}).n),fish:c.sp});if(h===this.h&&tapped){SFX.coin();buzz(6)}return true}
 
  goal(){return GOALS[this.goalI||0]||this.festGoal()}
- checkGoal(h){let g=this.goal();if(g&&g.fest){if(g.done(h)){const[c,sh]=g.r,f=this.fest;this.coins+=c;this.shells+=sh;f.i++;f.base=null;f.stars=(f.stars||0)+1;const hq=h.hq,q=hq?P(hq.cx(),hq.cy(),LZ+60):P(N/2,N/2,LZ);for(let k=0;k<4;k++)setTimeout(()=>{this.fx.sparkle(q[0]+rnd(-60,60),q[1]-rnd(20,90),24,['#F2B84B','#fff','#F4A6B7','#7FB8E0','#8FC79A'])},k*260);SFX.big();buzz([10,40,10]);
+ checkGoal(h){let g=this.goal();if(g&&g.fest){if(g.done(h)){const[c,sh]=g.r,f=this.fest;this.coins+=c;this.shells+=sh;f.i++;f.base=null;f.need=null;f.stars=(f.stars||0)+1;const hq=h.hq,q=hq?P(hq.cx(),hq.cy(),LZ+60):P(N/2,N/2,LZ);for(let k=0;k<4;k++)setTimeout(()=>{this.fx.sparkle(q[0]+rnd(-60,60),q[1]-rnd(20,90),24,['#F2B84B','#fff','#F4A6B7','#7FB8E0','#8FC79A'])},k*260);SFX.big();buzz([10,40,10]);
    if(h.lan)for(let k=0;k<6;k++){const b=h.buildings.length?pick(h.buildings):null;if(b)h.lan.push({x:b.x+.5+rnd(-.5,.5),y:b.y+.5+rnd(-.5,.5),z:LZ+20,age:0,ph:Math.random()*6,col:pick(['255,170,90','255,200,110','255,150,150'])})}
    const nx=this.festGoal();toast(`🎉 ${g.fest.n} done! +$${c} +${sh} shells · Your harbour has ${f.stars} ⭐ · Next: ${nx.fest.e} ${nx.fest.n}`,'star');this.save()}return}
   while(g&&!g.fest&&g.done(h)){const[c,sh]=g.r;if(!this._goalSkip){this.coins+=c;this.shells+=sh;const hq=h.hq,q=hq?P(hq.cx(),hq.cy(),LZ+60):P(N/2,N/2,LZ);this.fx.sparkle(q[0],q[1],28,['#F2B84B','#fff','#8FC79A','#F4A6B7']);SFX.seq([659,784,988,1319],.08);buzz([10,40,10]);
@@ -1177,7 +1178,7 @@ class WorldManager{
   if(r.m>=2)this.sticker('bulk');
   for(const it of v.items){this.sticker(it.type);if(this.order&&it.type==this.order.gk)this.order.have+=it.n}
   this.checkOrder()}
- checkOrder(){const o=this.order;if(o&&o.have>=o.need){this.coins+=o.c;this.shells+=o.s;this.sticker('order');showModal(`<h2>Postcard delivered!</h2><p class="sub">Thank you for the ${o.good}!</p><div class="wb"><div><b>+$${fmt(o.c)}</b>Cozy Coins</div><div><b>+${o.s}</b>Starlight Shells</div></div><button class="bt go" style="width:100%" data-close>Lovely!</button>`);SFX.big();this.newOrder()}}
+ checkOrder(){const o=this.order;if(o&&o.have>=o.need){this.coins+=o.c;this.shells+=o.s;this.sticker('order');toast(`📮 Postcard delivered! Thanks for the ${o.good}: +$${fmt(o.c)} and ${o.s} shells`,'star');R.flyCoins(R.W/2,R.H/2,o.c);SFX.big();this.newOrder()}}
  helper(h,b){const s=h.ships.find(s=>s.state=='docked'&&s.crates.length&&!s.unl);if(s&&this.unload(h,s,true))return;
   for(const p of h.buildings)if(p.type=='packer'&&this.packOf(h,p)){this.pack(h,p,true);return}
   for(const st of h.storages())if(!st.loading&&(st.used()>=st.cap()*.7||(st.items.length&&!s&&st.crates()>=5))){if(this.dispatch(h,st,true))return}
@@ -1187,9 +1188,9 @@ class WorldManager{
  ferryArrive(f){const to=this.harbors[f.to],v=f.items.reduce((s,i)=>s+i.v,0),n=f.items.reduce((s,i)=>s+i.n,0);const c=Math.round(v*2.5),sh=1+Math.floor(n/6);this.coins+=c;this.dayIncome+=c;this.shells+=sh;this.sticker('ferry');for(const it of f.items){this.sticker(it.type);if(this.order&&it.type==this.order.gk)this.order.have+=it.n}
   toast(`Trade ferry reached ${to.def.name}: +$${fmt(c)} and +${sh} shells`);SFX.big();this.checkOrder()}
  /* --- save/load --- */
- save(){if(this.fresh)return;try{this.bestDel=this.bestDel||0;localStorage.setItem('cozyHarborEmpire.v2',JSON.stringify({v:1,savedAt:Date.now(),goalI:this.goalI,sent:this.sent||0,fishDex:this.fishDex||{},boatDex:this.boatDex||{},fishBest:this.fishBest||{},fishFirst:this.fishFirst||{},coins:this.coins,shells:this.shells,active:this.active,dayT:this.dayT,tideT:this.tideT,weather:this.weather,speed:this.speed,streak:this.streak,taps:this.taps,ferries:this.ferries,stickers:this.stickers,order:this.order,bestDel:this.bestDel||0,freeDig:this.freeDig||0,earned:this.earned||0,dayIncome:this.dayIncome,lastNet:this.lastNet,muted:SFX.muted,hints:this.hints,cotd:this.cotd,wishes:this.wishes||[],sets:this.sets||{},fest:this.fest||null,stat:this.stat||{},gift:this.gift||0,harbors:this.harbors.map(h=>h.save())}))}catch(e){}}
+ save(){if(this.fresh)return;try{this.bestDel=this.bestDel||0;localStorage.setItem('cozyHarborEmpire.v2',JSON.stringify({v:1,savedAt:Date.now(),goalI:this.goalI,sent:this.sent||0,fishDex:this.fishDex||{},boatDex:this.boatDex||{},fishBest:this.fishBest||{},fishFirst:this.fishFirst||{},coins:this.coins,shells:this.shells,active:this.active,dayT:this.dayT,tideT:this.tideT,weather:this.weather,speed:this.speed,streak:this.streak,taps:this.taps,ferries:this.ferries,stickers:this.stickers,order:this.order,bestDel:this.bestDel||0,freeDig:this.freeDig||0,earned:this.earned||0,dayIncome:this.dayIncome,lastNet:this.lastNet,muted:SFX.muted,hints:this.hints,upg:this.upg||{},cotd:this.cotd,wishes:this.wishes||[],sets:this.sets||{},fest:this.fest||null,stat:this.stat||{},gift:this.gift||0,harbors:this.harbors.map(h=>h.save())}))}catch(e){}}
  load(){let o;try{o=JSON.parse(localStorage.getItem('cozyHarborEmpire.v2'))}catch(e){}if(!o||o.v!==1)return false;this.bestDel=o.bestDel||0;this.freeDig=o.freeDig||0;this.earned=o.earned||0;this._seedEarn=!o.earned;this._tier=null;
-  try{this.goalI=o.goalI;this._goalSkip=o.goalI===undefined;if(this._goalSkip)this.goalI=0;this.sent=o.sent||0;this.fishDex=o.fishDex||{};this.boatDex=o.boatDex||{};this.fishBest=o.fishBest||{};this.fishFirst=o.fishFirst||{};for(const k of['coins','shells','active','dayT','tideT','weather','speed','streak','taps','ferries','stickers','order','dayIncome','lastNet','hints','cotd','wishes','sets','fest','stat','gift'])if(o[k]!==undefined&&o[k]!==null)this[k]=o[k];SFX.muted=!!o.muted;
+  try{this.goalI=o.goalI;this._goalSkip=o.goalI===undefined;if(this._goalSkip)this.goalI=0;this.sent=o.sent||0;this.fishDex=o.fishDex||{};this.boatDex=o.boatDex||{};this.fishBest=o.fishBest||{};this.fishFirst=o.fishFirst||{};for(const k of['coins','shells','active','dayT','tideT','weather','speed','streak','taps','ferries','stickers','order','dayIncome','lastNet','hints','upg','cotd','wishes','sets','fest','stat','gift'])if(o[k]!==undefined&&o[k]!==null)this[k]=o[k];SFX.muted=!!o.muted;
   const transit=[];o.harbors.forEach((ho,i)=>{const h=this.harbors[i];if(ho.t&&ho.t.split(',').length==N*N){transit.push([h,h.load(ho)])}else h.generate()});
   for(const h of this.harbors)if(!h.buildings.length)h.generate();
   const away=Math.min(8*3600,Math.max(0,(Date.now()-o.savedAt)/1000));this.offline(away,transit);return true}catch(e){console.warn(e);return false}}
@@ -1390,6 +1391,13 @@ const TIER_PERKS=['','cottages by your roads','🚂 Mini Rail & Train Station ·
 
 /* ---- challenge chain (postcard) ---- */
 const built=(h,t,lv=1)=>h.buildings.some(b=>b.type==t&&!b.build&&b.level>=lv);
+const HUPG=[
+ {k:'sails',e:'⛵',n:'Swift Sails',d:'Your boats sail 12% faster, so less waiting',max:5},
+ {k:'nets',e:'🕸️',n:'Bigger Nets',d:'Your boats bring home 1 more fish each trip',max:5},
+ {k:'lures',e:'✨',n:'Lucky Lures',d:'Rare fish bite 15% more often',max:5},
+ {k:'market',e:'🏷️',n:'Cozy Market',d:'Everything you send pays 8% more',max:5},
+ {k:'lights',e:'🏮',n:'Festival Lights',d:'Festivals and postcards pay 25% more, and townsfolk wish more often',max:3}];
+const UPG=k=>((W.upg||{})[k]||0),upgCost=lv=>Math.round(600*Math.pow(4,lv)/50)*50;
 const FSETS=[
  {k:'rain',e:'🌧️',n:'Rainy-day fish',test:f=>f.rain,deco:'raingarden'},
  {k:'dusk',e:'🌅',n:'Golden-hour fish',test:f=>f.dusk,deco:'swing'},
@@ -1402,7 +1410,7 @@ const FEST=[
  {n:'Neighbour Day',e:'💛',k:'wishes',need:i=>2+Math.floor(i/5),t:n=>`Grant ${n} fish wishes for your townsfolk`},
  {n:'Lantern Night',e:'🏮',k:'night',need:i=>4+Math.floor(i/2),t:n=>`Catch ${n} night fish`},
  {n:'Harvest Run',e:'🚚',k:'sent',need:i=>5+i,t:n=>`Send ${n} loads to the farms`},
- {n:'Golden Week',e:'💰',k:'earned',need:i=>2000+i*600,t:n=>`Earn $${fmt(n)}`,money:1}];
+ {n:'Golden Week',e:'💰',k:'earned',need:i=>Math.max(2000+i*600,Math.round((W.lastNet||0)*1.2/100)*100),t:n=>`Earn $${fmt(n)}`,money:1}];
 const WISHL=['would love a','is craving a','dreams of a','is hoping for a'];
 function newWish(h){const a=h.life&&pick(h.life.filter(a=>a.k=='person'&&!a.wish&&!a.leave)||[]);if(!a)return;const fd=W.fishDex||{},tr=h.ships.some(s=>s.own&&s.kind=='mytrawler'),nt=W.night()>.35;
  const ok=k=>{const f=FISHK[k];return!f.rod&&(!f.big||tr)&&f.r!='Legendary'&&(!f.night||nt)&&(!f.rain||W.weather=='drizzle')&&!f.dusk&&(f.r!='Very rare'||tr)};
@@ -1413,7 +1421,7 @@ function newWish(h){const a=h.life&&pick(h.life.filter(a=>a.k=='person'&&!a.wish
 function wishTick(h,dt){W.wishes=W.wishes||[];for(const w of W.wishes)if(w.h==h.id){w.t-=dt;w.show=(w.show||0)-dt;w.nextShow=(w.nextShow??rnd(50,80))-dt;if(w.nextShow<=0){w.nextShow=rnd(60,100);w.show=4}if(h.ships.some(s=>s.state=='docked'&&s.crates.some(c=>c.sp==w.sp)))w.show=Math.max(w.show,.5);if(w.t<=0&&h.life){const a=h.life.find(a=>a.wish===w);if(a){a.wish=null;a.say=3;a.line='Oh well, maybe another day!'}}}
  W.wishes=W.wishes.filter(w=>w.t>0);if(!h.life)return;
  for(const w of W.wishes)if(w.h==h.id&&!h.life.some(a=>a.wish===w)){const a=h.life.find(a=>a.k=='person'&&!a.wish&&!a.leave&&a.name==w.name)||h.life.find(a=>a.k=='person'&&!a.wish&&!a.leave);if(a){a.wish=w;a.name=w.name}}
- h.wishT=(h.wishT??rnd(25,45))-dt;if(h.wishT<=0){h.wishT=rnd(55,95);if(W.wishes.filter(w=>w.h==h.id).length<(h.hq?2:1)&&h.ships.some(s=>s.own))newWish(h)}}
+ h.wishT=(h.wishT??rnd(25,45))-dt;if(h.wishT<=0){h.wishT=rnd(55,95)/(1+.3*UPG('lights'));if(W.wishes.filter(w=>w.h==h.id).length<(h.hq?2:1)&&h.ships.some(s=>s.own))newWish(h)}}
 const GOALS=[
  {t:'Build the Harbour Master',why:'Your catch gets a home, and the build menu opens up',r:[0,2],done:h=>built(h,'hq'),prog:h=>[Math.min(W.coins,DEFS.hq.cost),DEFS.hq.cost,'$'],tool:'hq'},
  {t:'Send your first crates to the farms',get why(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'First lay a road from the Harbour Master to the FARMS sign, then tap the Harbour Master and “Send”':'Tap the Harbour Master, then “Send”: vans pay more than the jetty'},r:[60,0],done:h=>(W.sent||0)>=1,prog:h=>[W.sent||0,1],get tool(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'road':undefined},look:'hq'},
@@ -1430,8 +1438,9 @@ const GOALS=[
  {t:'Grow your town into a Village',why:'Earn $1,500 in total. Your town grows as you earn',r:[0,3],done:h=>W.tier()>=1,prog:h=>[Math.min(W.earned||0,1500),1500,'$']},
  {t:'Upgrade the Harbour Master to level 3',why:'Container ships can visit, and every ship brings more',r:[800,5],done:h=>h.hq&&h.hq.level>=3,prog:h=>[Math.min(W.coins,HQCOST[2]),HQCOST[2],'$'],look:'hq'},
  {t:'Upgrade the Crane Berth to level 2',why:'Big container ships can dock there',r:[500,2],done:h=>built(h,'crane',2),prog:h=>{const c=Math.round(DEFS.crane.cost*2.2);return[Math.min(W.coins,c),c,'$']},look:'crane'},
- {t:'Build a Little Train Station',why:'Lay rail to the farms and add a station: trains carry 24 crates a trip. Needs a Town',r:[1000,5],done:h=>built(h,'station'),prog:h=>[Math.min(W.earned||0,6000),6000,'$'],tool:'station'},
+ {t:'Build a Little Train Station',get why(){return railOK(W.h)?'Now place the station right beside your rail: trains carry 24 crates a trip':'Tap below and the town lays rail from your Harbour Master to the farms. Then add a station beside it. Needs a Town'},r:[1000,5],done:h=>built(h,'station'),prog:h=>[Math.min(W.earned||0,6000),6000,'$'],get tool(){return railOK(W.h)?'station':'rail'}},
 ];
+function railOK(h){const hq=h.hq;return!!(hq&&h.netPath&&h.netPath(hq,2))}
 function locked(d,h){if(d.set&&!(W.sets||{})[d.set])return true;if(!h.hq&&d!==DEFS.hq&&d!==DEFS.jetty)return true;return(d.minHQ||1)>h.hqLv||(d.minTier||0)>W.tier()}
 function lockTxt(d,h,short){if(d.set&&!(W.sets||{})[d.set]){const S=FSETS.find(x=>x.k==d.set);return short?'🔒 Fishdex':`Fishdex reward: finish “${S.n}” in the Fishdex to unlock it`}if(!h.hq&&d!==DEFS.hq&&d!==DEFS.jetty)return short?'🔒 Needs HQ':'Build the Harbour Master first. It unlocks everything else';if((d.minHQ||1)>h.hqLv)return short?'🔒 HQ level '+d.minHQ:'Upgrade the Harbour Master to level '+d.minHQ+' to unlock this';const T=TIERS[d.minTier];return short?'🔒 '+T[1]:`Unlocks when your town becomes a ${T[1]} ${T[2]}: earn $${fmt(Math.max(0,T[0]-W.earned))} more`}
 const pick2=(x,y,a)=>a[Math.floor(hash(x,y,12)*a.length)];
@@ -2220,7 +2229,7 @@ R.drawShadows=function(c,h,t){const g=h.grid;c.beginPath();
  for(let i=0;i<N*N;i++)if(g.tree[i]&&!g.occ[i]){const x=i%N,y=(i/N)|0,p=P(x+.8,y+.32,g.z(x,y));c.moveTo(p[0]+13,p[1]);c.ellipse(p[0],p[1],13,5.5,0,0,6.28)}
  c.fillStyle='rgba(40,60,70,.17)';c.fill();
  c.fillStyle='rgba(30,60,90,.08)';for(const cl of this.clouds){c.beginPath();c.ellipse(cl.x+80,cl.y+30,cl.s*1.8,cl.s*.8,0,0,6.28);c.fill()}};
-R.drawClouds=function(c,z){const a=clamp(1.3-z*.8,.12,.78);c.globalAlpha=a;for(const cl of this.clouds){cl.x+=cl.sp*.016;if(cl.x>N*34+250)cl.x=-N*34-250;const x=cl.x,y=cl.y-180,s=cl.s;
+R.drawClouds=function(c,z){const a=clamp(.7-z*.55,.06,.34);c.globalAlpha=a;for(const cl of this.clouds){cl.x+=cl.sp*.016;if(cl.x>N*34+250)cl.x=-N*34-250;const x=cl.x,y=cl.y-180,s=cl.s;
  for(const[col,dy]of[['#D3E3EC',4],['#FFFFFF',0]]){c.fillStyle=col;c.beginPath();for(const[ox,oy,r]of[[-1,0,.5],[-.45,-.32,.66],[.3,-.25,.6],[.9,.05,.45],[0,.08,.6]]){c.moveTo(x+ox*s+r*s,y+oy*s+dy);c.arc(x+ox*s,y+oy*s+dy,r*s,0,6.28)}c.fill()}}c.globalAlpha=1};
 R.draw=function(t){const c=this.c,h=W.h,g=h.grid,dpr=this.dpr,cam=this.cam,z=cam.z;this.lights=[];
  this.view=[cam.x-this.W/2/z,cam.x+this.W/2/z,cam.y-this.H/2/z,cam.y+this.H/2/z];const v=this.view,vis=(wx,wy)=>wx>v[0]-140&&wx<v[1]+140&&wy>v[2]-60&&wy<v[3]+220;
@@ -2301,9 +2310,9 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
   else if(s.own&&s.state=='fishing'){const cap=W.boatCap(h,s),nk=W.nextFish(h,s),NF=nk&&FISHK[nk],big=NF&&RTIME[NF.r]>=2.2,ct=W.catchTime(h,s);add(p[0],p[1],{icon:'fish',label:big?`${NF.r=='Legendary'?'🌟':'✨'} Big bite! ${s.crates.length}/${cap}`:`Fishing… ${s.crates.length}/${cap}`,ring:big?RCOL[NF.r]:'#5FA8D3',hot:big?1:0,prog:Math.min(1,(s.crates.length+Math.min(1,(s.fishT||0)/ct))/cap)},()=>W.reel(h,s),'F'+s.id)}
   else if(W.canLoad(h,s)){const cap=W.deckCap(s);add(p[0],p[1],{icon:'crate',label:`Load ${farmOf(h).e} ${s.deck||0}/${cap}`,ring:'#8FC79A',hot:1,prog:(s.deck||0)/cap},()=>W.loadGood(h,s),'L'+s.id)}
   else if(s.state=='docked'&&s.crates.length){const full=h.storages().length&&!h.storages().some(b=>b.used()<b.cap());if(full)add(p[0],p[1],{icon:'z',label:'📦🚫',bg:'#F3EBDD',still:1},()=>toast('Every warehouse is full — tap Ready to Send first'));
-   else if(s.unl)add(p[0],p[1],{icon:'crate',spin:1,label:h.storages().length?'Hauling in…':'Selling…',ring:'#F2B84B',prog:s.moved/Math.max(1,s.total),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'🔥 x'+(W.combo+1):null},()=>W.hurry(h,s),'s'+s.id);
+   else if(s.unl){if(!h.ships.some(x=>x!==s&&x.unl&&x.state=='docked'&&x.berth===s.berth&&x.id<s.id))add(p[0],p[1],{icon:'crate',spin:1,label:h.storages().length?'Hauling in…':'Selling…',ring:'#F2B84B',prog:s.moved/Math.max(1,s.total),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'🔥 x'+(W.combo+1):null},()=>{for(const x of h.ships)if(x.unl&&x.state=='docked'&&x.berth===s.berth)W.hurry(h,x)},'s'+s.id)}
    else if(s.dockT<PACE.moor)add(p[0],p[1],{icon:'clock',label:`⚓ ${Math.ceil(PACE.moor-s.dockT)}s`,ring:'#A9B4BC',prog:s.dockT/PACE.moor,sub:'Tying up…',wob:1},null,'m'+s.id);
-   else{const g=s.crates.some(c=>c.gold),fishy=s.crates.every(c=>c.type=='fish'),best=fishy?s.crates.reduce((m,c)=>c.v>m.v?c:m,s.crates[0]):null,sell=!h.storages().length,tot=s.crates.reduce((a,c)=>a+(c.v||0),0);add(p[0],p[1],{icon:best&&best.sp?null:'crate',fishK:best&&best.sp&&FISHK[best.sp]?best.sp:null,label:sell?`$${fmt(tot)}${g?' ✨':''}`:`${haulLine(s)}${g?' ✨':''}`,ring:g?'#F2C14E':'#F2B84B',hot:1},()=>W.unload(h,s),'s'+s.id)}}
+   else{const mates=h.ships.filter(x=>x!==s&&x.state=='docked'&&x.berth===s.berth&&x.crates.length&&!x.unl&&x.dockT>=PACE.moor);if(!mates.some(x=>x.id<s.id)){const all=[s,...mates],cr=all.flatMap(x=>x.crates),g=cr.some(c=>c.gold),fishy=cr.every(c=>c.type=='fish'),best=fishy?cr.reduce((m,c)=>c.v>m.v?c:m,cr[0]):null,sell=!h.storages().length,tot=cr.reduce((a,c)=>a+(c.v||0),0),nb=all.length>1?` ×${all.length}`:'';add(p[0],p[1],{icon:best&&best.sp?null:'crate',fishK:best&&best.sp&&FISHK[best.sp]?best.sp:null,label:sell?`$${fmt(tot)}${g?' ✨':''}`:`${haulLine(s)}${nb}${g?' ✨':''}`,ring:g?'#F2C14E':'#F2B84B',hot:1,sub:all.length>1?`${all.length} boats in`:null},()=>{for(const x of all)W.unload(h,x)},'s'+s.id)}}}
   else if(s.own&&s.state=='docked'&&s.waitTap)add(p[0],p[1],{icon:'fish',label:'Let’s go fishing! 🎣',ring:'#5FA8D3',hot:1,sub:'Your little boat'},()=>W.startFishing(h,s),'w'+s.id);
   else if(s.state=='anchored')add(p[0],p[1],{icon:'z',label:'⏳',bg:'#F3EBDD',still:1},()=>toast(s.wantKind=='sail'?'A sailboat waits for a free Crane Berth':'Waiting for a free berth — build another pier!'))}
  if(h.life)for(const a of h.life)if(a.wish&&a.wish.show>0&&a.k=='person'&&a.px!=null&&FISHK[a.wish.sp]){const p=P(a.px,a.py,(h.grid.z(Math.floor(a.px),Math.floor(a.py))||LZ)+30);add(p[0],p[1],{fishK:a.wish.sp,label:'💭',ring:'#F4A6B7',sub:a.name},()=>{a.bounce=1;a.say=3;a.line=`I’d love a ${FISHK[a.wish.sp].n}!`;SFX.tap();toast(`💭 ${a.name} would love a ${FISHK[a.wish.sp].n}. Lives in: ${FHOME[a.wish.sp]}`,'fish:'+a.wish.sp)},'W'+a.name)}
@@ -2498,7 +2507,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     if(d.mv){const tx=Math.min(d.dx,12),ty=Math.min(d.dy,10);pc.style.transform=`translate(${tx}px,${ty}px) rotate(${-3+tx*.06}deg)`;pc.style.opacity=String(Math.max(.35,1-Math.max(-tx,-ty,0)/140))}});
    const up=e=>{if(!d)return;const m=d.mv,dx=d.dx,dy=d.dy;d=null;pc.classList.remove('drag');pc.style.opacity='';if(!m)return;pc._sw=1;setTimeout(()=>pc._sw=0,50);if(dx<-45||dy<-35)set(true);else pc.style.transform=''};
    pc.addEventListener('pointerup',up);pc.addEventListener('pointercancel',up);let pref=null;try{pref=localStorage.getItem('pocketPort.pcMini')}catch(_){}if(pref===null&&!wr.classList.contains('mini'))setTimeout(()=>{if(!touched)startAuto(9000)},1500)}
-  $('#postcard').onclick=e=>{if($('#postcard')._sw)return;const gl=W.goal();if(gl&&!(e.target&&e.target.closest&&e.target.closest('.go'))){this.pcTuck&&this.pcTuck();SFX.tap();return}setTimeout(()=>this.pcTuck&&this.pcTuck(),250);if(gl){SFX.tap();const h=W.h;if(gl.tool){if(gl.tool=='road')toast(gl.why,'info');this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}else if(gl.fest){if(W.order)this.openOrder();else toast(gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
+  $('#postcard').onclick=e=>{if($('#postcard')._sw)return;const gl=W.goal();if(gl&&!(e.target&&e.target.closest&&e.target.closest('.go'))){this.pcTuck&&this.pcTuck();SFX.tap();return}setTimeout(()=>this.pcTuck&&this.pcTuck(),250);if(gl){SFX.tap();const h=W.h;if(gl.tool=='rail'){this.autoRail(h);return}if(gl.tool){if(gl.tool=='road')toast(gl.why,'info');this.openDrawer(true);this.cat=DEFS[gl.tool].cat;this.renderCards();this.selectTool(gl.tool,1)}else if(gl.look){const b=h.buildings.find(x=>x.type==gl.look);if(b){this.openDrawer(false);this.inspect(b);const q=P(b.cx(),b.cy(),LZ);R.target={x:q[0],y:q[1]+20,z:R.cam.z}}toast('🎯 '+gl.why)}else if(gl.fest){if(W.order)this.openOrder();else toast(gl.why)}return}this.openOrder()};$('#btnMenu').onclick=()=>this.openMenu();
  },
  openDrawer(o){$('#drawer').classList.toggle('open',o);$('#buildBtn').style.display=o?'none':'';if(o){this.closeSheet();this.renderCards()}else{this.selectTool(null)}},
  renderCards(){const h=W.h;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat==this.cat));
@@ -2597,6 +2606,9 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   let best=null;for(const[x,y]of h.adj(b)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>on[i]==1,1);if(r&&(!best||r.length<best.length))best=r}
   let p=null;if(best){const d=DEFS.road,todo=best.filter(i=>(g.land(i%N,(i/N)|0)||h.bridgeOK(i%N,(i/N)|0)||g.road[i])&&!g.occ[i]&&!(g.road[i]&1)),nb=todo.filter(i=>!g.land(i%N,(i/N)|0)&&!g.road[i]).length;p={tiles:best,n:todo.length,cost:(todo.length+nb*3)*d.cost}}
   b._rp={v:h.pathVer,x:b.x,y:b.y,p};return p},
+ autoRail(h){const g=h.grid,hq=h.hq;if(!hq){toast('Build the Harbour Master first');return}if(locked(DEFS.rail,h)){toast(lockTxt(DEFS.rail,h));return}const E=h.exit[1]*N+h.exit[0];let best=null;
+  for(const[x,y]of h.adj(hq)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>i==E,2);if(r&&(!best||r.length<best.length))best=r}
+  if(!best){toast('No room for rail to the FARMS sign. Try tidying a path');return}const n=this.layRoute(h,best,2);if(n>=0){hq.bounce=.6;toast(n?'🚂 Rail laid to the farms! Now place a Little Train Station beside it':'Your rail already reaches the farms','star');setTimeout(()=>{this.openDrawer(true);this.cat=DEFS.station.cat;this.renderCards();this.selectTool('station',1)},900)}},
  autoRoad(h,b,free){const p=this.roadPlan(h,b);
   if(!p){if(!free)toast('No room for a road to the FARMS sign');return 0}if(free)return this.layRoute(h,p.tiles,1,1);
   if(W.coins<p.cost){b.wantRoad=1;b.bounce=.4;SFX.soft();toast(`Saving up for the road 🛣️ It builds itself at $${fmt(p.cost)}`);return -1}
@@ -2659,7 +2671,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    if(b.items.length&&p){const r=Economy.payout(h,b.items.slice(0,Economy.haul(b,!!p.rail)),!!p.rail,b.type=='depot'&&p.rail);acts+=`<button class="bt go" id="aDo">Send ${Math.min(n,Economy.haul(b,!!p.rail))} crates<small>earns about $${fmt(r.total)}</small></button>`}
    next=b.type=='hq'?'':`holds ${b.type=='depot'?[16,26,40][lv]:b.type=='yard'?[8,14,20][lv]:[12,20,30][lv]} crates`}
   if(b.type=='hq'){R2('🚢','Visiting ships at once',SHIPMAX[lv-1]);R2('👋','Who can visit',['Fishing boats','+ Sailboats','+ Container ships','More container ships','The most ships'][lv-1],['Needs a pier','Need a crane berth','Need a level 2 crane berth','',''][lv-1]);
-   R2('✨','Town charm',`+${h.charm()}%`,'Every sale pays this much more');R2('🪙','Running costs',`$${h.upkeep()} a day`,'All buildings and roads');next=`${SHIPMAX[lv]} ships, holds ${b.cap()+2} crates`}
+   R2('✨','Town charm',`+${h.charm()}%`,'Every sale pays this much more');acts+='<button class="bt go" id="aUpg">✨ Harbour upgrades</button>';R2('🪙','Running costs',`$${h.upkeep()} a day`,'All buildings and roads');next=`${SHIPMAX[lv]} ships, holds ${b.cap()+2} crates`}
   if(b.type=='packer'){R2('📦','Packs',`${lv} pallet${lv>1?'s':''} per tap`,'Needs 4 loose crates in the warehouse next door');if(W.packOf(h,b))acts+='<button class="bt go" id="aDo">Pack crates</button>';next=`${lv+1} pallets per tap`}
   if(d.drip){R2('🪙','Earns',`$${(60*d.drip[0]*lv).toFixed(1)} a minute`);R2('🫙','Holds up to',`$${d.drip[1]*lv}`,'Collect before it fills up');if(b.coins>=1)acts+=`<button class="bt go" id="aDo">Collect $${Math.floor(b.coins)}</button>`;next='earns more'}
   if(b.type=='crane'){R2('⛵','Welcomes',lv>=2?'Sailboats and container ships':'Sailboats',lv>=2&&h.hqLv<3?'Container ships need HQ level 3':'');next='container ships'}
@@ -2680,7 +2692,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     else up=`<button class="bt up" id="aUp" ${short?'disabled':''}>Upgrade to Lv ${lv+1}<small>${short?`$${fmt(cost)} · need $${fmt(cost-W.coins)} more`:`$${fmt(cost)}${next?' · '+next:''}`}</small></button>`}
    html+=head(`Lv ${lv}${b.level>=maxLv&&maxLv>1?' · max':''}`)+`<p class="d">${d.desc}</p>${rowsH}${b.isStorage?`<div class="meter"><i style="width:${b.used()/b.cap()*100}%"></i></div>`:''}${acts||up?`<div class="btns">${acts}${up}</div>`:''}`}
   if(el._h===html)return;el._h=html;el.innerHTML=html;const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
-  on('aClose',()=>this.closeSheet());for(const k in OWNB)on('aB_'+k,()=>{W.orderBoat(h,b,k);this.renderSheet()});
+  on('aClose',()=>this.closeSheet());on('aUpg',()=>{this.closeSheet();this.openUpg()});for(const k in OWNB)on('aB_'+k,()=>{W.orderBoat(h,b,k);this.renderSheet()});
   on('aDo',()=>{if(b.isStorage)W.dispatch(h,b);else if(b.type=='packer')W.pack(h,b);else if(b.def.drip){const n=Math.floor(b.coins);b.coins-=n;const p=P(b.cx(),b.cy(),LZ+40);W.earn(n,p[0],p[1],h);SFX.coin();buzz()}else if(b.type=='cat')this.petCat(b);this.renderSheet()});
   on('aUp',()=>{if(W.coins<cost)return;W.coins-=cost;b.build={t:Economy.upTime(b),dur:Economy.upTime(b),to:b.level+1};b.bounce=1;SFX.place();buzz(20);this.renderSheet();this.hud()});
   on('aCheer',()=>{const sh=Math.ceil(b.build.t/15);if(W.shells<sh)return;W.shells-=sh;W.finishBuild(h,b);this.renderSheet()});
@@ -2691,7 +2703,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#hName').textContent=W.h.def.name;let att=0;W.harbors.forEach((h,i)=>{if(h.unlocked&&i!=W.active)att+=h.attention()});$('#hBadge').textContent=att||'';$('#mapBadge').textContent=att||'';
   $('#pSpeed').textContent=W.speed?W.speed+'x':'❚❚';$('#streak').textContent=W.streak;const tide=W.tideHigh()>.5?'High':'Low';$('#timeTx').textContent=W.phase()+' · '+tide;drawTimeIcon();
   const o=W.order,gl=W.goal();if(gl){const h=W.h,pr=gl.prog?gl.prog(h):[gl.done(h)?1:0,1],money=pr[2]=='$',rw=gl.r;
-   $('#postcard').innerHTML=`<h4>${gl.fest?`${gl.fest.e} ${gl.fest.n} · ⭐ ${(W.fest&&W.fest.stars)||0}`:`🎯 Challenge ${W.goalI+1} of ${GOALS.length}`}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go" role="button">${gl.fest?(o?`📮 Order: ${o.have}/${o.need} ${o.good} ›`:'Festival time ›'):gl.tool=='road'?'Lay a road ›':gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
+   $('#postcard').innerHTML=`<h4>${gl.fest?`${gl.fest.e} ${gl.fest.n} · ⭐ ${(W.fest&&W.fest.stars)||0}`:`🎯 Challenge ${W.goalI+1} of ${GOALS.length}`}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go" role="button">${gl.fest?(o?`📮 Order: ${o.have}/${o.need} ${o.good} ›`:'Festival time ›'):gl.tool=='rail'?'Lay the rail ›':gl.tool=='road'?'Lay a road ›':gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
   {const gl=W.goal(),o2=W.order;let ic='',pc=0,tx='';if(gl){const pr=gl.prog?gl.prog(W.h):[gl.done(W.h)?1:0,1];ic=gl.fest?gl.fest.e:'🎯';pc=pr[0]/pr[1];tx=pr[2]=='$'?`$${fmt(pr[0])}/$${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}else if(o2){ic='📮';pc=o2.have/o2.need;tx=`${o2.have}/${o2.need}`}
    const key=(gl?'g'+W.goalI:'o'+(o2&&o2.need+o2.good));const wr=$('#pcWrap');if(this._pcKey&&this._pcKey!==key){if(wr.classList.contains('mini')){this.pcPeek&&this.pcPeek()}{const pcd=$('#postcard');pcd.classList.remove('pop');void pcd.offsetWidth;pcd.classList.add('pop')}}this._pcKey=key;
    $('#pcMini').innerHTML=`<span>${ic}</span><i class="mb"><i style="width:${Math.round(Math.min(1,pc)*100)}%"></i></i><span>${tx}</span>`;wr.hidden=!ic}
@@ -2725,6 +2737,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    s.spots.push({x,y,r:R0*1.1,i})});
   for(const f of W.ferries){const a=pos[f.from],b=pos[f.to],k=1-f.t/f.dur,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-30,x=(1-k)*(1-k)*a[0]+2*(1-k)*k*mx+k*k*b[0],y=(1-k)*(1-k)*a[1]+2*(1-k)*k*my+k*k*b[1];drawShipSprite(c,'ferry',x,y+Math.sin(t*3)*1.5,b[0]>a[0]?1:-1,.8,t)}
   const n=W.night();if(n>0){c.fillStyle=`rgba(40,50,110,${n*.35})`;c.fillRect(0,0,w,h)}},
+ openUpg(){SFX.tap();const U=W.upg||(W.upg={});const row=u=>{const lv=U[u.k]||0,c=upgCost(lv),max=lv>=u.max;return`<div class="ug"><span class="ue">${u.e}</span><div class="ut"><b>${u.n}</b> <small>${'●'.repeat(lv)}${'○'.repeat(u.max-lv)}</small><p>${u.d}</p></div><button class="bt ${max?'':'go'}" data-u="${u.k}" ${max||W.coins<c?'disabled':''}>${max?'Max':'$'+fmt(c)}</button></div>`};
+  showModal(`<h2>✨ Harbour upgrades</h2><p class="sub">Lasting boosts for all your harbours. You have $${fmt(Math.floor(W.coins))}.</p>${HUPG.map(row).join('')}<button class="bt" style="width:100%;margin-top:10px" data-close>Done</button>`,()=>{document.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{const u=HUPG.find(x=>x.k==el.dataset.u),lv=U[u.k]||0,c=upgCost(lv);if(lv>=u.max||W.coins<c)return;W.coins-=c;U[u.k]=lv+1;SFX.big();buzz(20);toast(`${u.e} ${u.n} is now level ${lv+1}!`,'star');W.save();this.hud();this.openUpg()})})},
  openDex(sel){SFX.tap();const fd=W.fishDex||{},ks=Object.keys(FISHK),got=ks.filter(k=>fd[k]).length,tot=ks.reduce((a,k)=>a+(fd[k]||0),0);
   const num=i=>'#'+String(i+1).padStart(3,'0');
   showModal(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">🐟 Fishdex</h2><button class="ib" data-close aria-label="Close" style="width:36px;height:36px;border-radius:50%;border:0;background:#F0E6D6;font-weight:900;font-size:15px;cursor:pointer">✕</button></div>
@@ -2791,7 +2805,7 @@ function drawTimeIcon(){const c=$('#timeIc').getContext('2d');c.clearRect(0,0,44
 const W=new WorldManager();
 window.__harbor=W;window.__dbg={DEFS,GOALS,Economy,PACE,HQCOST,FISHK,OWNB};window.__ship3d=drawShip3D;window.__ui=UI;window.__R=R;
 if(!W.load())W.newGame();
-UI.init();$('#pCotd').onclick=()=>{UI.openDex(W.cotd);toast(`⭐ Catch of the day: ${FISHK[W.cotd].n}. Worth double today!`,'fish:'+W.cotd)};R.resize();R.center(false);new TouchInput(R.cv);
+UI.init();$('#pCoins').style.cursor='pointer';$('#pCoins').onclick=()=>{if(W.h.hq)UI.openUpg();else toast('Save up for the Harbour Master first')};$('#pCotd').onclick=()=>{UI.openDex(W.cotd);toast(`⭐ Catch of the day: ${FISHK[W.cotd].n}. Worth double today!`,'fish:'+W.cotd)};R.resize();R.center(false);new TouchInput(R.cv);
 addEventListener('resize',()=>{R.resize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)W.save()});addEventListener('pagehide',()=>W.save());
 let last=performance.now(),hudT=0,saveT=0,sheetT=0,vt=0;
