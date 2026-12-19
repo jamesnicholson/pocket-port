@@ -992,7 +992,7 @@ class WorldManager{
   // tourists
   if(this.night()<.3&&act){h.tourT-=dt*(this.weather=='sunny'?1:.5);if(h.tourT<=0){h.tourT=rnd(18,32);this.spawnTourist(h)}}
   if(act)this.checkGoal(h);if(h.wild==2){for(const r of h.rocks||[])if(r.big&&hash(r.x,r.y,9)<.35)r.big=2;h.wild=3}else if(h.wild!=3)fillWild(h);ensureMarks(h);this.ensureBoats(h);this.shoalTick(h,dt);this.yardTick(h,dt);this.marketTick(h,dt);
-  if(h.noHQ&&h.hq&&!h.hq.build){h.noHQ=0;if(act){toast('The Harbour Master is open! 🏠 Your catch now goes into storage — send it to the farms by road.','star');SFX.big();const q=P(h.hq.cx(),h.hq.cy(),LZ+50);this.fx.sparkle(q[0],q[1],30,['#F2B84B','#fff','#8FC79A'])}this.save()}
+  if(h.noHQ&&h.hq&&!h.hq.build){h.noHQ=0;const fr=h.roadPath(h.hq)?0:UI.autoRoad(h,h.hq,true);if(act){toast(fr?'The Harbour Master is open! 🏠 The town laid a free road to the farms. Your catch now goes into storage, ready to send.':'The Harbour Master is open! 🏠 Your catch now goes into storage — send it to the farms by road.','star');SFX.big();const q=P(h.hq.cx(),h.hq.cy(),LZ+50);this.fx.sparkle(q[0],q[1],30,['#F2B84B','#fff','#8FC79A'])}this.save()}
   for(const s of h.ships)this.updateShip(h,s,dt);
   h.ships=h.ships.filter(s=>!s.gone);
   for(const s of h.tourists){this.moveAlong(s,dt,s.def.speed);if(s.pi>=s.path.length)s.gone=1}h.tourists=h.tourists.filter(s=>!s.gone);
@@ -1064,8 +1064,8 @@ class WorldManager{
   if(this.coins<o.cost){toast('Not enough coins');SFX.soft();return}this.coins-=o.cost;b.order={k,t:o.time,dur:o.time,home:j.id};b.bounce=1;SFX.place();buzz(20);toast(`The builders start on a new ${o.name} ${o.e}`);UI.refresh();UI.hud();this.save()}
  yardTick(h,dt){for(const b of h.buildings){if(b.type!='boatyard'||!b.order)continue;const o=b.order;const sec=Math.ceil(o.t);o.t=Math.max(0,o.t-dt);if(Math.ceil(o.t)!=sec&&UI.sel&&UI.sel.b===b)UI.renderSheet();if(o.t>0)continue;
    let j=h.byId(o.home);if(!j||j.type!='jetty'||this.jettyUse(h,j)>j.level){j=null}if(!j){const free=h.buildings.find(q=>q.type=='jetty'&&!q.build&&q.dock&&h.ships.filter(s=>s.own&&s.home==q.id).length<q.level);if(!free){o.wait=1;continue}j=free}
-   if(!b.dock){o.wait=1;continue}const s=new Ship({kind:o.k,own:1,home:j.id,state:'docked',x:b.dock[0]+.5,y:b.dock[1]+.5,crates:[],dockT:0,leaveT:0});h.ships.push(s);b.order=null;this.goHome(h,s);
-   if(h===this.h){const q=P(b.dock[0]+.5,b.dock[1]+.5,LZ+20);this.fx.sparkle(q[0],q[1],24,['#F2B84B','#fff','#7FB8E0']);this.fx.text(q[0],q[1]-20,'Launched! '+OWNB[o.k].e,'#2E7D6B');SFX.big();toast(`Your new ${OWNB[o.k].name} is launched and heading to the jetty!`,'star')}UI.refresh();this.save()}}
+   const LD=b.dock||h.dockFor(b)||j.dock;if(!LD){o.wait=1;continue}const s=new Ship({kind:o.k,own:1,home:j.id,state:'docked',x:LD[0]+.5,y:LD[1]+.5,crates:[],dockT:0,leaveT:0});h.ships.push(s);b.order=null;this.goHome(h,s);
+   if(h===this.h){const q=P(LD[0]+.5,LD[1]+.5,LZ+20);this.fx.sparkle(q[0],q[1],24,['#F2B84B','#fff','#7FB8E0']);this.fx.text(q[0],q[1]-20,'Launched! '+OWNB[o.k].e,'#2E7D6B');SFX.big();toast(`Your new ${OWNB[o.k].name} is launched and heading to the jetty!`,'star')}UI.refresh();this.save()}}
  slotBoat(h,s){const j=h.byId(s.home);if(!j||!j.dock)return;const mates=h.ships.filter(x=>x.own&&x.home==j.id&&x.state=='docked'&&x!==s);const used=new Set(mates.map(x=>x.slot||0));let k=0;while(used.has(k))k++;s.slot=k;if(!k)return;
   const d=j.dir||[1,0],pr=[-d[1],d[0]],g=h.grid,opts=[[pr[0]*.42,pr[1]*.42],[-pr[0]*.42,-pr[1]*.42],[d[0]*.5,d[1]*.5],[d[0]*.5+pr[0]*.42,d[1]*.5+pr[1]*.42]];
   const o=opts[(k-1)%opts.length];const nx=j.dock[0]+.5+o[0],ny=j.dock[1]+.5+o[1];if(g.water(Math.floor(nx),Math.floor(ny))){s.x=nx;s.y=ny}else{s.x=j.dock[0]+.5+d[0]*.55;s.y=j.dock[1]+.5+d[1]*.55}}
@@ -1408,9 +1408,9 @@ function newWish(h){const a=h.life&&pick(h.life.filter(a=>a.k=='person'&&!a.wish
  const ok=k=>{const f=FISHK[k];return!f.rod&&(!f.big||tr)&&f.r!='Legendary'&&(!f.night||nt)&&(!f.rain||W.weather=='drizzle')&&!f.dusk&&(f.r!='Very rare'||tr)};
  const known=Object.keys(FISHK).filter(k=>fd[k]&&ok(k)),easy=Object.keys(FISHK).filter(k=>ok(k)&&(FISHK[k].r=='Common'||FISHK[k].r=='Uncommon')&&!FISHK[k].deep);
  const sp=known.length&&Math.random()<.6?pick(known):pick(easy.length?easy:['sardine']);if(W.wishes.some(w=>w.h==h.id&&w.sp==sp))return;
- const w={h:h.id,sp,name:a.name,t:DAY*1.25};W.wishes.push(w);a.wish=w;a.bounce=1.4;a.say=4;a.line=`I’d love a ${FISHK[sp].n}! 🐟`;
+ const w={h:h.id,sp,name:a.name,t:DAY*1.25,show:7,nextShow:rnd(50,80)};W.wishes.push(w);a.wish=w;a.bounce=1.4;a.say=4;a.line=`I’d love a ${FISHK[sp].n}! 🐟`;
  if(h===W.h){toast(`💭 ${a.name} ${pick(WISHL)} ${FISHK[sp].n}. Catch one and haul it in!`,'fish:'+sp);SFX.seq([784,988],.08)}}
-function wishTick(h,dt){W.wishes=W.wishes||[];for(const w of W.wishes)if(w.h==h.id){w.t-=dt;if(w.t<=0&&h.life){const a=h.life.find(a=>a.wish===w);if(a){a.wish=null;a.say=3;a.line='Oh well, maybe another day!'}}}
+function wishTick(h,dt){W.wishes=W.wishes||[];for(const w of W.wishes)if(w.h==h.id){w.t-=dt;w.show=(w.show||0)-dt;w.nextShow=(w.nextShow??rnd(50,80))-dt;if(w.nextShow<=0){w.nextShow=rnd(60,100);w.show=4}if(h.ships.some(s=>s.state=='docked'&&s.crates.some(c=>c.sp==w.sp)))w.show=Math.max(w.show,.5);if(w.t<=0&&h.life){const a=h.life.find(a=>a.wish===w);if(a){a.wish=null;a.say=3;a.line='Oh well, maybe another day!'}}}
  W.wishes=W.wishes.filter(w=>w.t>0);if(!h.life)return;
  for(const w of W.wishes)if(w.h==h.id&&!h.life.some(a=>a.wish===w)){const a=h.life.find(a=>a.k=='person'&&!a.wish&&!a.leave&&a.name==w.name)||h.life.find(a=>a.k=='person'&&!a.wish&&!a.leave);if(a){a.wish=w;a.name=w.name}}
  h.wishT=(h.wishT??rnd(25,45))-dt;if(h.wishT<=0){h.wishT=rnd(55,95);if(W.wishes.filter(w=>w.h==h.id).length<(h.hq?2:1)&&h.ships.some(s=>s.own))newWish(h)}}
@@ -2306,11 +2306,11 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
    else{const g=s.crates.some(c=>c.gold),fishy=s.crates.every(c=>c.type=='fish'),best=fishy?s.crates.reduce((m,c)=>c.v>m.v?c:m,s.crates[0]):null,sell=!h.storages().length,tot=s.crates.reduce((a,c)=>a+(c.v||0),0);add(p[0],p[1],{icon:best&&best.sp?null:'crate',fishK:best&&best.sp&&FISHK[best.sp]?best.sp:null,label:sell?`$${fmt(tot)}${g?' ✨':''}`:`${haulLine(s)}${g?' ✨':''}`,ring:g?'#F2C14E':'#F2B84B',hot:1},()=>W.unload(h,s),'s'+s.id)}}
   else if(s.own&&s.state=='docked'&&s.waitTap)add(p[0],p[1],{icon:'fish',label:'Let’s go fishing! 🎣',ring:'#5FA8D3',hot:1,sub:'Your little boat'},()=>W.startFishing(h,s),'w'+s.id);
   else if(s.state=='anchored')add(p[0],p[1],{icon:'z',label:'⏳',bg:'#F3EBDD',still:1},()=>toast(s.wantKind=='sail'?'A sailboat waits for a free Crane Berth':'Waiting for a free berth — build another pier!'))}
- if(h.life)for(const a of h.life)if(a.wish&&a.k=='person'&&a.px!=null&&FISHK[a.wish.sp]){const p=P(a.px,a.py,(h.grid.z(Math.floor(a.px),Math.floor(a.py))||LZ)+30);add(p[0],p[1],{fishK:a.wish.sp,label:'💭',ring:'#F4A6B7',sub:a.name},()=>{a.bounce=1;a.say=3;a.line=`I’d love a ${FISHK[a.wish.sp].n}!`;SFX.tap();toast(`💭 ${a.name} would love a ${FISHK[a.wish.sp].n}. Lives in: ${FHOME[a.wish.sp]}`,'fish:'+a.wish.sp)},'W'+a.name)}
+ if(h.life)for(const a of h.life)if(a.wish&&a.wish.show>0&&a.k=='person'&&a.px!=null&&FISHK[a.wish.sp]){const p=P(a.px,a.py,(h.grid.z(Math.floor(a.px),Math.floor(a.py))||LZ)+30);add(p[0],p[1],{fishK:a.wish.sp,label:'💭',ring:'#F4A6B7',sub:a.name},()=>{a.bounce=1;a.say=3;a.line=`I’d love a ${FISHK[a.wish.sp].n}!`;SFX.tap();toast(`💭 ${a.name} would love a ${FISHK[a.wish.sp].n}. Lives in: ${FHOME[a.wish.sp]}`,'fish:'+a.wish.sp)},'W'+a.name)}
  for(const s of h.tourists)if(!s.tipped){const p=P(s.x,s.y,40);add(p[0],p[1],{icon:'heart',label:'👋',ring:'#F4A6B7',hot:1},()=>{s.tipped=1;const tip=rint(10,30);W.earn(tip,p[0],p[1],h);SFX.coin();buzz();W.sticker('tourist');if(Math.random()<.15){W.shells++;toast('The tourists left a Starlight Shell!')}})}
  for(const b of h.buildings){const top=P(b.cx(),b.cy(),h.bz(b)+(HTS[b.type]||36)*(BIGH[b.type]||1)*.82+6);
   if(b.build){add(top[0],top[1],{icon:'clock',label:Math.ceil(b.build.t)+'s',bg:'#FFF3D6',wob:1},null,'U'+b.id);continue}
-  if(b.type=='boatyard'&&b.order){const o=b.order;add(top[0],top[1],{icon:'z',label:o.wait?'⚓❓':`${OWNB[o.k].e} ${Math.ceil(o.t)}s`,ring:'#7FB8E0',prog:1-o.t/o.dur,wob:o.wait?0:1},()=>UI.inspect(b),'Y'+b.id);continue}
+  if(b.type=='boatyard'&&b.order){const o=b.order;add(top[0],top[1],{icon:'z',label:o.wait?`${OWNB[o.k].e} ⚓ Needs a berth`:`${OWNB[o.k].e} ${Math.ceil(o.t)}s`,ring:o.wait?'#E07A5F':'#7FB8E0',prog:1-o.t/o.dur,wob:o.wait?0:1,sub:o.wait?'Upgrade a jetty':null},()=>{const j=o.wait&&h.buildings.find(q=>q.type=='jetty'&&!q.build);if(j){UI.inspect(j);toast(`Your ${OWNB[o.k].name} is ready! Upgrade a jetty (or build one) so it has a berth`,'info')}else UI.inspect(b)},'Y'+b.id);continue}
   if(b.isStorage&&b.items.length){const path=h.roadPath(b);if(!path){const rp=UI.roadPlan(h,b),ok=rp&&W.coins>=rp.cost;add(top[0],top[1],rp?{icon:'road',label:b.wantRoad&&!ok?`🛣️ ⏳ $${fmt(rp.cost)}`:`🛣️ $${fmt(rp.cost)}`,ring:ok?'#F2B84B':'#C9B79C',hot:ok?1:0,prog:b.wantRoad&&!ok?Math.min(1,W.coins/Math.max(1,rp.cost)):undefined,sub:ok?'Tap to build the road':b.wantRoad?'Saving up…':'Needs a road'}:{icon:'road',label:'🛣️❓',bg:'#F3EBDD'},()=>UI.autoRoad(h,b),'R'+b.id)}
    else if(b.loading){const L=b.loading;add(top[0],top[1],{icon:'van',label:'🚚⏳',ring:'#7FB8E0',prog:Math.min(1,L.t/L.dur),sub:W.combo>1&&W.time-W.comboT<PACE.comboGap?'🔥 x'+(W.combo+1):null},()=>W.hurryLoad(h,b),'b'+b.id)}
    else{const n=b.crates(),m=Economy.bulk(n),full=b.used()>=b.cap(),T=[[5,1.25],[10,1.5],[15,2]].find(t=>n<t[0]);
@@ -2789,7 +2789,7 @@ function drawTimeIcon(){const c=$('#timeIc').getContext('2d');c.clearRect(0,0,44
 
 /* ================= MAIN ================= */
 const W=new WorldManager();
-window.__harbor=W;window.__ship3d=drawShip3D;window.__ui=UI;window.__R=R;
+window.__harbor=W;window.__dbg={DEFS,GOALS,Economy,PACE,HQCOST,FISHK,OWNB};window.__ship3d=drawShip3D;window.__ui=UI;window.__R=R;
 if(!W.load())W.newGame();
 UI.init();$('#pCotd').onclick=()=>{UI.openDex(W.cotd);toast(`⭐ Catch of the day: ${FISHK[W.cotd].n}. Worth double today!`,'fish:'+W.cotd)};R.resize();R.center(false);new TouchInput(R.cv);
 addEventListener('resize',()=>{R.resize()});
