@@ -1206,8 +1206,8 @@ class WorldManager{
   for(const p of h.buildings)if(p.type=='packer'&&this.packOf(h,p)){this.pack(h,p,true);return}
   for(const st of h.storages())if(!st.loading&&(st.used()>=st.cap()*.7||(st.items.length&&!s&&st.crates()>=5))){if(this.dispatch(h,st,true))return}
   for(const c of h.buildings)if(c.def.drip&&c.coins>=20){this.earn(Math.floor(c.coins),null,null,h);c.coins=0;return}}
- finishBuild(h,b){b.level=b.build.to;b.build=null;b.bounce=1;if(b.type=='hq'&&b.level>=5)this.sticker('hq5');if(['pier','crane','tug','jetty','boatyard'].includes(b.type)){b.dock=h.dockFor(b)}
-  if(h===this.h){SFX.big();const p=P(b.cx(),b.cy(),LZ+30);this.fx.sparkle(p[0],p[1],16);toast(`${nameOf(b,h)} reached level ${b.level}!`)}if(b.type=='tug')this.sticker('tug');UI.refresh()}
+ finishBuild(h,b){const up=b.build.to>1;b.level=b.build.to;b.build=null;b.bounce=1;if(b.type=='hq'&&b.level>=5)this.sticker('hq5');if(['pier','crane','tug','jetty','boatyard'].includes(b.type)){b.dock=h.dockFor(b)}
+  if(h===this.h){SFX.big();const p=P(b.cx(),b.cy(),LZ+30);this.fx.sparkle(p[0],p[1],up?30:16,up?['#F2B84B','#FFE9A8','#fff']:undefined);if(up){this.fx.text(p[0],p[1]-14,'⭐ Level '+b.level+'!','#B5873A');buzz(25)}toast(up?`${nameOf(b,h)} is now level ${b.level}! Look for its new star ⭐`:`${nameOf(b,h)} reached level ${b.level}!`)}if(b.type=='tug')this.sticker('tug');UI.refresh()}
  ferryArrive(f){const to=this.harbors[f.to],v=f.items.reduce((s,i)=>s+i.v,0),n=f.items.reduce((s,i)=>s+i.n,0);const c=Math.round(v*2.5),sh=1+Math.floor(n/6);this.coins+=c;this.dayIncome+=c;this.shells+=sh;this.sticker('ferry');for(const it of f.items){this.sticker(it.type);if(this.order&&it.type==this.order.gk)this.order.have+=it.n}
   toast(`Trade ferry reached ${to.def.name}: +$${fmt(c)} and +${sh} shells`);SFX.big();this.checkOrder()}
  /* --- save/load --- */
@@ -1528,7 +1528,10 @@ function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.leve
   box(c,x+1.3,y+.6,x+1.55,y+.85,LZ+H,24,'#C96B5A','#B85C44','#A85036');
   const fp=P(x+.35,y+.35,LZ+H+8);c.strokeStyle='#6B5444';c.lineWidth=2;c.beginPath();c.moveTo(fp[0],fp[1]);c.lineTo(fp[0],fp[1]-30);c.stroke();
   const w=Math.sin(t*4)*2;c.fillStyle='#8ED8D8';c.beginPath();c.moveTo(fp[0],fp[1]-30);c.quadraticCurveTo(fp[0]+10,fp[1]-28+w,fp[0]+20,fp[1]-26);c.lineTo(fp[0]+20,fp[1]-17);c.quadraticCurveTo(fp[0]+10,fp[1]-19+w,fp[0],fp[1]-19);c.fill();
-  c.fillStyle='#F2B84B';for(let i=0;i<lv;i++){c.beginPath();c.arc(fp[0]-8,fp[1]-32+i*6,2.2,0,6.28);c.fill()}break}
+  c.fillStyle='#F2B84B';for(let i=0;i<lv;i++){c.beginPath();c.arc(fp[0]-8,fp[1]-32+i*6,2.2,0,6.28);c.fill()}
+  {const fl=typeof UPG=='function'&&!ghost?UPG('lights'):0;if(fl){const zz=LZ+H*.9,cols=['#F2B84B','#E07A5F','#7FB8E0','#F4A6B7','#8FC79A'],nt=W.night?W.night():0;for(const[a0,a1]of[[[x+.2,y+1.8],[x+1.8,y+1.8]],[[x+1.8,y+1.8],[x+1.8,y+.2]]]){const nL=3+fl*2,A=P(a0[0],a0[1],zz),B=P(a1[0],a1[1],zz);c.strokeStyle='rgba(74,59,50,.7)';c.lineWidth=.8;c.beginPath();c.moveTo(A[0],A[1]);c.quadraticCurveTo((A[0]+B[0])/2,(A[1]+B[1])/2+7,B[0],B[1]);c.stroke();
+   for(let i=1;i<nL;i++){const f=i/nL,mx=(1-f)*(1-f)*A[0]+2*f*(1-f)*(A[0]+B[0])/2+f*f*B[0],my=(1-f)*(1-f)*A[1]+2*f*(1-f)*((A[1]+B[1])/2+7)+f*f*B[1],col=cols[(i+fl)%5];if(nt>.3){c.globalAlpha=.35;c.fillStyle=col;c.beginPath();c.arc(mx,my+2,5,0,6.28);c.fill();c.globalAlpha=1}c.fillStyle=col;c.beginPath();c.ellipse(mx,my+2.2,1.9,2.4,0,0,6.28);c.fill();if(lights&&i%2)lights.push([mx,my+2,10,'255,210,140'])}}}}
+  break}
  case'boatyard':{const d=b.dir||[1,0],o=b.order,pr=o?1-o.t/o.dur:0;
   box(c,x+.08,y+.08,x+.92,y+.92,3,3,'#C9A27A','#A87B50','#8E6844');
   // slipway sloping into the water
@@ -1705,8 +1708,18 @@ function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.leve
   if(b.catT<=0){const z=(t*.6)%1;c.globalAlpha=1-z;c.fillStyle='#4A3B32';c.font='900 '+(9+z*5)+'px sans-serif';c.fillText('z',p[0]+12+z*6,p[1]-16-z*14);c.globalAlpha=1}break}
  }
  c.restore();
+ if(!ghost&&(d.maxLv||1)>1&&lv>1)drawLevelSign(c,b,lv,d.maxLv,t,lights);
  if(b.build&&!ghost)drawScaffold(c,b,t);
 }
+function starPath(c,cx,cy,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}c.closePath()}
+function drawLevelSign(c,b,lv,max,t,lights){const z=SHORE.has(b.type)?5:LZ,p=P(b.x+b.w-.13,b.y+b.h-.1,z),n=lv-1,top=max&&lv>=max,bw=5+n*7,bh=9,bx=p[0]-bw/2,by=p[1]-21;
+ c.fillStyle='#8B6A4E';c.fillRect(p[0]-1,by+bh-1,2,22-bh);
+ c.fillStyle='rgba(60,40,30,.25)';c.beginPath();c.ellipse(p[0],p[1],4,1.6,0,0,6.28);c.fill();
+ c.fillStyle=top?'#F2B84B':'#FFF4E0';c.strokeStyle=top?'#B5873A':'#B08458';c.lineWidth=1.2;c.beginPath();if(c.roundRect)c.roundRect(bx,by,bw,bh,3);else c.rect(bx,by,bw,bh);c.fill();c.stroke();
+ for(let i=0;i<n;i++){starPath(c,bx+6+i*7-1,by+bh/2,3.1);c.fillStyle=top?'#FFFDF7':'#F2B84B';c.fill()}
+ if(top){const k=(t*1.3+b.id*.37)%3;if(k<1){const a=Math.sin(k*Math.PI),sx=bx+bw+1,sy=by-1;c.globalAlpha=a;c.fillStyle='#fff';starPath(c,sx,sy,2+a*2.5);c.fill();c.globalAlpha=1}}
+ if(lights&&top)lights.push([p[0],by+bh/2,12,'255,220,120'])}
+
 function drawScaffold(c,b,t){const x=b.x,y=b.y,H=46;c.strokeStyle='#B07B4F';c.lineWidth=2;for(const[a,bb]of[[0,1],[1,1],[1,0]]){const p=P(x+a*b.w,y+bb*b.h,LZ);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-H);c.stroke()}
  c.lineWidth=1.5;for(const z of[16,32]){c.beginPath();c.moveTo(...P(x,y+b.h,LZ+z));c.lineTo(...P(x+b.w,y+b.h,LZ+z));c.lineTo(...P(x+b.w,y,LZ+z));c.stroke()}
  c.strokeStyle='rgba(176,123,79,.6)';c.beginPath();c.moveTo(...P(x,y+b.h,LZ));c.lineTo(...P(x+b.w,y+b.h,LZ+32));c.stroke();
@@ -2115,7 +2128,9 @@ function drawShip3D(c,kind,ang,sc,t,cargo=0){let S=SHIP3D[kind]||SHIP3D.fishing;
  else if(kind=='tug'){add(-.05,0,()=>{box(-.18,.1,-.12,.12,H,H+8,'#FFFDF7');box(-.13,-.03,-.05,.05,H+8,H+15,'#4A3B32');box(-.13,-.03,-.05,.05,H+11,H+13,'#E07A5F')})}
  else if(kind=='ferry'){add(-.1,0,()=>{box(-.4,.25,-.14,.14,H,H+9,'#8FC79A');box(-.1,0,-.05,.05,H+9,H+15,'#F2B84B')})}
  else if(kind=='yacht'){add(-.05,0,()=>{prism([[-.32,-.12],[.1,-.12],[.22,0],[.1,.12],[-.32,.12]],H,H+7,'#FFFDF7','#4E7C96');box(-.24,-.05,-.08,.08,H+7,H+11,'#ECEFF2')});add(-.42,0,()=>{mast(-.42,H+14);const f=pj(-.42,0,H+14);poly([f,pj(-.3,fl,H+12),pj(-.42,0,H+10)],PCOL[cargo%6])})}
- else if(kind=='trawler'||kind=='myboat'||kind=='mytrawler'){add(-.27,0,()=>{box(-.4,-.14,-.13,.13,H,H+10,'#FFFDF7');box(-.43,-.11,-.15,.15,H+10,H+12,'#E07A5F')});add(.15,0,()=>{mast(.15,H+22);c.strokeStyle='rgba(107,84,68,.7)';c.lineWidth=.8;const a=pj(.15,0,H+20);for(const v of[-.12,.12]){const b=pj(.42,v,H+2);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}})}
+ else if(kind=='trawler'||kind=='myboat'||kind=='mytrawler'){add(-.27,0,()=>{box(-.4,-.14,-.13,.13,H,H+10,'#FFFDF7');box(-.43,-.11,-.15,.15,H+10,H+12,'#E07A5F')});add(.15,0,()=>{mast(.15,H+22);c.strokeStyle='rgba(107,84,68,.7)';c.lineWidth=.8;const a=pj(.15,0,H+20);for(const v of[-.12,.12]){const b=pj(.42,v,H+2);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+  const own=kind!='trawler',sl=own?UPG('sails'):0;if(sl){const m=pj(.15,0,H+22),len=(5+sl*2.2)*sc*1.4,fl=Math.sin(t*7+cargo)*1.5;c.fillStyle=sl>=5?'#F2B84B':['#7FB8E0','#8FC79A','#F4A6B7','#E07A5F'][sl-1];c.beginPath();c.moveTo(m[0],m[1]);c.quadraticCurveTo(m[0]+len*.5,m[1]+1+fl,m[0]+len,m[1]+2+fl);c.lineTo(m[0],m[1]+4.5*sc);c.closePath();c.fill()}});
+  if(kind!='trawler'&&UPG('nets'))add(.32,0,()=>{const nl=UPG('nets'),q=pj(.3,0,H+1),r=(2.6+nl*.6)*sc*1.5;c.fillStyle='#6FA58C';c.beginPath();c.ellipse(q[0],q[1]-r*.4,r*1.3,r*.75,0,Math.PI,0);c.fill();c.strokeStyle='rgba(40,80,60,.55)';c.lineWidth=.6;for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(q[0]+k*r*.6,q[1]-r*.4);c.lineTo(q[0]+k*r*.3,q[1]-r*1.1);c.stroke()}c.fillStyle='#F2B84B';c.beginPath();c.arc(q[0]+r*1.1,q[1]-r*.5,1.2*sc*1.3,0,6.28);c.fill()})}
 
  else if(kind=='canoe'){who(-.18,0,PCOL[cargo%6]);who(.16,0,PCOL[(cargo+3)%6]);add(.02,0,()=>{for(const[u,ph]of[[-.18,0],[.16,1.6]]){const sw=Math.sin(t*4+ph+cargo),sd=sw>0?1:-1,a=pj(u+.02,sd*.04,H+7),b=pj(u-.08+sw*.06,sd*.22,0);c.strokeStyle='#6B4A30';c.lineWidth=1.3;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}})}
  else if(kind=='pedalo'){who(-.08,-.06,PCOL[cargo%6]);who(-.08,.06,PCOL[(cargo+2)%6]);
