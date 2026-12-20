@@ -330,7 +330,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <i class="dv"></i><span class="st" id="pStreak" title="Cozy streak"><span class="star">★</span><b id="streak">0</b></span>
   </div>
   <div class="sp"></div>
-  <div class="pill grp"><button class="rnd" id="pSpeed" aria-label="Game speed">1x</button><i class="dv"></i><button class="rnd" id="btnMenu" aria-label="Menu">⋯</button></div>
+  <div class="pill grp"><button class="rnd" id="btnMenu" aria-label="Menu">⋯</button></div>
  </div>
  <div class="row">
   <div class="pill grp place"><button class="chip" id="pHarbor" aria-label="Switch harbour"><span id="pTime"><canvas id="timeIc" width="44" height="44"></canvas></span><span id="hName">Sunbeam Cove</span><svg width="9" height="7" viewBox="0 0 10 8"><path d="M1 1l4 5 4-5" stroke="#4A3B32" stroke-width="2" fill="none" stroke-linecap="round"/></svg><em class="badge" id="hBadge"></em><span id="timeTx" hidden></span></button>
@@ -3176,7 +3176,6 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    cs.onclick=e=>{const b=e.target.closest('.card');if(b)pickCard(b.dataset.t)}}
   $('#gOk').onclick=()=>this.confirmGhost();$('#gNo').onclick=()=>{this.ghost=null;this.updGhostUI();SFX.soft()};
   $('#pTown').onclick=()=>{const k=W.tier(),T=TIERS[k],nx=TIERS[k+1];SFX.tap();openGoals('town');return;toast(nx?`${T[2]} ${T[1]} · 👥 ${townPop(W.h)} people · earn $${fmt(nx[0]-(W.earned||0))} more from ships & trains to become a ${nx[1]} ${nx[2]} (${TIER_PERKS[k+1]})`:`${T[2]} ${T[1]} — your town is at its finest!`,'star')};
-  $('#pSpeed').onclick=()=>{const s=[0,1,2,3];W.speed=s[(s.indexOf(W.speed)+1)%4];SFX.tap();this.hud()};
   $('#btnGoals').onclick=()=>openGoals();
   $('#pHarbor').onclick=e=>{if(e.target.closest('#pTime')){SFX.tap();toast(`${W.phase()} · ${W.tideHigh()>.5?'High':'Low'} tide · ${({sunny:'Sunny',drizzle:'Drizzle',cloudy:'Cloudy'})[W.weather]||W.weather}`);return}this.openSea()};$('#btnMap').onclick=()=>this.openSea();$('#btnDex').onclick=()=>W.lastDex=='boat'?this.openBoats():this.openDex();
   $('#btnCenter').onclick=()=>{R.center();SFX.tap()};$('#btnFish').onclick=()=>Fishing.open();$('#btnRot').onclick=()=>R.rotate();window.__fish=Fishing;window.__P=P;window.__rot=()=>ROT;window.__SHIPMAX=SHIPMAX;$('#btnLog').onclick=()=>this.openLog();{const wr=$('#pcWrap');try{if(localStorage.getItem('pocketPort.pcMini')=='1')wr.classList.add('mini')}catch(e){}const pc=$('#postcard');let autoT=0,touched=0;wr.addEventListener('pointerdown',()=>{touched=1},true);
@@ -3418,7 +3417,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
  tickCoins(f){if(this._cd==null||W.coins<this._cd)this._cd=W.coins;else this._cd+=(W.coins-this._cd)*f;if(W.coins-this._cd<1)this._cd=W.coins;$('#coins').textContent=fmt(Math.floor(this._cd))},
  hud(){this.tickCoins(.35);{const f=moodFace(W.h.mood??60);if(this._mf!==f){this._mf=f;const e=$('#moodIc');if(e)e.textContent=f}}if(this._cotdK!==W.cotd&&W.cotd){this._cotdK=W.cotd;const cv=$('#cotdIc');if(cv){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,56,36);c.scale(2,2);drawFish(c,W.cotd,14,9.5,1.15,false)}$('#pCotd').title='Catch of the day: '+FISHK[W.cotd].n}{const k=W.tier(),T=TIERS[k],nx=TIERS[k+1],e=W.earned||0;$('#townIc').textContent=T[2];$('#townBar').firstChild.style.width=(nx?Math.min(100,(e-T[0])/(nx[0]-T[0])*100):100)+'%'}$('#shells').textContent=W.shells;const net=W.lastNet!=null?W.lastNet:W.dayIncome-W.harbors.filter(h=>h.unlocked).reduce((s,h)=>s+h.upkeep(),0);$('#net').textContent=(net>=0?'+$':'−$')+fmt(Math.abs(net))+'/d';$('#net').classList.toggle('neg',net<0);$('#net').style.display=W.harbors.some(h=>h.unlocked&&h.hq)?'':'none';
   $('#hName').textContent=W.h.def.name;let att=0;W.harbors.forEach((h,i)=>{if(h.unlocked&&i!=W.active)att+=h.attention()});$('#hBadge').textContent=att||'';$('#mapBadge').textContent=att||'';
-  $('#pSpeed').textContent=W.speed?W.speed+'x':'❚❚';$('#streak').textContent=W.streak;$('#pStreak').classList.toggle('zero',!W.streak);$('#net').classList.toggle('zero',!net);const tide=W.tideHigh()>.5?'High':'Low';$('#timeTx').textContent=W.phase()+' · '+tide;drawTimeIcon();
+  $('#streak').textContent=W.streak;$('#pStreak').classList.toggle('zero',!W.streak);$('#net').classList.toggle('zero',!net);const tide=W.tideHigh()>.5?'High':'Low';$('#timeTx').textContent=W.phase()+' · '+tide;drawTimeIcon();
   const o=W.order,gl=W.goal();if(gl){const h=W.h,pr=gl.prog?gl.prog(h):[gl.done(h)?1:0,1],money=pr[2]=='$',rw=gl.r;
    $('#postcard').innerHTML=`<h4>${gl.fest?`${gl.fest.e} ${gl.fest.n} · ⭐ ${(W.fest&&W.fest.stars)||0}`:`🎯 Challenge ${W.goalI+1} of ${GOALS.length}`}</h4><p>${gl.t}</p><div class="bar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div><h4 style="margin-top:4px">${money?`$${fmt(pr[0])} / $${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}${rw[0]||rw[1]?` · 🎁 ${rw[0]?'$'+rw[0]:''}${rw[0]&&rw[1]?' + ':''}${rw[1]?rw[1]+'🐚':''}`:''}</h4><span class="go" role="button">${gl.fest?(o?`📮 Order: ${o.have}/${o.need} ${o.good} ›`:'Festival time ›'):gl.tool=='rail'?'Lay the rail ›':gl.tool=='road'?'Lay a road ›':gl.tool?'Tap to build it ›':'Tap to take a look ›'}</span>`}else if(o)$('#postcard').innerHTML=`<h4>Postcard order</h4><p>Deliver ${o.need} ${o.good}</p><div class="bar"><i style="width:${Math.min(100,o.have/o.need*100)}%"></i></div><h4 style="margin-top:4px">${o.have}/${o.need} · $${fmt(o.c)} + ${o.s} shells</h4>`;
   {const gl=W.goal(),o2=W.order;let ic='',pc=0,tx='';if(gl){const pr=gl.prog?gl.prog(W.h):[gl.done(W.h)?1:0,1];ic=gl.fest?gl.fest.e:'🎯';pc=pr[0]/pr[1];tx=pr[2]=='$'?`$${fmt(pr[0])}/$${fmt(pr[1])}`:`${pr[0]}/${pr[1]}`}else if(o2){ic='📮';pc=o2.have/o2.need;tx=`${o2.have}/${o2.need}`}
@@ -3527,7 +3526,7 @@ addEventListener('resize',()=>{R.resize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)W.save()});addEventListener('pagehide',()=>W.save());
 let last=performance.now(),hudT=0,saveT=0,sheetT=0,vt=0;
 function frame(now){const rdt=Math.min(.1,(now-last)/1000);last=now;vt+=rdt;
- const sdt=rdt*W.speed;if(sdt>0){W.update(sdt)}
+ if(W.speed>1)W.speed=1;const sdt=rdt*W.speed;if(sdt>0){W.update(sdt)}
  // camera inertia / glide
  if(R.target){const k=1-Math.pow(.001,rdt);R.cam.x=lerp(R.cam.x,R.target.x,k);R.cam.y=lerp(R.cam.y,R.target.y,k);R.cam.z=lerp(R.cam.z,R.target.z,k);if(Math.abs(R.cam.x-R.target.x)<1&&Math.abs(R.cam.z-R.target.z)<.002)R.target=null}
  else if(Math.abs(R.vel.x)+Math.abs(R.vel.y)>.5){R.cam.x+=R.vel.x*rdt;R.cam.y+=R.vel.y*rdt;const f=Math.pow(.02,rdt);R.vel.x*=f;R.vel.y*=f;R.clampCam()}
