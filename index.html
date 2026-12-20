@@ -1077,6 +1077,7 @@ class WorldManager{
   let k=0;while(used.has(k))k++;s.slot=k;if(!k)return;
   const d=j.dir||[1,0],pr=[-d[1],d[0]],g=h.grid,opts=[[pr[0]*.42,pr[1]*.42],[-pr[0]*.42,-pr[1]*.42],[d[0]*.5,d[1]*.5],[d[0]*.5+pr[0]*.42,d[1]*.5+pr[1]*.42]];
   const o=opts[(k-1)%opts.length];const nx=j.dock[0]+.5+o[0],ny=j.dock[1]+.5+o[1];if(g.water(Math.floor(nx),Math.floor(ny))){s.x=nx;s.y=ny}else{s.x=j.dock[0]+.5+d[0]*.55;s.y=j.dock[1]+.5+d[1]*.55}}
+ revealShip(h,s,quiet){if(!s||s.own||s.revT!=null)return false;s.revT=this.time;if(h===this.h){const q=P(s.x,s.y,LZ+22*(s.def.scale||1));this.fx.sparkle(q[0],q[1],16,['#fff','#B8D4E3','#F2B84B','#F4A6B7']);if(!quiet){SFX.seq([659,880,1175],.06);buzz(10)}}return true}
  hasRunner(h){return!!((this.runners||{})[h.id]&&h.hq&&!h.hq.build)}
  hireRunner(h){if(this.hasRunner(h)||!h.hq||h.hqLv<2||this.coins<400)return false;this.coins-=400;(this.runners=this.runners||{})[h.id]=1;h.runner=null;SFX.big();buzz(20);const p=P(h.hq.cx(),h.hq.cy(),LZ+40);this.fx.sparkle(p[0],p[1],20);this.fx.text(p[0],p[1]-10,'🏃 Fish Runner hired!','#4A86A8');toast('Your Fish Runner hauls in every catch now. No more tapping to unload! 🐟','star');this.save();return true}
  runnerTick(h,dt){if(!this.hasRunner(h))return;
@@ -1177,7 +1178,7 @@ class WorldManager{
  unload(h,s,auto=false){if(s.state!='docked'||!s.crates.length)return false;const st=h.storages().filter(b=>b.used()<b.cap());if(h.storages().length&&!st.length){if(!auto){toast('Storage is full — send some crates first!');SFX.soft()}return false}
   if(s.unl){if(!auto)this.hurry(h,s);return true}
   if(s.dockT<PACE.moor)return false;
-  s.unl=1;s.unlT=0;s.auto=auto;s.total=s.crates.length;s.moved=0;s.quick=0;
+  if(!auto)this.revealShip(h,s,true);s.unl=1;s.unlT=0;s.auto=auto;s.total=s.crates.length;s.moved=0;s.quick=0;
   if(!auto&&s.dockT<PACE.moor+8){this.streak=Math.min(10,this.streak+1);this.taps++;if(this.taps%5==0){this.shells++;UI.hud&&UI.hud()}}
   if(s.quick&&h===this.h){const p=P(s.x,s.y,40);this.fx.text(p[0],p[1]-14,'Quick dock +10%','#2E7D6B')}
   this.sticker(s.kind);s.bounce=1;s.leaveT=0;this.moveCrate(h,s,!auto);return true}
@@ -2637,6 +2638,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   return''},
  tap(sx,sy){this.pcTuck&&this.pcTuck();
   for(let i=R.bubbles.length-1;i>=0;i--){const b=R.bubbles[i],r=b.r;if(sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h){b.act();return}}
+  if(!this.tool){let gs=null,gd=1e9;for(const s of W.h.ships){if(s.own||s.revT!=null||!SHIPS[s.kind])continue;const sc=s.def.scale||1,[px,py]=R.ws(...P(s.x,s.y,8*sc)),d=Math.hypot(px-sx,py-sy);if(d<Math.max(40,30*sc*R.cam.z)&&d<gd){gd=d;gs=s}}if(gs){W.revealShip(W.h,gs);this.inspectShip(gs);return}}
   const h=W.h;
   if(this.tool&&locked(DEFS[this.tool],h)){this.selectTool(null);SFX.soft();return}
   if(!this.tool&&W.tapSwirl(h,sx,sy))return;
@@ -2656,7 +2658,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   for(const s of h.ships)if(s.own&&s.waitTap){const[px,py]=R.ws(...P(s.x,s.y,10));if(Math.hypot(px-sx,py-sy)<34){W.startFishing(h,s);this.hint();return}}
   for(const s of h.ambient){const[px,py]=R.ws(...P(s.x,s.y,8));if(Math.hypot(px-sx,py-sy)<30){boatChat(h,s);if(s.tipT<=0){s.tipT=40;const p=P(s.x,s.y,30);W.earn(rint(2,6),p[0],p[1]-30,h);SFX.tap();buzz(8);W.fx.sparkle(p[0],p[1],6,['#F4A6B7','#fff'])}else SFX.soft();return}}
   // ships
-  for(const s of h.ships){const[px,py]=R.ws(...P(s.x,s.y,10*s.def.scale));if(Math.hypot(px-sx,py-sy)<Math.max(30,22*s.def.scale*R.cam.z)){if(s.state=='docked'&&s.crates.length&&!s.unl&&s.dockT<PACE.moor){R.wobT.set('m'+s.id,performance.now()/1000);SFX.note(rnd(520,660),0,.1,.18);buzz(4)}else if(!s.own&&s.revT==null){s.revT=W.time;this.inspectShip(s);SFX.seq([659,880],.06);buzz(8);const q=P(s.x,s.y,LZ+20);W.fx.sparkle(q[0],q[1],10,['#fff','#B8D4E3','#F2B84B'])}else if(s.state=='docked'&&s.crates.length){W.unload(h,s)}else if(!s.own){boatChat(h,s);SFX.tap();buzz(6)}else this.inspectShip(s);return}}
+  for(const s of h.ships){const[px,py]=R.ws(...P(s.x,s.y,10*s.def.scale));if(Math.hypot(px-sx,py-sy)<Math.max(30,22*s.def.scale*R.cam.z)){if(s.state=='docked'&&s.crates.length&&!s.unl&&s.dockT<PACE.moor){R.wobT.set('m'+s.id,performance.now()/1000);SFX.note(rnd(520,660),0,.1,.18);buzz(4)}else if(!s.own&&s.revT==null){W.revealShip(h,s);this.inspectShip(s)}else if(s.state=='docked'&&s.crates.length){W.unload(h,s)}else if(!s.own){boatChat(h,s);SFX.tap();buzz(6)}else this.inspectShip(s);return}}
   {let best=null,bd=Math.max(14,Math.min(26,11*R.cam.z));for(const a of h.life||[]){if(a.k=='firefly'||a.k=='butterfly'||a.k=='dolphin'){const z=a.k=='dolphin'?10:(h.grid.z(Math.floor(a.x),Math.floor(a.y))||LZ)+12;const[px,py]=R.ws(...P(a.x,a.y,z));const d=Math.hypot(px-sx,py-sy);if(d<bd&&(a.k!='butterfly'||W.night()<.4)&&(a.k!='firefly'||W.night()>.5)){bd=d;best=a}continue}if(a.px==null)continue;const onW=a.k=='duck'||a.k=='duckling'||a.k=='turtle';const z=onW?4:(h.grid.z(a.fx,a.fy)||LZ)+7;const[px,py]=R.ws(...P(a.px,a.py,z));const d=Math.hypot(px-sx,py-sy);if(d<bd){bd=d;best=a}}if(best){lifeTap(h,best);return}}
   const[x,y]=R.pick(sx,sy);let b=h.at(x,y);if(!b){const[x2,y2]=R.tileAt(sx,sy,0);b=h.at(x2,y2)}
   {const hts={hq:75,warehouse:55,proc:60,lighthouse:95,crane:70,post:45,cafe:42,packer:40,lantern:45,tree:40};let best=null,bd=-1;const cands=[];
