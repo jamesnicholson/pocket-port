@@ -303,6 +303,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .wbr{display:flex;align-items:center;gap:10px;background:#F6EFE3;border-radius:14px;padding:8px 12px;text-align:left;font-weight:800;font-size:14px}
 .wbr .wbi{font-size:18px}.wbr .wbx{flex:1}.wbr b{font-weight:900}.wbr small{font-weight:700;color:var(--ink2)}
 .wbgo{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;padding:14px}.wbgo .coin{width:20px;height:20px;font-size:12px}
+.sellPop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9999;background:#FFF4E0;border:3px solid #4A3B32;box-shadow:0 5px 0 #4A3B32,inset 0 0 0 3px #F2C14E;padding:14px 20px 12px;text-align:center;font-family:system-ui;color:#4A3B32;min-width:210px;image-rendering:pixelated;animation:spIn .35s cubic-bezier(.3,1.6,.5,1)}
+.sellPop b{display:block;font-size:17px;font-weight:900}.sellPop .sf{display:flex;justify-content:center;gap:6px;margin:8px 0 6px;flex-wrap:wrap}.sellPop .sf span{position:relative;background:#E8F4F8;border:2px solid #4A3B32;padding:2px 3px}.sellPop .sf img{width:40px;height:29px;display:block}
+.sellPop .sf i{position:absolute;right:-6px;bottom:-8px;background:#F2C14E;border:2px solid #4A3B32;font:900 10px system-ui;padding:0 3px;font-style:normal}.sellPop em{display:block;font-style:normal;font-weight:900;font-size:20px;color:#2E7D6B}
+.sellPop.out{animation:spOut .35s ease-in forwards}@keyframes spIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}@keyframes spOut{to{transform:translate(-50%,-80%) scale(.9);opacity:0}}
 </style>
 </head>
 <body>
@@ -2841,21 +2845,23 @@ const FISHES=[
  {k:'koi',name:'Golden Koi',col:'#F5A623',v:[60,80],w:2.5,sz:1.1,diff:.95,shell:1},
 ];
 const Fishing=window.__fishing={on:false,st:'idle',t:0,cv:null,c:null,W:0,H:0,caught:0,log:{},
- open(){if(this.on)return;this.cv=$('#fishCv');this.c=this.cv.getContext('2d');this.on=true;$('#fishG').classList.add('on');this.resize();this.reset();this.dock0=this.waiting();$('#fishNb').classList.remove('on');SFX.tap();buzz(10);
+ open(){if(this.on)return;this.cv=$('#fishCv');this.c=this.cv.getContext('2d');this.on=true;$('#fishG').classList.add('on');this.casts=0;this.ended=0;this.resize();this.reset();this.pot=0;this.bag=[];this.dock0=this.waiting();$('#fishNb').classList.remove('on');SFX.tap();buzz(10);
   if(!this.bound){this.bound=1;this.cv.addEventListener('pointerdown',e=>{e.preventDefault();this.down=true;this.press()});addEventListener('pointerup',()=>{this.down=false});addEventListener('pointercancel',()=>{this.down=false});
-   $('#fishX').onclick=()=>this.close();$('#fishNb').onclick=()=>this.close();addEventListener('resize',()=>{if(this.on)this.resize()})}
+   $('#fishX').onclick=()=>this.close(this.casts>0);$('#fishNb').onclick=()=>this.close();addEventListener('resize',()=>{if(this.on)this.resize()})}
   this.fish=[];for(let i=0;i<6;i++)this.fish.push(this.newShadow());this.last=performance.now();requestAnimationFrame(this.loop)},
- close(){this.on=false;$('#fishG').classList.remove('on');SFX.soft();W.save()},
+ close(sum){this.on=false;$('#fishG').classList.remove('on');SFX.soft();if((this.bag&&this.bag.length)||sum)this.sell();W.save()},
+ end(){if(this.ended)return;this.ended=1;setTimeout(()=>{if(this.on)this.close(true)},250)},
+ sell(){const n=this.pot,bag=this.bag;this.pot=0;this.bag=[];W.earn(n,null,null,W.h);UI.hud&&UI.hud();SFX.big();buzz([15,30,15]);document.querySelectorAll('.sellPop').forEach(e=>e.remove());const cnt={};for(const k of bag)cnt[k]=(cnt[k]||0)+1;const ks=Object.keys(cnt).slice(0,6);const el=document.createElement('div');el.className='sellPop';el.innerHTML=!bag.length?`<b>🎣 No bites this time</b><em style="font-size:15px;color:#8B6A4E">The fish will be hungrier tomorrow!</em>`:`<b>🪣 Sold your bucket!</b><div class="sf">${ks.map(k=>`<span>${FISHK[k]?`<img src="${fishIcon(k)}">`:'🐟'}${cnt[k]>1?'<i>×'+cnt[k]+'</i>':''}</span>`).join('')}</div><em>${bag.length} fish · +$${fmt(n)}</em>`;document.body.appendChild(el);const go=()=>{el.classList.add('out');setTimeout(()=>el.remove(),350)};el.onclick=go;setTimeout(go,2600)},
  waiting(){let n=0;for(const h of W.harbors)if(h.unlocked)n+=h.ships.filter(s=>s.state=='docked'&&s.crates.length).length;return n},
  resize(){const d=Math.min(2,devicePixelRatio||1),r=this.cv.getBoundingClientRect();this.W=r.width;this.H=r.height;this.cv.width=r.width*d;this.cv.height=r.height*d;this.dpr=d},
- reset(){this.st='idle';this.t=0;this.prog=.35;this.zone=.5;this.zv=0;this.fp=.5;this.fv=0;this.cur=null;this.msg='Tap to cast!'},
+ reset(){this.st='idle';this.t=0;this.prog=.35;this.zone=.5;this.zv=0;this.fp=.5;this.fv=0;this.cur=null;this.msg=`Tap to cast! (${3-(this.casts||0)} left)`},
  newShadow(){return{x:rnd(.05,.95),y:rnd(.45,.95),vx:rnd(-.05,.05),s:rnd(.7,1.3),ph:rnd(0,6)}},
  pickFish(){const rare=1+(W.h.hqLv-1)*.15,nt=W.night()>.35;let tot=0;const ws=FISHES.map(f=>{if(f.night&&!nt)return 0;const w=(f.diff>.6?f.w*rare:f.w)*(f.night?1.8:1);tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<FISHES.length;i++){r-=ws[i];if(r<=0)return FISHES[i]}return FISHES[1]},
- press(){SFX.init();if(this.st=='idle'){this.st='cast';this.t=0;this.bob={x:rnd(.3,.7),y:rnd(.55,.72)};SFX.soft();buzz(8)}
+ press(){SFX.init();if(this.st=='idle'){if(this.casts>=3)return;this.casts++;this.st='cast';this.t=0;this.bob={x:rnd(.3,.7),y:rnd(.55,.72)};SFX.soft();buzz(8)}
   else if(this.st=='wait'){if(this.t>this.biteAt-.25){this.cur=this.pickFish();this.st='reel';this.t=0;this.prog=.42;this.zone=.5;this.zv=0;this.fp=.5;this.fv=0;SFX.tap();buzz(25)}else{this.st='miss';this.t=0;this.msg='Too early! Wait for the bobber to dip'}}
   else if(this.st=='bite'){this.cur=this.pickFish();this.st='reel';this.t=0;this.prog=.42;this.zone=.5;this.zv=0;this.fp=.5;this.fv=0;SFX.tap();buzz(25)}
-  else if(this.st=='done'||this.st=='miss'||this.st=='lost'){if(this.t>.5)this.reset()}},
- update(dt){this.t+=dt;const s=this.st;for(const f of this.fish){f.x+=f.vx*dt;f.ph+=dt;if(f.x<-.1||f.x>1.1)f.vx*=-1}
+  else if(this.st=='done'||this.st=='miss'||this.st=='lost'){if(this.t>.5){if(this.casts>=3)this.end();else this.reset()}}},
+ update(dt){this.t+=dt;const s=this.st;if((s=='done'||s=='miss'||s=='lost')&&this.casts>=3){if(!this.lastMsg){this.lastMsg=1;this.msg+=' · That was your last cast!'}if(this.t>2.4)this.end()}else this.lastMsg=0;for(const f of this.fish){f.x+=f.vx*dt;f.ph+=dt;if(f.x<-.1||f.x>1.1)f.vx*=-1}
   if(s=='cast'&&this.t>.55){this.st='wait';this.t=0;this.biteAt=rnd(1.2,3.6);this.nib=0}
   else if(s=='wait'){if(this.t>this.biteAt){this.st='bite';this.t=0;SFX.coin();buzz([30,30,30])}else if(Math.random()<dt*.9){this.nib=.25;SFX.tick&&SFX.tick()}this.nib=Math.max(0,this.nib-dt)}
   else if(s=='bite'&&this.t>1.3){this.st='miss';this.t=0;this.msg='It got away… tap to cast again'}
@@ -2864,8 +2870,8 @@ const Fishing=window.__fishing={on:false,st:'idle',t:0,cv:null,c:null,W:0,H:0,ca
    const zh=.3-d*.07,inZ=Math.abs(this.fp-this.zone)<zh/2;this.inZ=inZ;this.prog+=(inZ?.42/(1+Math.max(0,d-.5)*1.1):-.13-d*.07)*dt;if(inZ&&Math.random()<dt*8)buzz(4);
    if(this.prog>=1)this.win();else if(this.prog<=0){this.st='lost';this.t=0;this.msg='The line went slack… tap to try again';SFX.soft()}}
   const wn=this.waiting();if(wn>this.dock0){$('#fishNb').classList.add('on');SFX.horn&&SFX.horn()}this.dock0=wn},
- win(){const f=this.cur,v=rint(...f.v);this.st='done';this.t=0;this.caught++;this.log[f.k]=(this.log[f.k]||0)+1;this.reward=v;W.coins+=v;W.dayIncome+=v;if(f.shell){W.shells++;W.sticker('koi')}W.sticker('angler');SFX.big();buzz([20,40,60]);const nw=FISHK[f.k]?logFish(f.k,v):false;if(nw)toast(`New fish for your collection: ${f.name}!`,'fish:'+f.k);
-  this.msg=(nw?'New fish! ':'')+`${f.name}! +$${v}`+(f.shell?' + 1 Starlight Shell':'');R.flyCoins&&0;this.splash=1},
+ win(){const f=this.cur,v=rint(...f.v);this.st='done';this.t=0;this.caught++;this.log[f.k]=(this.log[f.k]||0)+1;this.reward=v;this.pot=(this.pot||0)+v;(this.bag=this.bag||[]).push(f.k);if(f.shell){W.shells++;W.sticker('koi')}W.sticker('angler');SFX.big();buzz([20,40,60]);const nw=FISHK[f.k]?logFish(f.k,v):false;if(nw)toast(`New fish for your collection: ${f.name}!`,'fish:'+f.k);
+  this.msg=(nw?'New fish! ':'')+`${f.name}! +$${v} in the bucket`+(f.shell?' + 1 Starlight Shell':'');R.flyCoins&&0;this.splash=1},
  drawFish(c,x,y,f,s,t){c.save();c.translate(x,y);c.scale(s,s);c.rotate(Math.sin(t*6)*.08);if(FART[f.k]){drawFish(c,f.k,2,0,2.7/(FISHK[f.k].sz||1),true);if(f.k=='koi'){c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<4;i++){const a=t*3+i*1.6;c.beginPath();c.arc(Math.cos(a)*26,Math.sin(a)*14,1.8,0,6.28);c.fill()}}c.restore();return}if(f.k=='boot'){c.fillStyle=f.col;c.beginPath();c.moveTo(-10,-14);c.lineTo(2,-14);c.lineTo(2,0);c.lineTo(14,2);c.quadraticCurveTo(16,10,10,10);c.lineTo(-10,10);c.fill();c.fillStyle='#5A4A3A';c.fillRect(-11,7,26,4);c.restore();return}
   c.fillStyle=shade(f.col,-.15);c.beginPath();c.moveTo(16,0);c.lineTo(28,-10);c.lineTo(26,0);c.lineTo(28,10);c.fill();
   if(f.k=='sunfish'){c.fillStyle=shade(f.col,-.12);c.beginPath();c.moveTo(-2,-12);c.quadraticCurveTo(4,-30,10,-12);c.moveTo(-2,12);c.quadraticCurveTo(4,30,10,12);c.fill();c.fillStyle=f.col;c.beginPath();c.ellipse(0,0,17,15,0,0,6.28);c.fill();c.fillStyle=shade(f.col,.35);c.beginPath();c.ellipse(-1,6,11,5,0,0,6.28);c.fill();c.fillStyle='rgba(255,255,255,.5)';for(const[a,b]of[[4,-6],[8,-2],[2,-2]]){c.beginPath();c.arc(a,b,1.6,0,6.28);c.fill()}}
