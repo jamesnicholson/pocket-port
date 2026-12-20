@@ -1046,7 +1046,7 @@ class WorldManager{
    if(b.type=='cat'&&b.catT>0)b.catT-=dt;
    if(b.type=='post'){b.postT-=dt;if(b.postT<=0){b.postT=7/b.level;this.helper(h,b)}}
    if(b.type=='dockhand'&&!b.build){b.postT=(b.postT??4)-dt;if(b.postT<=0){b.postT=b.level>=2?5:8;this.dockhand(h,b)}}
-   if(act&&(b.type=='hq'||b.type=='cafe'||b.type=='proc'||b.type=='tug'||b.type=='bakery'||b.type=='inn')&&Math.random()<dt*1.6){const o=HMUL,k=ROT,of=bOff(b);HMUL=BIGH[b.type]||1;ROT=0;let s=chimney(b);HMUL=o;ROT=k;if(s){s=[s[0]+of[0],s[1]+of[1]]}if(s)this.fx.smoke(s[0],s[1]-(h.bz(b)-LZ))}
+   if(act&&(b.type=='hq'||b.type=='cafe'||b.type=='proc'||b.type=='tug'||b.type=='bakery'||b.type=='inn')&&Math.random()<dt*1.6){const o=HMUL,k=ROT,of=bOff(b);HMUL=(BIGH[b.type]||1)*lvH(b);ROT=0;let s=chimney(b);HMUL=o;ROT=k;if(s){s=[s[0]+of[0],s[1]+of[1]]}if(s)this.fx.smoke(s[0],s[1]-(h.bz(b)-LZ))}
   }
  }
  trySpawn(h){if(!h.buildings.some(b=>b.type=='pier'||b.type=='crane'))return;if(h.ships.filter(s=>!s.own).length>=SHIPMAX[h.hqLv-1])return;const free=h.freeBerths();const anch=h.ships.filter(s=>s.state=='anchored'||s.state=='toAnchor').length;
@@ -1575,7 +1575,8 @@ function drawStreet(c,x,y,g,z,k,t,lights,night){const h1=hash(x,y,51);
   if(night&&lights)lights.push([b[0],b[1],22,'255,220,150']);
   if(k>=4){c.strokeStyle='rgba(74,59,50,.5)';c.lineWidth=.7;const e=P(x+.92,y+1.08,z+18);c.beginPath();c.moveTo(b[0],b[1]);c.quadraticCurveTo((b[0]+e[0])/2,(b[1]+e[1])/2+5,e[0],e[1]);c.stroke();for(let i=1;i<5;i++){const f=i/5,px=lerp(b[0],e[0],f),py=lerp(b[1],e[1],f)+Math.sin(f*Math.PI)*5;c.fillStyle=['#E07A5F','#F2B84B','#7FB8E0','#8FC79A'][i%4];c.beginPath();c.moveTo(px-1.6,py);c.lineTo(px+1.6,py);c.lineTo(px,py+3);c.fill()}}}}
 /* ---- building art ---- */
-function drawBuilding(c,b,h,t,lights,ghost){const o=HMUL;HMUL=BIGH[b.type]||1;try{drawBuilding0(c,b,h,t,lights,ghost)}finally{HMUL=o}}
+function lvH(b){const d=DEFS[b.type];return d&&(d.maxLv||1)>1&&!SHORE.has(b.type)?1+.09*((b.level||1)-1):1}
+function drawBuilding(c,b,h,t,lights,ghost){const o=HMUL;HMUL=(BIGH[b.type]||1)*lvH(b);try{drawBuilding0(c,b,h,t,lights,ghost)}finally{HMUL=o}}
 function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.level,hd=h?h.def:HARBORS[0],roof=hd.roof;
  const sc=b.bounce>0?Math.sin(b.bounce*Math.PI*3)*.08*b.bounce:0;const base=P(b.cx(),b.cy(),LZ);
  c.save();if(sc){c.translate(base[0],base[1]);c.scale(1-sc*.6,1+sc);c.translate(-base[0],-base[1])}
@@ -1772,7 +1773,7 @@ function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.leve
   if(b.catT<=0){const z=(t*.6)%1;c.globalAlpha=1-z;c.fillStyle='#4A3B32';c.font='900 '+(9+z*5)+'px sans-serif';c.fillText('z',p[0]+12+z*6,p[1]-16-z*14);c.globalAlpha=1}break}
  }
  c.restore();
- if(!ghost&&(d.maxLv||1)>1&&lv>1)drawLevelSign(c,b,lv,d.maxLv,t,lights);
+ if(!ghost&&(d.maxLv||1)>1&&lv>1){drawLevelDeco(c,b,lv,d.maxLv,t,lights);drawLevelSign(c,b,lv,d.maxLv,t,lights)}
  if(b.build&&!ghost)drawScaffold(c,b,t);
 }
 function bigSegs(b){const d=b.dir,out=[];for(let a=.45;a<2.75;a+=.3){const a1=Math.min(2.75,a+.3);out.push({a0:a,a1,cx:b.x+.5+d[0]*(a+a1)/2-d[1]*.52,cy:b.y+.5+d[1]*(a+a1)/2+d[0]*.52,end:a1>=2.74})}return out}
@@ -1800,6 +1801,39 @@ function drawGhostDots(c,wx,wy,sc,fn){const m=c.getTransform(),k=Math.hypot(m.a,
  const sx=m.a*wx+m.c*wy+m.e,sy=m.b*wx+m.d*wy+m.f;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.save();g.translate(-((sx-ox)%sp),-((sy-oy)%sp));g.fillStyle=pat;g.fillRect(0,0,S+sp,H+sp);g.restore();g.globalCompositeOperation='source-over';
  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,0,0,S,H,Math.round(sx-ox),Math.round(sy-oy),S,H);c.restore()}
 function starPath(c,cx,cy,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}c.closePath()}
+const PXPAL={o:'#C9744A',O:'#8E4F2E',g:'#7BC07A',G:'#4E8F55',r:'#E07A5F',R:'#B5513D',p:'#F4A6B7',y:'#F2C14E',u:'#F2B84B',U:'#C98E2B',w:'#FFFDF7',b:'#7FB8E0',B:'#2F5E96',k:'#4A3B32',n:'#A87A52',N:'#6B4A30',l:'#E2C08F',s:'#C9CDD2',S:'#8E9AA4',e:'#8FC79A',E:'#5E9E6E',v:'#B59AD8'};
+const PXS={
+ pot:['.p.y.','pgpgy','.gGg.','.ooo.','.OoO.'],
+ pot2:['.y.p.','ygygp','.gGg.','.ooo.','.OoO.'],
+ lamp:['.kkk.','kyyyk','kyyyk','.kkk.','..k..','..k..','..k..','..k..','.kkk.'],
+ barrels:['.nn..nn.','nNNnnNNn','nnnnnnnn','nNNnnNNn','.nn..nn.'],
+ crates:['...rrr..','...rRr..','eeerrr..','eEeuuu..','eeeuUu..'],
+ timber:['.l.l.l.','lnlnlnl','.l.l.l.','NNNNNNN','lnlnlnl'],
+ fish:['b.s.b','sbsbs','nnnnn','nNnNn','.nnn.'],
+ buoy:['.rwr.','w...w','r...r','w...w','.rwr.'],
+ mail:['.rrr.','rrrrr','rkkkr','rrrrr','..k..','..k..','.kkk.'],
+ parcels:['..ll..','..lN..','llllll','lNllNl'],
+ bench:['nnnnnn','NNNNNN','......','nnnnnn','k....k'],
+ parasol:['...r...','.rwrwr.','rwrwrwr','...k...','...k...','.nnnnn.','..k.k..'],
+ parasol2:['...b...','.bwbwb.','bwbwbwb','...k...','...k...','.nnnnn.','..k.k..'],
+ bread:['.u.u.','UuUuU','nnnnn','.nnn.'],
+ barrow:['llll..','nnnnnn','.nnnn.','k...kk'],
+ paint:['rr.bb.yy','rr.bb.yy','ss.ss.ss'],
+ sack:['.ll.','llll','lNll','llll'],
+};
+const LVDECO={hq:['barrels','bench'],boatyard:['paint'],pier:['fish','buoy'],crane:['crates','lamp'],tug:['buoy'],warehouse:['timber','timber'],packer:['crates'],proc:['barrels','barrels'],dockhand:['barrow'],post:['mail','parcels'],depot:['crates','sack'],cafe:['parasol','parasol2'],yard:['crates','crates'],market:['fish','parasol2'],inn:['bench','pot2'],bakery:['bread','bench'],icecream:['parasol2'],jetty:['buoy','fish']};
+function pxSpr(c,k,x,y,ps=2.6){const S=PXS[k];if(!S)return;const w=S[0].length,h=S.length,x0=Math.round(x-w*ps/2),y0=Math.round(y-h*ps);
+ c.fillStyle='rgba(60,40,30,.22)';c.fillRect(x0,y0+h*ps-1,w*ps,2);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=S[j][i];if(ch=='.')continue;c.fillStyle=PXPAL[ch];c.fillRect(x0+i*ps,y0+j*ps,ps,ps)}}
+function drawLevelDeco(c,b,lv,max,t,lights){const sh=SHORE.has(b.type),z=sh?5:LZ,x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h,th=LVDECO[b.type]||[];
+ const at=(u,v,k)=>{const p=P(u,v,z);pxSpr(c,k,p[0],p[1])};
+ const lamp=(u,v)=>{const p=P(u,v,z);pxSpr(c,'lamp',p[0],p[1]);if(lights)lights.push([p[0],p[1]-14,14,'255,214,130'])};
+ if(sh){if(th[0])at(x0+.2,y1-.15,th[0]);if(lv>=3&&th[1])at(x1-.15,y0+.25,th[1]);if(lv>=3)lamp(x0+.15,y0+.2)}
+ else{at(x0+.14,y1-.06,lv%2?'pot2':'pot');if(th[0])at(x0+b.w*.45,y1-.04,th[0]);
+  if(lv>=3){lamp(x1-.05,y0+.14);if(th[1])at(x1-.04,y0+b.h*.5,th[1]);at(x0+b.w*.78,y1-.04,'pot2')}
+  if(lv>=4){const p=P(x0+.06,y0+.06,LZ),fl=Math.round(Math.sin(t*4)*1);c.fillStyle='#4A3B32';c.fillRect(p[0]-1,p[1]-30,2,30);c.fillStyle=lv>=5?'#F2B84B':'#E07A5F';for(let j=0;j<5;j++)c.fillRect(p[0]+1,p[1]-30+j*2+(j>1&&j<4?fl:0),10-Math.abs(j-2)*3,2);c.fillStyle='#F2C14E';c.fillRect(p[0]-2,p[1]-33,4,3)}
+  if(lv>=5){for(const[u,v]of[[x0+.05,y1-.5],[x1-.5,y0+.05]]){const p=P(u,v,LZ);c.fillStyle='#F2B84B';c.fillRect(p[0]-3,p[1]-12,6,12);c.fillStyle='#FFFDF7';c.fillRect(p[0]-2,p[1]-14,4,2)}}}
+ if(lv>=max){const p=P(x1-.13,y1-.1,z),tw=Math.sin(t*3+b.x)*.5+.5,sx=p[0],sy=p[1]-30;c.fillStyle=`rgba(255,224,138,${.5+.5*tw})`;c.fillRect(sx-1,sy-4,2,8);c.fillRect(sx-4,sy-1,8,2);c.fillStyle='#FFFDF7';c.fillRect(sx-1,sy-1,2,2);if(tw>.7){c.fillStyle='#FFE08A';c.fillRect(sx-6,sy-6,1,1);c.fillRect(sx+5,sy+5,1,1)}}}
 function drawLevelSign(c,b,lv,max,t,lights){const z=SHORE.has(b.type)?5:LZ,p=P(b.x+b.w-.13,b.y+b.h-.1,z),n=lv-1,top=max&&lv>=max,bw=5+n*7,bh=9,bx=p[0]-bw/2,by=p[1]-21;
  c.fillStyle='#8B6A4E';c.fillRect(p[0]-1,by+bh-1,2,22-bh);
  c.fillStyle='rgba(60,40,30,.25)';c.beginPath();c.ellipse(p[0],p[1],4,1.6,0,0,6.28);c.fill();
