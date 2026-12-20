@@ -2468,7 +2468,17 @@ function lifeTap(h,a){if(a.k=='eseal'&&!SealGame.on){a.bounce=1.6;a.say=1.4;cons
  if(!a.tipped&&Math.random()<.35){a.tipped=1;W.earn(rint(1,4),p[0],p[1]-30,h)}}
 const TREEMIX={sunbeam:['round','round','palm','blossom','round','palm','bush','round','round','palm'],coral:['palm','palm','banana','palm','round','palm','bush','banana'],puffin:['pine','pine','round','birch','pine','pine','bush','pine'],aurora:['pine','pine','pine','birch','pine','bush','pine']};
 function treeKind(h,x,y,e){const m=TREEMIX[h.id]||TREEMIX.sunbeam;if(e>=2&&hash(x,y,63)<.5&&(h.id=='puffin'||h.id=='aurora'))return'pine';return m[Math.floor(hash(x,y,61)*m.length)]}
-function drawTree(c,x,y,kind,t,s=1,snow,z=LZ){const p=P(x,y,z),sw=Math.sin(t*1.3+x*1.7+y)*2.2*s;
+let treeJolt=0;
+const CHOP=4;/* taps to chop a tree down */
+function treeShake(h,i){const T=h._tap;if(!T||T.i!==i)return 0;const a=performance.now()/1000-T.at;return a>.7?0:(2.2+T.n*1.6)*(1-a/.7)}
+function treeAt(h,sx,sy){/* the tree whose canopy or trunk is under the finger */const g=h.grid,[px,py]=R.pick(sx,sy);let best=null,bd=1e9;
+ for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++){if(!g.in(x,y))continue;const i=y*N+x;if(!g.tree[i]||g.occ[i])continue;const z=g.z(x,y)||LZ;for(const zz of[z+4,z+18]){const[qx,qy]=R.ws(...P(x+.5,y+.5,zz)),d=Math.hypot(qx-sx,qy-sy);if(d<bd){bd=d;best=i}}}
+ return bd<Math.max(22,13*R.cam.z)?best:null}
+function tapTree(h,i){const g=h.grid,x=i%N,y=(i/N)|0,z=g.z(x,y)||LZ,now=performance.now()/1000;let T=h._tap;if(!T||T.i!==i||now-T.at>2.5)T=h._tap={i,n:0,at:now};T.n++;T.at=now;
+ const p=P(x+.5,y+.5,z+20);
+ if(T.n<CHOP){W.fx.sparkle(p[0],p[1],4+T.n*2,['#5E9E6E','#8CC596','#B9E0B4']);SFX.note(330+T.n*40,0,.12,.18);buzz(6+T.n*3);return}
+ g.tree[i]=0;g.ver++;h._tap=null;const q=P(x+.5,y+.5,z+6);W.fx.sparkle(q[0],q[1],14,['#9A7050','#C89B6D','#8CC596','#F6E6C9']);W.fx.text&&W.fx.text(q[0],q[1]-24,'Timber! 🪵','#7A5236');SFX.seq([196,147],.08,.4);buzz([10,30,20])}
+function drawTree(c,x,y,kind,t,s=1,snow,z=LZ){const p=P(x,y,z),sw=Math.sin(t*1.3+x*1.7+y)*2.2*s+treeJolt*Math.sin(t*38)*s;
  if(kind=='round'||kind=='blossom'){const pk=kind=='blossom',D=pk?'#C9708C':'#3F7A55',M=pk?'#EBA2B9':'#5E9E6E',Lt=pk?'#FAD0DC':'#8CC596',Hi=pk?'#FFF0F4':'#B9E0B4';
   // tapered trunk with a little root flare
   const tb=p[0],ty=p[1];c.fillStyle='#7A5236';c.beginPath();c.moveTo(tb-2.8*s,ty);c.quadraticCurveTo(tb-1.6*s,ty-4*s,tb-1.7*s,ty-13*s);c.lineTo(tb+1.7*s,ty-13*s);c.quadraticCurveTo(tb+1.6*s,ty-4*s,tb+2.8*s,ty);c.fill();c.fillStyle='#9A7050';c.fillRect(tb-1.4*s,ty-12*s,1.2*s,11*s);
@@ -2742,7 +2752,7 @@ R.draw=function(t){const c=this.c,h=W.h,g=h.grid,dpr=this.dpr,cam=this.cam,z=cam
  for(let i=0;i<N*N;i++)if(g.road[i]&&!g.land(i%N,(i/N)|0)){const x=i%N,y=(i/N)|0,pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(x+.5,y+.5)+.45,()=>{drawBridge(c,x,y,g,g.road[i]==3?1:g.road[i],t);if(g.road[i]==3)drawRail(c,x,y,g,LZ+1)}])}
  {const tk=W.tier(),nt=W.night()>.4,LL=this.lights;for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;if(g.home[i]&&!g.occ[i]&&!g.road[i]&&g.land(x,y)){const pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const z=g.z(x,y);const lv=h.homeLv(i);objs.push([dk(x+.5,y+.5)-.2,()=>drawCottage(c,x,y,z,t,LL,nt,lv)])}
   else if(tk>=2&&g.road[i]==1&&g.land(x,y)&&!rampDir(g,x,y)&&(hash(x,y,51)<.22||hash(x,y,52)<.16)){const pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const z=g.z(x,y);objs.push([dk(x+.5,y+.5)-.1,()=>drawStreet(c,x,y,g,z,tk,t,LL,nt)])}}}
- for(let i=0;i<N*N;i++)if(g.tree[i]&&!g.occ[i]){const x=i%N,y=(i/N)|0,pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const tz=g.z(x,y),kd=treeKind(h,x,y,g.e[i]),ts=.82+hash(x,y,62)*.34,ox=(hash(x,y,64)-.5)*.3,oy=(hash(y,x,64)-.5)*.3;const sn=h.id=='aurora'||(h.id=='puffin'&&g.e[i]>=2);objs.push([dk(x+.5,y+.5)-.4,()=>drawTree(c,x+.5+ox,y+.5+oy,kd,t,ts,sn,tz)]);if((kd=='round'||kd=='pine')&&hash(x,y,67)<.4){const k2=hash(y,x,68)<.5?'bush':kd;objs.push([dk(x+.8,y+.25)-.41,()=>drawTree(c,x+.82,y+.22,k2,t,ts*.72,sn,tz)])}}
+ for(let i=0;i<N*N;i++)if(g.tree[i]&&!g.occ[i]){const x=i%N,y=(i/N)|0,pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const tz=g.z(x,y),kd=treeKind(h,x,y,g.e[i]),ts=.82+hash(x,y,62)*.34,ox=(hash(x,y,64)-.5)*.3,oy=(hash(y,x,64)-.5)*.3;const sn=h.id=='aurora'||(h.id=='puffin'&&g.e[i]>=2);const jo=treeShake(h,i);objs.push([dk(x+.5,y+.5)-.4,()=>{treeJolt=jo;drawTree(c,x+.5+ox,y+.5+oy,kd,t,ts,sn,tz);treeJolt=0}]);if((kd=='round'||kd=='pine')&&hash(x,y,67)<.4){const k2=hash(y,x,68)<.5?'bush':kd;objs.push([dk(x+.8,y+.25)-.41,()=>{treeJolt=jo*.6;drawTree(c,x+.82,y+.22,k2,t,ts*.72,sn,tz);treeJolt=0}])}}
  for(const r of h.rocks||[]){const i=r.y*N+r.x;if(g.occ[i]||g.road[i])continue;const pp=P(r.x+.5,r.y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(r.x+.5,r.y+.5)-.35,()=>drawRock(c,h,r,t)])}
  for(const m of h.marks||[]){const pp=P(m.x+.5,m.y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(m.x+.5,m.y+.5)-.25,()=>drawMark(c,h,m,t,this.lights)])}
  if(h.exit){const[ex,ey]=h.exit,ez=g.z(ex,ey)||LZ;objs.push([dk(ex+.5,ey+.5)-.3,()=>{const p=P(ex+.75,ey+.3,ez);c.strokeStyle='#6B4A30';c.lineWidth=2.5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-22);c.stroke();c.fillStyle='#C89B6D';c.beginPath();c.moveTo(p[0]-14,p[1]-30);c.lineTo(p[0]+12,p[1]-30);c.lineTo(p[0]+18,p[1]-25);c.lineTo(p[0]+12,p[1]-20);c.lineTo(p[0]-14,p[1]-20);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.fillRect(p[0]-14,p[1]-22,26,2);c.fillStyle='#FFFDF7';c.font='900 7px sans-serif';c.textAlign='center';c.fillText('FARMS',p[0]+1,p[1]-22.5)}])}
@@ -3467,6 +3477,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     const poly=[lft,fr,rgt,[rgt[0],rgt[1]-Hs],[bk[0],bk[1]-Hs],[lft[0],lft[1]-Hs]];let pos=0,neg=0;for(let i=0;i<6;i++){const a=poly[i],b2=poly[(i+1)%6],cr=(b2[0]-a[0])*(sy-a[1])-(b2[1]-a[1])*(sx-a[0]);if(cr>1)pos++;else if(cr<-1)neg++}const inside=!(pos&&neg);
     if(inside){const dep=dk(o.cx(),o.cy())+(o.w+o.h)/2;cands.push([dep,o]);if(dep>bd){bd=dep;best=o}}}const pk=R.pickPix(cands,sx,sy,h);if(pk)b=pk;else if(!b&&best)b=best}
   if(b){if(b.type=='cat'){this.petCat(b);return}b.bounce=.6;SFX.tap();buzz(8);this.inspect(b);return}
+  {const ti=treeAt(h,sx,sy);if(ti!=null){this.closeSheet();tapTree(h,ti);return}}
   this.closeSheet()},
  petCat(b){if(b.catT>0){toast('Shh… the cat is dreaming of fish');b.bounce=.4;return}const h=W.h,p=P(b.cx(),b.cy(),LZ+20),n=rint(6,16);W.earn(n,p[0],p[1],h);b.catT=45;b.bounce=1;SFX.meow();buzz();W.sticker('cat');W.fx.sparkle(p[0],p[1],8,['#F4A6B7','#fff']);if(Math.random()<.08){W.shells++;toast('The cat found a Starlight Shell!')}},
  route(h,from,goal,v){const blob=roadBlob;/* cheapest land route from tile `from` to any tile where goal(i) */const g=h.grid,dist=new Float32Array(N*N).fill(1e9),prev=new Int32Array(N*N).fill(-1),open=[];
