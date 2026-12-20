@@ -323,7 +323,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* ---- compact HUD (one top row + quick menu) ---- */
 #hud .row.r2{display:none}
 #hud .pill{height:42px}
-#hud .place #pHarbor{padding:0 10px 0 6px;gap:6px}
+#hud .place{flex:none}#hud .place #pHarbor{padding:0 14px 0 12px!important;gap:8px!important;justify-content:center}#hud .place #pTime{width:auto!important;min-width:0!important;padding:0!important;margin:0!important;display:flex;align-items:center}#hud .place #timeIc{width:22px!important;height:22px!important}#hud .place #pHarbor .badge{top:-7px;right:-7px}
 #hName{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 #pcWrap{top:calc(var(--st) + 58px)}
 #side{top:calc(var(--st) + 58px);gap:8px}
@@ -340,6 +340,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #qmenu #pCotd canvas{width:36px;height:23px}#qmenu #pCotd b{position:absolute;bottom:1px;right:2px;font-size:10px;background:#F2B84B;color:#fff;border-radius:7px;padding:0 3px;line-height:14px}
 #qmenu [data-tip]::after{content:attr(data-tip);position:absolute;right:54px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(74,59,50,.86);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:10px;pointer-events:none}
 @media (orientation:landscape) and (max-height:500px){#side{top:calc(var(--st) + 6px)}#hud{right:calc(var(--sr) + 70px)!important}#pcWrap{top:calc(var(--st) + 56px)}}
+
+#toasts .toast{font-size:13px;padding:6px 14px 6px 6px;max-width:min(92vw,380px);line-height:1.25}#toasts .toast span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#toasts .toast .ti{flex:none}
 </style>
 </head>
 <body>
@@ -3181,11 +3183,16 @@ function dexTabs(on){const fd=W.fishDex||{},bd=W.boatDex||{},fk=Object.keys(FISH
  return`<div class="dxtab"><button data-dx="fish" class="${on=='fish'?'on':''}">🐟 Fish <small>${f}/${fk.length}</small></button><button data-dx="boat" class="${on=='boat'?'on':''}">⛵ Boats <small>${b}/${BOATK.length}</small></button></div>`}
 let toastN=0;
 function toastSpot(){const box=$('#toasts'),wr=$('#pcWrap'),pc=$('#postcard');if(!box)return;let top='';if(wr&&!wr.hidden&&!wr.classList.contains('mini')&&pc){const r=pc.getBoundingClientRect(),o=(box.offsetParent||document.body).getBoundingClientRect();if(r.height>0&&r.left<innerWidth/2)top=Math.round(r.bottom-o.top+10)+'px'}box.style.top=top}
-function toast(s,kind){const box=$('#toasts');toastSpot();kind=kind||(/sticker/i.test(s)?'star':/shell/i.test(s)?'shell':/\+\$|coin|tip|earn/i.test(s)?'coin':/morning|night|welcome/i.test(s)?'sun':/\bfull\b|limit|needs|not enough|no free|can't|cannot|blocked|\bkeep\b|stays|too early/i.test(s)?'warn':'info');
- const last=box.lastElementChild;if(last&&last._s==s&&!last.classList.contains('out')){last._n=(last._n||1)+1;last.querySelector('.x').textContent='×'+last._n;last.classList.remove('bump');void last.offsetWidth;last.classList.add('bump');clearTimeout(last._to);last._to=setTimeout(()=>{last.classList.add('out');setTimeout(()=>last.remove(),450)},2600);return}
+function toast(s,kind){const Q=toast.q,box=$('#toasts'),cur=box&&[...box.children].find(e=>!e.classList.contains('out'));
+ if(!cur||cur._s==s){_toast(s,kind);return}if(Q.some(q=>q[0]==s))return;const imp=q=>/star|warn|boat:|fish:/.test(q||'');if(Q.length>=3){if(!imp(kind))return;const k=Q.findIndex(q=>!imp(q[1]));if(k>=0)Q.splice(k,1);else Q.shift()}Q.push([s,kind]);
+ clearTimeout(cur._to);cur._to=setTimeout(()=>{cur.classList.add('out');setTimeout(()=>{cur.remove();toastNext()},300)},900)}
+toast.q=[];
+function toastNext(){const box=$('#toasts');if(!box||[...box.children].some(e=>!e.classList.contains('out')))return;const n=toast.q.shift();if(n)_toast(n[0],n[1])}
+function _toast(s,kind){const box=$('#toasts');toastSpot();kind=kind||(/sticker/i.test(s)?'star':/shell/i.test(s)?'shell':/\+\$|coin|tip|earn/i.test(s)?'coin':/morning|night|welcome/i.test(s)?'sun':/\bfull\b|limit|needs|not enough|no free|can't|cannot|blocked|\bkeep\b|stays|too early/i.test(s)?'warn':'info');
+ const last=box.lastElementChild;if(last&&last._s==s&&!last.classList.contains('out')){last._n=(last._n||1)+1;last.querySelector('.x').textContent='×'+last._n;last.classList.remove('bump');void last.offsetWidth;last.classList.add('bump');clearTimeout(last._to);last._to=setTimeout(()=>{last.classList.add('out');setTimeout(()=>{last.remove();toastNext()},300)},2600);return}
  const ic={coin:'<i class="ti" style="background:#F2B84B">$</i>',star:'<i class="ti" style="background:#F2B84B">★</i>',shell:'<i class="ti" style="background:#F4A6B7">✦</i>',warn:'<i class="ti" style="background:#E07A5F">!</i>',sun:'<i class="ti" style="background:#7FB8E0">☀</i>',info:'<i class="ti" style="background:#8FC79A">i</i>',fish:'<i class="ti" style="background:#4DA6C9">❯</i>'}[kind]||(/^fish:/.test(kind)&&FISHK[kind.slice(5)]?`<i class="ti tfish"><img src="${fishIcon(kind.slice(5))}" alt=""></i>`:'');
- const el=document.createElement('div');el.className='toast t-'+kind;el._s=s;el.innerHTML=ic+'<span></span><b class="x"></b>';el.querySelector('span').textContent=s;el.onclick=()=>{clearTimeout(el._to);el.classList.add('out');setTimeout(()=>el.remove(),300);const fk=/^fish:/.test(kind)&&kind.slice(5);if(fk&&W.fishDex&&W.fishDex[fk])UI.openDex(fk);if(/^boat:/.test(kind))UI.openBoats(kind.slice(5))};if(/^boat:/.test(kind))el.classList.add('tap');if(/^fish:/.test(kind)&&W.fishDex&&W.fishDex[kind.slice(5)])el.classList.add('tap');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();
- if(kind=='warn')buzz([8,40,8]);el._to=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450)},kind=='warn'?3000:2400)}
+ const el=document.createElement('div');el.className='toast t-'+kind;el._s=s;el.innerHTML=ic+'<span></span><b class="x"></b>';el.querySelector('span').textContent=s;el.onclick=()=>{clearTimeout(el._to);el.classList.add('out');setTimeout(()=>{el.remove();toastNext()},250);const fk=/^fish:/.test(kind)&&kind.slice(5);if(fk&&W.fishDex&&W.fishDex[fk])UI.openDex(fk);if(/^boat:/.test(kind))UI.openBoats(kind.slice(5))};if(/^boat:/.test(kind))el.classList.add('tap');if(/^fish:/.test(kind)&&W.fishDex&&W.fishDex[kind.slice(5)])el.classList.add('tap');box.appendChild(el);while(box.children.length>1)box.firstChild.remove();
+ if(kind=='warn')buzz([8,40,8]);el._to=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();toastNext()},300)},Math.min(4200,1500+s.length*24)*(toast.q.length?.7:1))}
 function goalDot(){const d=W.daily,el=$('#gDot');if(!el)return;const fresh=d&&d.day!==W.seenDaily;el.classList.toggle('on',!!fresh)};
 function openGoals(tab){SFX.tap();W.weekTick();W.dailyTick();W.seenDaily=W.daily.day;goalDot();tab=tab||UI.gTab||'stars';UI.gTab=tab;const h=W.h,k=harbourStars(h),sc=harbourScore(h),nx=STARPTS[Math.min(5,k+1)],ms=maxStars();
  const tabs=[['stars','⭐ Rating'],['town','🏘️ Town'],['week','🎪 This week'],['today','📅 Goals'],['shop','🐚 Shop']].map(([t,l])=>`<button class="${t==tab?'on':''}" data-gt="${t}">${l}</button>`).join('');let body='';
@@ -3236,7 +3243,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#pTown').onclick=()=>{const k=W.tier(),T=TIERS[k],nx=TIERS[k+1];SFX.tap();openGoals('town');return;toast(nx?`${T[2]} ${T[1]} · 👥 ${townPop(W.h)} people · earn $${fmt(nx[0]-(W.earned||0))} more from ships & trains to become a ${nx[1]} ${nx[2]} (${TIER_PERKS[k+1]})`:`${T[2]} ${T[1]} — your town is at its finest!`,'star')};
   $('#btnGoals').onclick=()=>openGoals();
   $('#pHarbor').onclick=e=>{if(e.target.closest('#pTime')){SFX.tap();toast(`${W.phase()} · ${W.tideHigh()>.5?'High':'Low'} tide · ${({sunny:'Sunny',drizzle:'Drizzle',cloudy:'Cloudy'})[W.weather]||W.weather}`);return}this.openSea()};$('#btnMap').onclick=()=>this.openSea();$('#btnDex').onclick=()=>W.lastDex=='boat'?this.openBoats():this.openDex();
-  $('#btnCenter').onclick=()=>{R.center();SFX.tap()};$('#btnFish').onclick=()=>Fishing.open();$('#btnRot').onclick=()=>R.rotate();window.__fish=Fishing;window.__P=P;window.__rot=()=>ROT;window.__SHIPMAX=SHIPMAX;$('#btnLog').onclick=()=>this.openLog();{const wr=$('#pcWrap');try{if(localStorage.getItem('pocketPort.pcMini')=='1')wr.classList.add('mini')}catch(e){}const pc=$('#postcard');let autoT=0,touched=0;wr.addEventListener('pointerdown',()=>{touched=1},true);
+  $('#btnCenter').onclick=()=>{R.center();SFX.tap()};$('#btnFish').onclick=()=>Fishing.open();$('#btnRot').onclick=()=>R.rotate();window.__fish=Fishing;window.__toast=toast;window.__P=P;window.__rot=()=>ROT;window.__SHIPMAX=SHIPMAX;$('#btnLog').onclick=()=>this.openLog();{const wr=$('#pcWrap');try{if(localStorage.getItem('pocketPort.pcMini')=='1')wr.classList.add('mini')}catch(e){}const pc=$('#postcard');let autoT=0,touched=0;wr.addEventListener('pointerdown',()=>{touched=1},true);
    const stopAuto=()=>{clearTimeout(autoT);wr.classList.remove('auto')};
    const startAuto=ms=>{stopAuto();wr.style.setProperty('--pcT',ms+'ms');void wr.offsetWidth;wr.classList.add('auto');autoT=setTimeout(()=>{wr.classList.remove('auto');if(!wr.classList.contains('mini'))set(true,1)},ms)};
    const set=(m,quiet,keep)=>{wr.classList.toggle('mini',m);setTimeout(toastSpot,m?60:560);wr.classList.remove('nudge');pc.style.transform='';stopAuto();if(!keep)try{localStorage.setItem('pocketPort.pcMini',m?'1':'0')}catch(e){}if(!quiet){SFX.tap();buzz(8)}};
