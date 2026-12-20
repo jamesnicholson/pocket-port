@@ -67,7 +67,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;touch-action:pan-x;overscroll-behavior-x:contain}
 .card{flex:none;width:104px;scroll-snap-align:start;background:#FFF;border-radius:16px;box-shadow:0 2px 8px rgba(60,40,20,.12);padding:6px 6px 8px;text-align:center;position:relative;border:3px solid transparent}
 .card.on{border-color:var(--roof)}
-.card.lock{opacity:.55}
+.card.lock{opacity:.5;filter:grayscale(.5)}.card .c.poor{color:#C9634C}
+.card.more{background:#F3EBDD;box-shadow:none;border:2px dashed #DCCBB0;display:flex;flex-direction:column;align-items:center;justify-content:center}.card.more .mi{font-size:30px;height:72px;display:flex;align-items:center}.card.more .c{color:var(--ink2);font-size:12px}
+#tabs button{position:relative}#tabs button.dim{opacity:.5}#tabs button i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#7DBF8A;color:#fff;font-style:normal;font-size:11px;font-weight:900;line-height:18px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.2)}#tabs{padding-top:4px}
 .card img{width:84px;height:72px;display:block;margin:0 auto;object-fit:contain;pointer-events:none}
 .card .n{font-size:12px;font-weight:800;line-height:1.15;height:28px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .card .c{font-size:13px;font-weight:900;color:#B5781E;margin-top:2px}
@@ -120,7 +122,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bt:disabled{opacity:.45;box-shadow:none}
 .bt:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 /* ghost */
-#ghostUI{position:absolute;display:none;gap:14px;z-index:6;transform:translate(-50%,-100%)}
+#ghostUI{position:absolute;display:none;flex-direction:column;align-items:center;gap:8px;z-index:6;transform:translate(-50%,-100%)}#ghostUI .gb{display:flex;gap:14px}#gTip{pointer-events:none;background:#FFF4E0;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px;box-shadow:var(--sh);white-space:nowrap;color:#2E7D6B;max-width:80vw;overflow:hidden;text-overflow:ellipsis}#gTip.bad{color:#C9634C}#ghostUI.drag .gb{opacity:.3}
 #ghostUI.on{display:flex}
 #ghostUI button{width:52px;height:52px;border-radius:50%;font-size:24px;font-weight:900;color:#fff;box-shadow:var(--sh)}
 #gOk{background:#7DBF8A}
@@ -324,7 +326,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <div id="cards"></div>
 </div>
 <div id="sheet"></div>
-<div id="ghostUI"><button id="gOk" aria-label="Confirm">✓</button><button id="gNo" aria-label="Cancel">✕</button></div>
+<div id="ghostUI"><div id="gTip"></div><div class="gb"><button id="gOk" aria-label="Confirm">✓</button><button id="gNo" aria-label="Cancel">✕</button></div></div>
 <div id="toasts"></div>
 <div id="fishG"><canvas id="fishCv"></canvas><div class="fb"><div class="pill"><span class="coin">$</span><b id="fCoins">0</b></div><div class="pill" id="fCount">🐟 0</div></div><button class="fx" id="fishX" aria-label="Stop fishing">✕</button><button class="nb" id="fishNb">A boat is waiting — back to the docks!</button></div>
 <div id="reelG"><div class="rc"><div class="rh" id="reelH">🎣 A bite!</div><canvas id="reelCv" width="128" height="112"></canvas><div class="rbar"><i id="reelP"></i><b id="reelTm"></b></div><div class="rt" id="reelT">Tap to pull!</div></div></div>
@@ -944,7 +946,7 @@ class ParticleEffects{
  constructor(){this.p=[]}
  add(o){if(this.p.length<400)this.p.push(Object.assign({t:0,life:1},o))}
  smoke(wx,wy){this.add({k:'smoke',x:wx,y:wy,vx:rnd(2,6),vy:rnd(-14,-9),r:rnd(3,4.5),life:rnd(1.6,2.4)})}
- text(wx,wy,s,col='#5A3A08',fish,ship){for(let k=0;k<6;k++){const hit=this.p.some(q=>q.k=='text'&&q.t>=0&&q.t<q.life*.7&&Math.abs(q.x-wx)<70&&Math.abs(q.y-wy)<24);if(!hit)break;wy-=26}this.add({k:'text',x:wx,y:wy,s,col,fish,ship,life:ship?2.2:1.6})}
+ text(wx,wy,s,col='#5A3A08',fish,ship){{const same=this.p.find(q=>q.k=='text'&&q.s===s&&q.t<q.life&&Math.abs(q.x-wx)<140&&Math.abs(q.y-wy)<90);if(same){same.t=Math.min(same.t,.15);return}}for(let k=0;k<6;k++){const hit=this.p.some(q=>q.k=='text'&&q.t>=0&&q.t<q.life*.7&&Math.abs(q.x-wx)<70&&Math.abs(q.y-wy)<24);if(!hit)break;wy-=26}this.add({k:'text',x:wx,y:wy,s,col,fish,ship,life:ship?2.2:1.6})}
  crate(a,b,col,delay=0){this.add({k:'crate',a,b,col,life:.6,t:-delay})}
  sparkle(wx,wy,n=10,cols=['#F2B84B','#fff','#F4A6B7']){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(20,60);this.add({k:'spark',x:wx,y:wy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,col:pick(cols),life:rnd(.5,1)})}}
  update(dt){for(const p of this.p){p.t+=dt;if(p.k=='smoke'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*4}else if(p.k=='spark'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt}else if(p.k=='text')p.y-=22*dt;else if(p.k=='wake'){p.r+=dt*9;p.x+=(p.dx||0)*dt}}this.p=this.p.filter(p=>p.t<p.life)}
@@ -2628,17 +2630,19 @@ class TouchInput{
   el.addEventListener('pointerdown',e=>this.down(e));addEventListener('pointermove',e=>this.move(e));addEventListener('pointerup',e=>this.up(e));addEventListener('pointercancel',e=>this.up(e,true));
   el.addEventListener('wheel',e=>{e.preventDefault();this.zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});el.addEventListener('contextmenu',e=>e.preventDefault())}
  down(e){SFX.init();if(SFX.ac&&SFX.ac.state=='suspended')SFX.ac.resume();this.el.setPointerCapture?.(e.pointerId);this.pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),btn:e.button});R.vel={x:0,y:0};R.target=null;
-  if(this.pts.size==1){this.mode='pending';this.vh=[]}else{this.mode='pinch';this.pinch=this.pinchState()}}
+  if(this.pts.size==1){this.mode='pending';this.vh=[];if(UI.ghostHit(e.clientX,e.clientY)){this.mode='ghost';UI.ghostGrab(e.clientX,e.clientY)}}else{if(this.mode=='ghost')UI.ghostDrop();this.mode='pinch';this.pinch=this.pinchState()}}
  pinchState(){const a=[...this.pts.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}
  move(e){const p=this.pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(this.mode=='pinch'&&this.pts.size>=2){const s=this.pinchState();this.zoomAt(s.cx,s.cy,s.d/Math.max(1,this.pinch.d));R.cam.x-=(s.cx-this.pinch.cx)/R.cam.z;R.cam.y-=(s.cy-this.pinch.cy)/R.cam.z;R.clampCam();this.pinch=s;return}
   if(this.mode=='pending'&&Math.hypot(p.x-p.sx,p.y-p.sy)>9){const tool=UI.tool&&DEFS[UI.tool].paint;this.mode=(tool&&p.btn==0&&!(UI.tool=='dredge'&&!UI.dredgeTile(p.sx,p.sy)))?'paint':'pan';if(this.mode=='paint'){UI.paintAt(p.sx,p.sy)}}
+  if(this.mode=='ghost'){UI.ghostMove(p.x,p.y);return}
   if(this.mode=='pan'){R.cam.x-=dx/R.cam.z;R.cam.y-=dy/R.cam.z;R.clampCam();this.vh.push([performance.now(),dx,dy]);if(this.vh.length>6)this.vh.shift()}
   else if(this.mode=='paint'){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));for(let k=1;k<=n;k++)UI.paintAt(p.x-dx+dx*k/n,p.y-dy+dy*k/n)}}
  up(e,cancel){const p=this.pts.get(e.pointerId);if(!p)return;this.pts.delete(e.pointerId);
   if(this.mode=='pending'&&!cancel&&performance.now()-p.t<500)UI.tap(p.x,p.y);
   if(this.mode=='pan'&&this.vh.length){const now=performance.now(),rec=this.vh.filter(v=>now-v[0]<100);if(rec.length){let vx=0,vy=0;for(const v of rec){vx+=v[1];vy+=v[2]}R.vel={x:-vx/rec.length/R.cam.z*60,y:-vy/rec.length/R.cam.z*60}}}
   if(this.mode=='paint')UI.paintEnd();
+  if(this.mode=='ghost')UI.ghostDrop();
   if(this.pts.size==0)this.mode=null;else if(this.pts.size==1)this.mode='panlock'}
  zoomAt(sx,sy,f){const[wx,wy]=R.sw(sx,sy);R.cam.z=clamp(R.cam.z*f,R.zmin,R.zmax);const[wx2,wy2]=R.sw(sx,sy);R.cam.x+=wx-wx2;R.cam.y+=wy-wy2;R.clampCam()}
 }
@@ -2671,7 +2675,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#buildBtn').onclick=()=>{this.openDrawer(true);SFX.tap()};$('#closeDrawer').onclick=()=>this.openDrawer(false);
   $('#tabs').innerHTML=[['harbor','Harbor'],['cargo','Cargo'],['paths','Paths'],['rail','Rail'],['cozy','Cozy'],['tools','Tools']].map(([k,n])=>`<button data-cat="${k}">${n}</button>`).join('');
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;this.cat=b.dataset.cat;this.renderCards();SFX.tap()};
-  {const cs=$('#cards');let st=null,last=0;const pickCard=t=>{const now=performance.now();if(now-last<350)return;last=now;this.selectTool(t,true)};
+  {const cs=$('#cards');let st=null,last=0;const pickCard=t=>{const now=performance.now();if(now-last<350)return;last=now;if(t=='__more'){this.showLock=this.showLock||{};this.showLock[this.cat]=!this.showLock[this.cat];SFX.tap();this.renderCards();if(this.showLock[this.cat])setTimeout(()=>cs.scrollTo({left:cs.scrollWidth,behavior:'smooth'}),30);return}this.selectTool(t,true)};
    cs.addEventListener('pointerdown',e=>{const b=e.target.closest('.card');st=b?{b,x:e.clientX,y:e.clientY,sl:cs.scrollLeft}:null});
    cs.addEventListener('pointerup',e=>{if(!st)return;const b=e.target.closest('.card')||st.b;if(b==st.b&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<14&&Math.abs(cs.scrollLeft-st.sl)<14)pickCard(b.dataset.t);st=null});
    cs.addEventListener('pointercancel',()=>{st=null});
@@ -2696,8 +2700,13 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
  },
  openDrawer(o){$('#drawer').classList.toggle('open',o);$('#buildBtn').style.display=o?'none':'';if(o){this.closeSheet();this.renderCards()}else{this.selectTool(null)}},
  renderCards(){const h=W.h;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat==this.cat));
-  $('#cards').innerHTML=Object.entries(DEFS).filter(([k,d])=>d.cat==this.cat).map(([k,d])=>{const lock=locked(d,h),cap=Economy.cap(h,k),cnt=h.count(k);
-   return`<button class="card${this.tool==k?' on':''}${lock?' lock':''}" data-t="${k}">${!lock&&d.caps&&cap>0&&cnt>=cap?'<span class="cnt full">Max</span>':!lock&&d.caps&&cnt>0?`<span class="cnt">${cnt} built</span>`:k=='dredge'&&W.freeDig?`<span class="cnt">${W.freeDig} free</span>`:''}<img alt="" src="${thumb(k,h)}"><div class="n">${k=='proc'?h.def.proc:k=='tree'?(h.def.tree=='palm'?'Palm Tree':'Pine Tree'):d.name}</div><div class="c">${lock?lockTxt(d,h,1):d.cost?'$'+fmt(d.cost)+(d.paint?'/tile':''):'Free'}</div></button>`}).join('');this.renderInfo()},
+  {const tb=$('#tabs').querySelectorAll('button');tb.forEach(b=>{const n=Object.entries(DEFS).filter(([k,d])=>d.cat==b.dataset.cat&&!locked(d,h)&&!(d.caps&&h.count(k)>=Economy.cap(h,k))&&(d.cost||0)<=W.coins).length,any=Object.values(DEFS).some(d=>d.cat==b.dataset.cat&&!locked(d,h));b.classList.toggle('dim',!any);let dot=b.querySelector('i');if(n){if(!dot){dot=document.createElement('i');b.appendChild(dot)}dot.textContent=n}else if(dot)dot.remove()})}
+  const all=Object.entries(DEFS).filter(([k,d])=>d.cat==this.cat),rdy=all.filter(([k,d])=>!locked(d,h)),lk=all.filter(([k,d])=>locked(d,h)),
+   score=([k,d])=>{const full=d.caps&&h.count(k)>=Economy.cap(h,k);return full?2:(d.cost||0)>W.coins?1:0};rdy.sort((a,b)=>score(a)-score(b));
+  this.showLock=this.showLock||{};const open=this.showLock[this.cat]||!rdy.length;
+  const list=rdy.concat(open?lk:[]);
+  $('#cards').innerHTML=list.map(([k,d])=>{const lock=locked(d,h),cap=Economy.cap(h,k),cnt=h.count(k),poor=!lock&&(d.cost||0)>W.coins;
+   return`<button class="card${this.tool==k?' on':''}${lock?' lock':''}" data-t="${k}">${!lock&&d.caps&&cap>0&&cnt>=cap?'<span class="cnt full">Max</span>':!lock&&d.caps&&cnt>0?`<span class="cnt">${cnt} built</span>`:k=='dredge'&&W.freeDig?`<span class="cnt">${W.freeDig} free</span>`:''}<img alt="" src="${thumb(k,h)}"><div class="n">${k=='proc'?h.def.proc:k=='tree'?(h.def.tree=='palm'?'Palm Tree':'Pine Tree'):d.name}</div><div class="c${poor?' poor':''}">${lock?lockTxt(d,h,1):d.cost?'$'+fmt(d.cost)+(d.paint?'/tile':''):'Free'}</div></button>`}).join('')+(lk.length&&rdy.length?`<button class="card more" data-t="__more"><div class="mi">${open?'↩':'🔒'}</div><div class="n">${open?'Hide locked':lk.length+' more to unlock'}</div><div class="c">${open?'':'Tap to peek'}</div></button>`:'');this.renderInfo()},
  selectTool(t,fromCard){if(t&&this.tool==t)t=null;this.tool=t;this.ghost=null;this.updGhostUI();if(t){SFX.tap();buzz(10);if(fromCard)this.suggest(t)}this.renderInfo();$('#drawer').classList.toggle('paint',!!(t&&DEFS[t].paint&&!locked(DEFS[t],W.h)));$('#cards').querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t==t))},
  renderInfo(){const el=$('#info'),t=this.tool;if(!t){el.hidden=true;return}const h=W.h,d=DEFS[t],lock=locked(d,h),cap=Economy.cap(h,t),cnt=h.count(t);
   if(t=='dredge'&&!lock){const m=this.digMode||(this.digMode='dig'),fr=W.freeDig,nu=(this.dUndo||[]).length;
@@ -2708,7 +2717,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   if(d.paint&&!lock){const free=t=='dredge'&&W.freeDig>0;const hint=t=='dredge'?'<b>Drag from land</b> to dig water · <b>from water</b> to add land':'<b>Tap</b> a spot to auto-lay · <b>drag</b> to paint · drag along it to remove';
    el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${d.name}</b><span class="c">${free?W.freeDig+' free':'$'+fmt(d.cost)+'/tile'}</span></div><div class="ph">${hint} · ✌️ two fingers move</div></div><button id="infoDone" class="txt" aria-label="Done">Done</button>`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null);return}
   const full=d.caps&&cnt>=cap,need=d.cost>W.coins?d.cost-W.coins:0,nm=t=='proc'?h.def.proc:d.name;
-  const st=lock?['lock','🔒',lockTxt(d,h)]:full?['lock','✋',cap>0?`You have the most allowed (${cap}). Upgrade the Harbour Master${d.tcaps?' or grow your town':''} for more.`:'Upgrade the Harbour Master to build this']:need?['need','💰',`You need $${fmt(need)} more`]:['go','📍',d.place=='shore'?'Tap the water’s edge to place it':'Tap the map to place it'];
+  const st=lock?['lock','🔒',lockTxt(d,h)]:full?['lock','✋',cap>0?`You have the most allowed (${cap}). Upgrade the Harbour Master${d.tcaps?' or grow your town':''} for more.`:'Upgrade the Harbour Master to build this']:need?['need','💰',`You need $${fmt(need)} more`]:['go','📍',d.place=='shore'?'Drag it along the water’s edge, then tap ✓':'Drag it where you like, then tap ✓'];
   el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${nm}</b>${d.cost?`<span class="c">$${fmt(d.cost)}</span>`:''}</div><div class="ph">${d.desc||''}</div><div class="st ${st[0]}">${st[1]} ${st[2]}</div></div>${lock?'<button id="infoDone" class="txt" aria-label="Close">Got it</button>':'<button id="infoDone" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null)},
  suggest(t){const d=DEFS[t],h=W.h;if(d.paint||t=='tidy')return;if(d.needRail&&!h.grid.road.some(v=>v==2)){toast('Lay some Mini Rail track first, then build beside it');return}const pre=this.canPlace(t,-99,-99);if(pre&&!/shore|land|room|Clear|water|tile/i.test(pre)){toast(pre);return}
   const w=d.w||1,hh=d.h||1,c=R.tileAtF(R.W/2,R.H*.36,LZ);let best=null,bd=1e9;
@@ -2735,6 +2744,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   if(!this.tool){let gs=null,gd=1e9;for(const s of W.h.ships){if(s.own||s.revT!=null||!SHIPS[s.kind])continue;const sc=s.def.scale||1,[px,py]=R.ws(...P(s.x,s.y,8*sc)),d=Math.hypot(px-sx,py-sy);if(d<Math.max(40,30*sc*R.cam.z)&&d<gd){gd=d;gs=s}}if(gs){W.revealShip(W.h,gs);this.inspectShip(gs);return}}
   const h=W.h;
   if(this.tool&&locked(DEFS[this.tool],h)){this.selectTool(null);SFX.soft();return}
+  if(!this.tool){let ab=null,ad=1e9;for(const s of h.ambient){const sc=(s.def&&s.def.scale)||1;for(const zz of[8,24*sc]){const[px,py]=R.ws(...P(s.x,s.y,zz)),dd=Math.hypot(px-sx,py-sy);if(dd<Math.max(36,24*sc*R.cam.z)&&dd<ad){ad=dd;ab=s}}}
+   if(ab){const s=ab;boatChat(h,s);if(s.tipT<=0){s.tipT=40;const p=P(s.x,s.y,30);W.earn(rint(2,6),p[0],p[1]-30,h);SFX.tap();buzz(8);W.fx.sparkle(p[0],p[1],6,['#F4A6B7','#fff'])}else SFX.soft();return}}
   if(!this.tool&&W.tapSwirl(h,sx,sy))return;
   if(this.tool){const[x,y]=DEFS[this.tool].place=='shore'?R.tileAt(sx,sy,0):R.pick(sx,sy);const d=DEFS[this.tool];
    if(d.paint){if(this.tool=='road'||this.tool=='rail')this.tapRoad(sx,sy);else{this.paintAt(sx,sy);this.paintEnd()}return}
@@ -2742,9 +2753,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     const g=h.grid,i=y*N+x;if(g.in(x,y)&&g.road[i]){if(h.exit[0]==x&&h.exit[1]==y){toast('The exit road stays');return}const ref=Math.floor((g.road[i]&2?20:5)*.75);g.road[i]=h.exit[0]==x&&h.exit[1]==y?1:0;h.pathVer++;W.coins+=ref;SFX.soft();return}
     {const ri=(h.rocks||[]).findIndex(r=>r.x==x&&r.y==y);if(ri>=0){h.rocks.splice(ri,1);SFX.soft();const p=P(x+.5,y+.5,LZ+6);W.fx.sparkle(p[0],p[1],6,['#C9CDC5','#fff']);return}}
     if(g.in(x,y)&&g.tree[i]){g.tree[i]=0;SFX.soft();const p=P(x+.5,y+.5,LZ+10);W.fx.sparkle(p[0],p[1],6,['#6FAE7E','#A3C9A8']);return}return}
-   const ff=R.tileAtF(sx,sy,h.grid.z(x,y)||LZ),ox=d.w>1?Math.round(ff[0]-d.w/2):x,oy=d.h>1?Math.round(ff[1]-d.h/2):y;const why=this.canPlace(this.tool,ox,oy);this.ghost={type:this.tool,x:ox,y:oy,ok:!why,why};
-   if(d.place=='shore'&&!why){const tb={x:ox,y:oy};const dk=h.dockFor(tb);this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-ox,dk[1]-oy]:[1,0]}
-   if(why)toast(why);this.updGhostUI();SFX.tap();return}
+   const ff=R.tileAtF(sx,sy,h.grid.z(x,y)||LZ),ox=d.w>1?Math.round(ff[0]-d.w/2):x,oy=d.h>1?Math.round(ff[1]-d.h/2):y;this.setGhost(this.tool,ox,oy,true);SFX.tap();return}
   if(h.exit){const[ex,ey]=h.exit,ez=h.grid.z(ex,ey)||LZ,[px,py]=R.ws(...P(ex+.75,ey+.3,ez+16));if(Math.hypot(px-sx,py-sy)<28){const st=h.storages(),ok=st.length&&st.some(b=>h.roadPath(b));SFX.tap();buzz(8);const q=P(ex+.75,ey+.3,ez+26);W.fx.sparkle(q[0],q[1],8,['#C89B6D','#fff']);
     toast(ok?'🌾 Farms sign: your road reaches it. Vans bring crates here to sell.':!st.length?'🌾 Farms sign: vans sell your crates here. Build the Harbour Master first, then lay a road from it to this sign.':'🌾 Farms sign: lay a road from your Harbour Master or warehouse to this sign so vans can sell your crates.','info');return}}
   for(const m of h.marks||[]){if(m.done)continue;const g=h.grid,z=g.land(m.x,m.y)?g.z(m.x,m.y):0;const[px,py]=R.ws(...P(m.x+.5,m.y+.5,z+8));if(Math.hypot(px-sx,py-sy)<30){const M=MARKS[m.k];m.done=1;const p=P(m.x+.5,m.y+.5,z+20);if(M.give[0])W.earn(M.give[0],p[0],p[1],h);if(M.give[1]){W.shells+=M.give[1];R.flyCoins&&R.flyCoins(px,py,M.give[1],'shell')}W.fx.sparkle(p[0],p[1],18,['#F2C14E','#fff','#8ED8D8']);SFX.seq([659,880,1175],.07);buzz([10,30,10]);
@@ -2845,8 +2854,17 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   SFX.place();buzz(20);const p=P(b.cx(),b.cy(),LZ+16);W.fx.sparkle(p[0],p[1],14);if(b.type=='tug')W.sticker('tug');
   if(b.type=='packer'&&!h.adj(b).some(([x,y])=>{const o=h.at(x,y);return o&&o.type=='warehouse'}))toast('Tip: packing sheds work right next to a warehouse');
   if(b.isStorage&&!h.roadPath(b))toast('Now connect it with a road to the FARMS sign');
-  this.ghost=null;this.updGhostUI();this.renderCards();this.hud()},
- updGhostUI(){const el=$('#ghostUI');el.classList.toggle('on',!!this.ghost);if(this.ghost)$('#gOk').disabled=!this.ghost.ok},
+  this.ghost=null;this.updGhostUI();if(d.caps&&h.count(gh.type)>=Economy.cap(h,gh.type))this.selectTool(null);this.renderCards();this.hud()},
+ updGhostUI(){const el=$('#ghostUI'),g=this.ghost;el.classList.toggle('on',!!g);if(!g)return;$('#gOk').disabled=!g.ok;const T=$('#gTip');T.classList.toggle('bad',!g.ok);T.textContent=g.tidy?'Remove this?':g.ok?'✋ Drag it to move · ✓ to build':'🙈 '+g.why;this.posGhostUI()},
+ nearestOK(t,x,y,r){let best=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const dd=dx*dx+dy*dy;if(dd>=bd)continue;if(!this.canPlace(t,x+dx,y+dy)){bd=dd;best=[x+dx,y+dy]}}return best},
+ setGhost(t,x,y,snap){const h=W.h,d=DEFS[t];let why=this.canPlace(t,x,y);if(why&&snap){const n=this.nearestOK(t,x,y,2);if(n){x=n[0];y=n[1];why=''}}
+  this.ghost={type:t,x,y,ok:!why,why};if(d.place=='shore'&&!why){const dk=h.dockFor({x,y});this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-x,dk[1]-y]:[1,0]}this.updGhostUI()},
+ ghostZ(g){const d=DEFS[g.type];return d.place=='shore'?0:(W.h.grid.z(g.x,g.y)||LZ)},
+ ghostHit(sx,sy){const g=this.ghost;if(!g||g.tidy)return false;const d=DEFS[g.type],w=d.w||1,hh=d.h||1,z=this.ghostZ(g);for(const zz of[z,z+24]){const[px,py]=R.ws(...P(g.x+w/2,g.y+hh/2,zz));if(Math.hypot(px-sx,py-sy)<Math.max(46,22*Math.max(w,hh)*R.cam.z))return true}return false},
+ ghostGrab(sx,sy){const g=this.ghost,f=R.tileAtF(sx,sy,this.ghostZ(g));this.gDrag={ox:g.x-f[0],oy:g.y-f[1],z:this.ghostZ(g)};$('#ghostUI').classList.add('drag');SFX.tap();buzz(6)},
+ ghostMove(sx,sy){const g=this.ghost,G=this.gDrag;if(!g||!G)return;const f=R.tileAtF(sx,sy-10,G.z),nx=Math.round(f[0]+G.ox),ny=Math.round(f[1]+G.oy);if(nx==g.x&&ny==g.y)return;this.setGhost(g.type,nx,ny,false);SFX.note(g.ok?660:330,0,.04,.06);
+  const m=40;const v=260/R.cam.z;R.vel={x:sx<m?-v:sx>R.W-m?v:0,y:sy<m+60?-v:sy>R.H-m-120?v:0}},
+ ghostDrop(){const g=this.ghost;this.gDrag=null;R.vel={x:0,y:0};$('#ghostUI').classList.remove('drag');if(!g)return;if(!g.ok){const before=[g.x,g.y],n=this.nearestOK(g.type,g.x,g.y,3);this.setGhost(g.type,n?n[0]:g.x,n?n[1]:g.y,false);if(this.ghost.ok&&(this.ghost.x!=before[0]||this.ghost.y!=before[1]))SFX.note(784,0,.06,.1)}else SFX.tap();buzz(6)},
  posGhostUI(){if(!this.ghost)return;const g=this.ghost,d=g.tidy?g.b:DEFS[g.type],w=d.w||1,hh=d.h||1;const gz=g.tidy?W.h.bz(g.b):(DEFS[g.type].place=='shore'?LZ:W.h.grid.z(g.x,g.y)||LZ);const[sx,sy]=R.ws(...P(g.x+w/2,g.y+hh/2,gz+(w>1?92:66)));const el=$('#ghostUI');el.style.left=clamp(sx,70,R.W-70)+'px';el.style.top=clamp(sy,150,R.H-140)+'px'},
  inspect(b){this.sel={b};this.renderSheet();$('#sheet').classList.add('open')},
  inspectShip(s){this.sel={s};this.renderSheet();$('#sheet').classList.add('open')},
