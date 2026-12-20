@@ -1041,7 +1041,7 @@ class WorldManager{
   this.weather=Math.random()<(this.ev('sent')?.25:.55)?'sunny':Math.random()<(this.ev('sent')?.3:.65)?'cloudy':'drizzle';
   if(paid<up||this.coins<up*2)toast(paid<up?`Good morning! Upkeep $${fmt(paid)} (the rest was kindly waived)`:`Good morning! Daily upkeep −$${fmt(paid)}. Money is a little tight`);this.pickCotd();setTimeout(()=>toast(`⭐ Catch of the day: ${FISHK[this.cotd].n}. Worth double today!`,'fish:'+this.cotd),1600)}
  updateHarbor(h,dt){
-  const act=h===this.h;if(act){this.goalT=(this.goalT||0)-dt;if(this.goalT<=0){this.goalT=3;this.weekTick();this.dailyTick();this.starTick();goalDot()}this.incidentTick(h,dt);this.reqTick(h,dt);if(!h.jr&&h.hq&&!h.hq.build&&h.buildings.some(b=>(b.type=='jetty'||b.type=='pier')&&!b.build)){h.jr=1;if(UI.jettyRoad(h)>0)toast('🛣️ The town laid a free road from the Harbour Master to your jetty','star')}this._cbT=(this._cbT||0)-dt;if(this._cbT<=0){this._cbT=2;this.comboTick(h)}}
+  const act=h===this.h;if(act){this.goalT=(this.goalT||0)-dt;if(this.goalT<=0){this.goalT=3;this.weekTick();this.dailyTick();this.starTick();goalDot()}this.incidentTick(h,dt);this.reqTick(h,dt);if(!h.jr&&!h.noHQ&&h.hq&&!h.hq.build&&h.buildings.some(b=>(b.type=='jetty'||b.type=='pier')&&!b.build)){h.jr=1;if(UI.jettyRoad(h)>0)toast('🛣️ The town laid a free road from the Harbour Master to your jetty','star')}this._cbT=(this._cbT||0)-dt;if(this._cbT<=0){this._cbT=2;this.comboTick(h)}}
   // spawn
   let rate=1;rate/=Math.pow(.8,h.buildings.filter(b=>b.type=='tug').reduce((s,b)=>s+b.level,0));if(this.tideHigh()>.6)rate*=1.15;if(this.night()>.5&&!h.count('lighthouse')){rate*=Math.min(.9,.45+.1*h.count('lantern'));if(h===this.h&&!this.nightTip){this.nightTip=1;setTimeout(()=>toast('🌙 It’s dark! Fewer ships find your harbour at night. Lantern Posts help, and a Lighthouse brings them all in','info'),1200)}}
   h.spawnT-=dt*rate;
@@ -1904,10 +1904,10 @@ function drawBuilding0(c,b,h,t,lights,ghost){const d=b.def,x=b.x,y=b.y,lv=b.leve
  }
  c.restore();
  if(!ghost&&(d.maxLv||1)>1&&lv>1){drawLevelDeco(c,b,lv,d.maxLv,t,lights);drawLevelSign(c,b,lv,d.maxLv,t,lights)}
- if(!ghost&&b.isStorage&&b.items&&b.items.length&&!b.build){const n=Math.max(1,Math.round(Math.min(1,b.used()/b.cap())*9)),cs=.15,bx=x+b.w-.12,by=y+.1;
-  for(let k=0;k<n;k++){const col=k%3,row=Math.floor(k/3),it=b.items[k%b.items.length],cc=it.gold?'#F2C14E':(it.col||'#C89B6D'),ox=bx+(row%2?.04:0),oy=by+col*(cs+.03),oz=LZ+(row)*cs*30;
-   box(c,ox-cs/2+(b.w>1?0:0),oy,ox+cs/2,oy+cs,oz,cs*30,cc,shade(cc,-.12),shade(cc,-.24))}
-  if(b.used()>=b.cap()){const q=P(bx,by+.25,LZ+Math.ceil(n/3)*cs*30+6),a=.5+.5*Math.sin(t*5);c.fillStyle=`rgba(224,122,95,${.55+.45*a})`;c.beginPath();c.arc(q[0],q[1],4,0,6.28);c.fill()}}
+ if(!ghost&&b.isStorage&&b.items&&b.items.length&&!b.build){const n=Math.max(1,Math.round(Math.min(1,b.used()/b.cap())*9)),cs=.15,bx=x+b.w-.62,by=y+b.h+.02;
+  for(let k=0;k<n;k++){const col=k%3,row=Math.floor(k/3),it=b.items[k%b.items.length],cc=it.gold?'#F2C14E':(it.col||'#C89B6D'),ox=bx+col*(cs+.03)+(row%2?.04:0),oy=by,oz=LZ+(row)*cs*30;
+   box(c,ox,oy,ox+cs,oy+cs,oz,cs*30,cc,shade(cc,-.12),shade(cc,-.24))}
+  if(b.used()>=b.cap()){const q=P(bx+.25,by+cs/2,LZ+Math.ceil(n/3)*cs*30+6),a=.5+.5*Math.sin(t*5);c.fillStyle=`rgba(224,122,95,${.55+.45*a})`;c.beginPath();c.arc(q[0],q[1],4,0,6.28);c.fill()}}
  if(!ghost&&b.burnt){const p=P(x+b.w/2,y+b.h/2,LZ);c.fillStyle='rgba(50,40,35,.35)';c.beginPath();c.ellipse(p[0],p[1]-14,26*b.w,18,0,0,6.28);c.fill();for(let i=0;i<3;i++){const a=(t*.5+i*.33)%1;c.fillStyle=`rgba(90,85,80,${.4*(1-a)})`;c.beginPath();c.arc(p[0]+Math.sin(i*2+t)*6,p[1]-40-a*30,5+a*6,0,6.28);c.fill()}}
  if(!ghost&&b.fire){const p=P(x+b.w/2,y+b.h/2,LZ),H=(HTS[b.type]||40)*.7,k=b.fire.hp/b.fire.max;for(let i=0;i<7;i++){const ox=(i-3)*6*b.w,fl=Math.sin(t*12+i*1.7)*4,hh=(14+((i*37)%9))*k+fl;const fx=p[0]+ox,fy=p[1]-H*.55+Math.abs(i-3)*3;c.fillStyle='#E0603F';c.beginPath();c.moveTo(fx-6,fy);c.quadraticCurveTo(fx-4,fy-hh*.6,fx,fy-hh);c.quadraticCurveTo(fx+4,fy-hh*.6,fx+6,fy);c.fill();c.fillStyle='#F2B84B';c.beginPath();c.moveTo(fx-3,fy);c.quadraticCurveTo(fx-2,fy-hh*.4,fx,fy-hh*.65);c.quadraticCurveTo(fx+2,fy-hh*.4,fx+3,fy);c.fill()}
   for(let i=0;i<4;i++){const a=(t*.7+i*.25)%1;c.fillStyle=`rgba(70,65,60,${.45*(1-a)})`;c.beginPath();c.arc(p[0]+Math.sin(i*2.3+t)*8,p[1]-H-a*40,6+a*8,0,6.28);c.fill()}if(lights)lights.push([p[0],p[1]-H*.6,40,'255,140,60'])}
