@@ -736,7 +736,7 @@ const DEFS={
  jetty:{name:'Little Jetty',cat:'harbor',cost:150,upkeep:2,place:'shore',caps:[2,3,3,4,4],maxLv:3,desc:'Home berth for the boats you build. Your boats sail out to fish and bring the catch back here.'},
  boatyard:{name:'Boat Builder',cat:'harbor',cost:250,upkeep:6,place:'shore',caps:[1,1,1,2,2],maxLv:2,desc:'Build your own fishing boats here. Each new boat needs a free berth at a jetty.'},
  pier:{name:'Wooden Fishing Pier',cat:'harbor',cost:100,upkeep:5,place:'shore',caps:[2,4,6,8,10],maxLv:3,desc:'Visiting fishing boats moor here to sell you their catch.'},
- bigpier:{name:'Deep-Water Pier',cat:'harbor',cost:1200,upkeep:20,place:'shore',caps:[0,1,1,2,2],minHQ:2,needs:'lighthouse',maxLv:1,desc:'A long stone pier out into deep water. Your Lighthouse guides big cruise liners and cargo freighters in to dock here.'},
+ bigpier:{name:'Deep-Water Pier',cat:'harbor',cost:1200,upkeep:20,place:'shore',caps:[0,0,0,1,2],minHQ:4,needs:'lighthouse',maxLv:1,desc:'A long stone pier out into deep water. Your Lighthouse guides big cruise liners and cargo freighters in to dock here.'},
  crane:{name:'Cozy Crane Berth',cat:'harbor',cost:900,upkeep:25,place:'shore',caps:[0,1,2,4,5],minHQ:2,maxLv:3,desc:'A big berth for visiting sailboats. At level 2, container ships can dock too.'},
  tug:{name:'Little Tugboat Dock',cat:'harbor',cost:600,upkeep:15,place:'shore',caps:[0,1,2,3,4],minHQ:2,maxLv:2,desc:'Tugboats guide ships in, so visitors arrive sooner.'},
  lighthouse:{name:'Striped Lighthouse',cat:'harbor',cost:450,upkeep:10,place:'land',caps:[1,1,2,2,3],charm:4,maxLv:1,desc:'Keeps ships coming in at night, and makes the harbour prettier.'},
@@ -2534,18 +2534,18 @@ const SealGame={on:false,
   this.reset();this.menu('start');this.last=performance.now();const loop=now=>{if(!this.on)return;const dt=Math.min(.04,(now-this.last)/1000);this.last=now;this.step(dt);this.draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)},
  close(){this.on=false;this.hold=false;$('#sealG').classList.remove('on');$('#sealMenu').classList.remove('on');W.speed=this.prevSpeed||1;SFX.soft();W.save();UI.hud()},
  resize(){const d=Math.min(2,devicePixelRatio||1),r=this.cv.getBoundingClientRect();this.W=r.width;this.H=r.height;this.cv.width=r.width*d;this.cv.height=r.height*d;this.dpr=d;this.surf=Math.round(this.H*.26);this.floor=Math.round(this.H*.9)},
- reset(){this.st='ready';this.t=0;this.d=0;this.base=330;this.boost=0;this.hearts=3;this.inv=0;this.fish=0;this.gold=0;this.flips=0;this.combo=0;this.comboT=0;this.shake=0;this.lv=0;
+ reset(){this.st='ready';this.t=0;this.d=0;this.base=330;this.boost=0;this.hearts=3;this.inv=0;this.fish=0;this.gold=0;this.flips=0;this.combo=0;this.comboT=0;this.shake=0;this.lv=0;this.coin=0;this.camY=0;this.alt=0;
   this.s={x:this.W*.3,y:this.surf+70,vy:0,ang:0,air:false,spin:0,ride:null,rideT:0,wig:0};this.obj=[];this.fx=[];this.pops=[];this.next=200;this.bub=[];
   this.deco=[];for(let i=0;i<14;i++)this.deco.push(this.newDeco(Math.random()*this.W*1.4));this.hud()},
  newDeco(x){const r=Math.random();return{x,k:r<.55?'kelp':r<.8?'rock':'coral',l:Math.random()<.6?.35:.6,h:rnd(.5,1.2),c:pick(['#F4A6B7','#F2B84B','#B59AD8','#E07A5F']),ph:Math.random()*6}},
  start(){this.st='play';$('#sealMenu').classList.remove('on');SFX.seq([392,523,659],.07);buzz(10)},
- menu(kind){const M=$('#sealMenu');if(kind=='start')M.innerHTML=`<div class="card"><h2>🦭 Seal Swim</h2><p>Swim as far as you can and gobble fish!</p><div class="how"><span>👇</span><span>Hold to dive, let go to float up</span><span>🌊</span><span>Float up fast to leap out of the water</span><span>🔄</span><span>Hold in the air to flip. Land nose first!</span><span>🐢</span><span>Bump into a turtle or dolphin to ride it</span><span>🪼</span><span>Dodge jellyfish, urchins, crabs, puffers, eels, barracudas (watch for the red !), anchors, and gulls when you leap</span><span>💙</span><span>Grab heart bubbles to heal</span></div>${this.topHtml()}<button class="go" id="sGo">Swim!</button></div>`;
-  else{const m=Math.floor(this.d/40),coins=this.fish+this.gold*5+Math.floor(m/20),best=m>(W.sealBest||0);this.coins=coins;if(best)W.sealBest=m;const T=W.sealTop=(W.sealTop||[]).slice();const me={m,f:this.fish+this.gold,fl:this.flips,d:Date.now()};T.push(me);T.sort((a,b)=>b.m-a.m);W.sealTop=T.slice(0,5);this.me=me;
-   M.innerHTML=`<div class="card"><h2>${best&&m>30?'🏆 New best!':pick(['Splendid swim! 🦭','What a swim! 🌊','Lovely paddling! 🦭'])}</h2><div class="res"><div>${m} m<small>distance</small></div><div>🐟 ${this.fish+this.gold}<small>fish</small></div><div>🔄 ${this.flips}<small>flips</small></div></div>${best&&m>30?'<p>+1 🐚 for a new best!</p>':''}${this.topHtml()}<p style="font-size:18px;color:#2E7D6B">+$${coins}</p><button class="go" id="sGo">Swim again</button><button class="go alt" id="sBack">Back to the harbour</button></div>`;
+ menu(kind){const M=$('#sealMenu');if(kind=='start')M.innerHTML=`<div class="card"><h2>🦭 Seal Swim</h2><p>Swim as far as you can and gobble fish!</p><div class="how"><span>👇</span><span>Hold to dive, let go to float up</span><span>🌊</span><span>Float up fast to leap out of the water</span><span>🔄</span><span>Hold in the air to flip. Land nose first!</span><span>🐢</span><span>Bump into a turtle or dolphin to ride it</span><span>🪼</span><span>Dodge jellyfish, urchins, crabs, puffers, eels, barracudas (watch for the red !), anchors, and gulls when you leap</span><span>💙</span><span>Grab heart bubbles to heal</span><span>🚁</span><span>Leap into birds, helicopters, planes and UFOs to launch higher and higher. Grab the coins!</span></div>${this.topHtml()}<button class="go" id="sGo">Swim!</button></div>`;
+  else{const m=Math.floor(this.d/40),coins=this.fish+this.gold*5+Math.floor(m/20)+this.coin*2,best=m>(W.sealBest||0);this.coins=coins;if(best)W.sealBest=m;const T=W.sealTop=(W.sealTop||[]).slice();const me={m,f:this.fish+this.gold,fl:this.flips,d:Date.now()};T.push(me);T.sort((a,b)=>b.m-a.m);W.sealTop=T.slice(0,5);this.me=me;
+   M.innerHTML=`<div class="card"><h2>${best&&m>30?'🏆 New best!':pick(['Splendid swim! 🦭','What a swim! 🌊','Lovely paddling! 🦭'])}</h2><div class="res"><div>${m} m<small>distance</small></div><div>🐟 ${this.fish+this.gold}<small>fish</small></div><div>🔄 ${this.flips}<small>flips</small></div></div><div class="res"><div>🪙 ${this.coin}<small>coins</small></div><div>🚀 ${this.alt} m<small>highest</small></div></div>${best&&m>30?'<p>+1 🐚 for a new best!</p>':''}${this.topHtml()}<p style="font-size:18px;color:#2E7D6B">+$${coins}</p><button class="go" id="sGo">Swim again</button><button class="go alt" id="sBack">Back to the harbour</button></div>`;
    if(coins)W.earn(coins,null,null,W.h);if(best&&m>30){W.shells+=1}W.save()}
   M.classList.add('on');$('#sGo').onclick=e=>{e.stopPropagation();if(kind!='start')this.reset();this.start()};const b=$('#sBack');if(b)b.onclick=e=>{e.stopPropagation();this.close()}},
  topHtml(){const T=W.sealTop||[];if(!T.length)return'';const md=['🥇','🥈','🥉','4.','5.'];return`<div class="top"><b>Top swims</b>${T.map((r,i)=>`<div class="${r===this.me||(this.me&&r.d===this.me.d)?'me':''}"><span>${md[i]}</span><span>${r.m} m</span><span>🐟 ${r.f}</span><span>🔄 ${r.fl||0}</span></div>`).join('')}</div>`},
- hud(){$('#sDist').textContent=Math.floor(this.d/40)+' m';$('#sFish').textContent='🐟 '+(this.fish+this.gold);$('#sHearts').textContent='💙'.repeat(Math.max(0,this.hearts))+'🤍'.repeat(3-Math.max(0,this.hearts))},
+ hud(){$('#sDist').textContent=Math.floor(this.d/40)+' m';$('#sFish').textContent='🐟 '+(this.fish+this.gold)+'  🪙 '+this.coin;$('#sHearts').textContent='💙'.repeat(Math.max(0,this.hearts))+'🤍'.repeat(3-Math.max(0,this.hearts))},
  pop(x,y,txt,col){this.pops.push({x,y,txt,col:col||'#fff',t:0})},
  spawn(){const W_=this.W,S=this.surf,F=this.floor,m=this.d/40,x=W_+60,mid=(S+F)/2,r=Math.random(),o=this.obj;
   const fishKinds=['sardine','mackerel','sardine','snapper'],dif=Math.min(2.4,1+m/280);
@@ -2562,6 +2562,8 @@ const SealGame={on:false,
   if(m>250&&Math.random()<Math.min(.85,.3*dif))o.push({k:'eel',x:x+rnd(60,240),y:F,out:0,ph:Math.random()*6});
   if(m>320&&Math.random()<Math.min(.85,.2*dif))o.push({k:'anchor',x:x+rnd(80,240),y:S,dy:0,to:rnd(S+90,F-40)});
   if(m>400&&Math.random()<Math.min(.85,.14*dif)){const gap=rint(0,3),n=5;for(let i=0;i<n;i++)if(i!=gap&&i!=gap+1)o.push({k:'jelly',x:x+300,y:S+30+i*(F-S-60)/(n-1),ph:i*.7,by:0})}
+  if(m>12&&Math.random()<.34){const bx=x+rnd(0,160);o.push({k:'sky',t:'bird',x:bx,y:S-rnd(55,90),ph:Math.random()*6});for(let i=0;i<4;i++)o.push({k:'coin',x:bx-120+i*28,y:S-20-i*12,ph:i})}
+  if(Math.random()<.25){const cx=x+rnd(0,200),n=rint(5,8);for(let i=0;i<n;i++)o.push({k:'coin',x:cx+i*30,y:S-30-Math.sin(i/(n-1)*Math.PI)*60,ph:i})}
   if(m>100&&this.hearts<3&&Math.random()<.07)o.push({k:'heart',x:x+rnd(60,200),y:rnd(S+40,F-60),ph:0});
   this.next=this.d+rnd(260,420)-Math.min(170,m*.3)},
  step(dt){const s=this.s,S=this.surf,F=this.floor;this.t+=dt;for(const p of this.pops){p.t+=dt;p.y-=30*dt}this.pops=this.pops.filter(p=>p.t<1);
@@ -2577,9 +2579,9 @@ const SealGame={on:false,
    if(s.y<S){if(s.vy<-170&&play){s.air=true;s.spin=0;this.splash(s.x,S,10);SFX.note(660,0,.08,.12)}else{s.y=S;s.vy=Math.max(0,s.vy)*.5}}
    const ta=Math.atan2(s.vy,v)*.85;s.ang+=(ta-s.ang)*Math.min(1,dt*10)}
   else{s.vy+=900*dt;s.y+=s.vy*dt;if(hold){s.ang-=11*dt;s.spin+=11*dt}else{const ta=Math.atan2(s.vy,v);let df=ta-s.ang;df=((df+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(s.spin>3&&df>0)df-=Math.PI*2;const st=df*Math.min(1,dt*(s.vy>0&&S-s.y<70?16:s.spin<.3?4:9));s.ang+=st;if(s.spin>=.3&&st<0)s.spin-=st}
-   if(s.y<26){s.y=26;s.vy=Math.max(0,s.vy)}
+   if(s.y<S-60000){s.y=S-60000;s.vy=Math.max(0,s.vy)}
    if(s.y>=S&&s.vy>0){s.air=false;this.land()}}
-  s.wig+=dt*(hold?14:8);
+  s.wig+=dt*(hold?14:8);{const tg=Math.max(0,this.H*.42-s.y);if(tg>this.camY)this.camY+=(tg-this.camY)*Math.min(1,dt*25);else this.camY+=(tg-this.camY)*Math.min(1,dt*6);this.alt=Math.max(this.alt,Math.floor((S-s.y)/40))}
   if(ride){s.rideT-=dt;if(s.rideT<=0)this.dismount('Bye bye!')}
   // world
   if(play&&this.d>=this.next)this.spawn();
@@ -2590,7 +2592,7 @@ const SealGame={on:false,
    if(o.k=='cuda'){o.ph+=dt;o.x-=(300+Math.min(200,this.d/40*.4))*dt}
    if(o.k=='eel'){o.ph+=dt;const want=Math.abs(o.x-this.s.x)<170?1:0;o.out=clamp(o.out+(want?2.6:-1.4)*dt,0,1)}
    if(o.k=='anchor'&&o.x<this.W+20){o.dy=Math.min(o.to-this.surf,o.dy+120*dt);o.y=this.surf+o.dy}
-   if(o.k=='heart'){o.ph+=dt;o.by=Math.sin(o.ph*3)*5}if(o.k=='turtle'||o.k=='dolphin'){o.ph+=dt;o.x-=(o.k=='dolphin'?-40:-10)*dt*0;o.y+=Math.sin(o.ph*2)*12*dt}}
+   if(o.k=='heart'){o.ph+=dt;o.by=Math.sin(o.ph*3)*5}if(o.k=='sky'){o.ph+=dt;o.by=Math.sin(o.ph*(o.t=='ufo'?2:3))*(o.t=='bird'?5:7)}if(o.k=='coin')o.ph+=dt;if(o.k=='turtle'||o.k=='dolphin'){o.ph+=dt;o.x-=(o.k=='dolphin'?-40:-10)*dt*0;o.y+=Math.sin(o.ph*2)*12*dt}}
   for(const d of this.deco){d.x-=v*d.l*dt;if(d.x<-80){Object.assign(d,this.newDeco(this.W+rnd(20,200)))}}
   if(Math.random()<dt*(play?6:3))this.bub.push({x:rnd(0,this.W),y:F,r:rnd(1.5,4),v:rnd(30,70)});for(const b of this.bub){b.y-=b.v*dt;b.x-=v*.2*dt}this.bub=this.bub.filter(b=>b.y>S);
   if(!s.air&&play&&Math.random()<dt*10)this.fx.push({x:s.x-26,y:s.y+rnd(-4,4),vx:-v*.3,vy:rnd(-30,-10),r:rnd(1.5,3),t:0,life:.8,k:'b'});
@@ -2599,6 +2601,8 @@ const SealGame={on:false,
    if(o.k=='fish'&&dd<30){o.gone=1;this.combo++;this.comboT=1.2;if(o.gold){this.gold++;this.pop(o.x,oy-10,'+5 ✨','#FFE08A');SFX.seq([988,1319],.04)}else{this.fish++;SFX.note(520+Math.min(12,this.combo)*45,0,.06,.1)}for(let i=0;i<5;i++)this.fx.push({x:o.x,y:oy,vx:rnd(-60,60),vy:rnd(-60,30),r:2,t:0,life:.4,k:'s',col:o.gold?'#FFE08A':'#fff'});if(this.combo==10||this.combo==20){this.pop(s.x,s.y-40,this.combo+' in a row!','#FFE08A');this.boost+=60}}
    else if(o.k=='ring'&&dd<38){o.gone=1;this.boost+=150;this.pop(o.x,o.y-30,'Whoosh!','#BFEFFF');SFX.seq([659,880,1175],.04);buzz(8)}
    else if((o.k=='turtle'||o.k=='dolphin')&&dd<42&&!s.ride&&!s.air){o.gone=1;s.ride=o.k;s.rideT=o.k=='dolphin'?7:8;this.pop(s.x,s.y-44,o.k=='dolphin'?'Dolphin ride! 🐬':'Turtle ride! 🐢 (shield)','#FFF4E0');SFX.seq([523,659,784,1047],.05);buzz([8,20,8]);if(o.k=='dolphin')this.boost+=120}
+   else if(o.k=='coin'&&dd<30){o.gone=1;this.coin++;SFX.note(1319+Math.min(10,this.coin%12)*40,0,.05,.09);for(let i=0;i<4;i++)this.fx.push({x:o.x,y:oy,vx:rnd(-50,50),vy:rnd(-50,20),r:2,t:0,life:.35,k:'s',col:'#FFE08A'})}
+   else if(o.k=='sky'&&dd<(o.t=='ufo'?52:44)&&s.y<S-6)this.launch(o);
    else if(o.k=='heart'&&dd<32){o.gone=1;this.hearts=Math.min(3,this.hearts+1);this.pop(o.x,oy-26,'+1 💙','#BFE3FF');SFX.seq([659,880,1047],.05);this.hud()}
    else{let r=0,hx=o.x,hy=oy;if(o.k=='jelly')r=30;else if(o.k=='urchin')r=26;else if(o.k=='crab')r=22;else if(o.k=='puffer')r=18+14*o.inf;else if(o.k=='gull'){r=s.air?26:0}else if(o.k=='cuda'&&!(o.warn>0)){r=24;if(Math.hypot(o.x+22-s.x,oy-s.y)<22)r=99}else if(o.k=='anchor')r=24;
     else if(o.k=='eel'&&o.out>.2){const top=this.floor-12-o.out*80;if(s.y>top-14&&Math.abs(o.x-s.x)<18)r=99}
@@ -2606,7 +2610,13 @@ const SealGame={on:false,
   this.obj=this.obj.filter(o=>!o.gone&&o.x>-80);
   {const lv=Math.floor(this.d/40/250);if(play&&lv>(this.lv||0)){this.lv=lv;this.pop(this.W/2,this.surf+60,lv==1?'Deeper waters! 🌊':lv==2?'Stormy seas! ⛈️':'Wild ocean x'+lv+'! 🌀','#FFE08A');SFX.seq([392,494,587,784],.07)}}
   if(play)this.hud()},
- land(){const s=this.s,v=this.base+this.boost,dir=Math.atan2(s.vy,v);let a=s.ang%(Math.PI*2);if(a>Math.PI)a-=Math.PI*2;if(a<-Math.PI)a+=Math.PI*2;const flips=Math.floor((s.spin+.7)/(Math.PI*2));let df=a-dir;df=((df+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;const good=Math.abs(df)<1.5;s.ang=a;this.splash(s.x,this.surf,good?14:24);
+ launch(o){const s=this.s,L={bird:[640,'Boing! 🐦',0],heli:[860,'Whirr! 🚁',1],plane:[1000,'Zoom! ✈️',2],ufo:[1300,'Beam me up! 🛸',3]}[o.t],pw=L[0]+Math.min(260,(this.chain||0)*40);
+  o.gone=1;s.air=true;s.vy=-pw;this.chain=(this.chain||0)+1;const v=this.base+this.boost;this.boost+=40;
+  this.pop(s.x,s.y-46,L[1]+(this.chain>1?' x'+this.chain:''),'#FFE08A');SFX.seq([523,659,784,1047,1319,1568].slice(0,2+Math.min(4,L[2]+1)),.05);buzz(15);
+  for(let i=0;i<8;i++)this.fx.push({x:o.x,y:o.y,vx:rnd(-120,120),vy:rnd(-120,60),r:rnd(2,3.5),t:0,life:.6,k:'s',col:pick(['#FFE08A','#fff','#BFEFFF'])});
+  const tt=.8*pw/900;for(let k=1;k<=8;k++){const q=tt*k/9;this.obj.push({k:'coin',x:s.x+v*q,y:s.y-(pw*q-450*q*q),ph:k})}
+  const up=Math.min(3,L[2]+(L[2]<3&&Math.random()<.75?1:0));if(Math.random()<(L[2]>=3?.55:.85))this.obj.push({k:'sky',t:['bird','heli','plane','ufo'][up],x:s.x+v*tt,y:s.y-(pw*tt-450*tt*tt),ph:0})},
+ land(){this.chain=0;const s=this.s,v=this.base+this.boost,dir=Math.atan2(s.vy,v);let a=s.ang%(Math.PI*2);if(a>Math.PI)a-=Math.PI*2;if(a<-Math.PI)a+=Math.PI*2;const flips=Math.floor((s.spin+.7)/(Math.PI*2));let df=a-dir;df=((df+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;const good=Math.abs(df)<1.5;s.ang=a;this.splash(s.x,this.surf,good?14:24);
   if(good&&flips>0){this.flips+=flips;this.boost+=110*flips;const t=flips==1?'Flip! 🔄':flips==2?'Double flip!! 🔄🔄':'Mega flip x'+flips+'!!!';this.pop(s.x,s.y-50,t,'#FFE08A');this.fish+=flips*2;SFX.seq([784,988,1319,1568].slice(0,2+flips),.05);buzz([10,20,10])}
   else if(good){this.boost+=40;this.pop(s.x,s.y-40,'Splash!','#BFEFFF');SFX.note(440,0,.1,.12)}
   else{this.boost=0;this.pop(s.x,s.y-40,'Belly flop! 😵','#FFD0C0');SFX.note(160,0,.18,.16);buzz(20);s.ang=dir}s.spin=0},
@@ -2633,9 +2643,13 @@ const SealGame={on:false,
   c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=.8;c.beginPath();c.moveTo(30,4);c.lineTo(37,7);c.moveTo(29,5);c.lineTo(34,10);c.stroke();
   c.restore()},
  draw(){const c=this.c,Wd=this.W,H=this.H,S=this.surf,F=this.floor,t=this.t,s=this.s,nt=W.night();c.setTransform(this.dpr,0,0,this.dpr,0,0);
-  if(this.shake>0)c.translate(rnd(-4,4)*this.shake*3,rnd(-4,4)*this.shake*3);
-  // sky
+  if(this.shake>0)c.translate(rnd(-4,4)*this.shake*3,rnd(-4,4)*this.shake*3);const cy=this.camY||0;c.translate(0,cy);
+  // sky (tall: blue, then deep blue, then space with stars)
   let g=c.createLinearGradient(0,0,0,S);g.addColorStop(0,nt>.5?'#2B3566':'#9ED8F0');g.addColorStop(1,nt>.5?'#4B4A8A':'#FFE9C4');c.fillStyle=g;c.fillRect(-10,-10,Wd+20,S+10);
+  if(cy>0){const top=-cy-10;const g2=c.createLinearGradient(0,-2600,0,0);g2.addColorStop(0,'#141A3E');g2.addColorStop(.45,'#3D5FA8');g2.addColorStop(1,nt>.5?'#2B3566':'#9ED8F0');c.fillStyle=g2;c.fillRect(-10,top,Wd+20,10-top);
+   if(top<-1200){c.fillStyle='#FFF8DD';for(let i=0;i<90;i++){const sx=hash(i,5,5)*Wd,sy=-1300-hash(i,6,6)*3000;if(sy>top-5&&sy<top+H+10){c.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+i));c.fillRect(sx,sy,2,2)}}c.globalAlpha=1;
+    c.fillStyle='#E8C9A8';c.beginPath();c.arc(Wd*.2,-2400,40,0,6.28);c.fill();c.fillStyle='#F4A6B7';c.beginPath();c.ellipse(Wd*.2,-2400,62,10,-.3,0,6.28);c.globalAlpha=.6;c.fill();c.globalAlpha=1}
+   c.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<12;i++){const x=((hash(i,1,7)*Wd*2-this.d*.25)%(Wd+160)+Wd+160)%(Wd+160)-80,y=-120-hash(i,2,7)*1100;if(y>top-30){c.beginPath();c.ellipse(x,y,34,10,0,0,6.28);c.ellipse(x+20,y-7,20,10,0,0,6.28);c.fill()}}}
   c.fillStyle=nt>.5?'#FFF1C9':'#FFE08A';c.beginPath();c.arc(Wd*.78,S*.35,nt>.5?14:20,0,6.28);c.fill();
   c.fillStyle=nt>.5?'rgba(255,255,255,.15)':'rgba(255,255,255,.85)';for(let i=0;i<3;i++){const x=((i*Wd*.45-t*12)%(Wd+120)+Wd+120)%(Wd+120)-60,y=S*(.2+i*.18);c.beginPath();c.ellipse(x,y,26,8,0,0,6.28);c.ellipse(x+16,y-5,16,8,0,0,6.28);c.fill()}
   // water
@@ -2663,6 +2677,17 @@ const SealGame={on:false,
    else if(o.k=='anchor'){c.save();const S=this.surf;c.fillStyle='#8B6A4E';c.beginPath();c.moveTo(o.x-26,S-6);c.lineTo(o.x+26,S-6);c.lineTo(o.x+20,S+2);c.lineTo(o.x-20,S+2);c.fill();c.fillStyle='#E07A5F';c.fillRect(o.x-26,S-9,52,3);c.fillStyle='#FFF4E0';c.fillRect(o.x-6,S-20,12,11);c.fillStyle='#7FB8E0';c.fillRect(o.x-3,S-17,6,4);
     c.strokeStyle='#6B6B6B';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.moveTo(o.x+12,S);c.lineTo(o.x,y-14);c.stroke();c.setLineDash([]);c.translate(o.x,y);c.strokeStyle='#5A6470';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(0,-14);c.lineTo(0,10);c.moveTo(-8,-6);c.lineTo(8,-6);c.stroke();c.beginPath();c.arc(0,0,13,.3,Math.PI-.3);c.stroke();c.beginPath();c.arc(0,-17,4,0,6.28);c.stroke();c.restore()}
    else if(o.k=='heart'){c.save();c.translate(o.x,y);c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.arc(0,0,16,0,6.28);c.stroke();c.fillStyle='rgba(191,227,255,.35)';c.fill();c.fillStyle='#5FA8D3';c.beginPath();c.moveTo(0,8);c.bezierCurveTo(-14,-2,-8,-12,0,-5);c.bezierCurveTo(8,-12,14,-2,0,8);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-5,-5,2,0,6.28);c.fill();c.restore()}
+   else if(o.k=='coin'){const sx=Math.abs(Math.cos(o.ph*4));c.save();c.translate(o.x,y);c.fillStyle='#D99A2B';c.beginPath();c.ellipse(0,1,9*sx+1,9,0,0,6.28);c.fill();c.fillStyle='#FFD45A';c.beginPath();c.ellipse(0,0,8*sx+1,8,0,0,6.28);c.fill();if(sx>.4){c.fillStyle='#E9A83A';c.font='900 10px system-ui';c.textAlign='center';c.fillText('$',0,4)}c.fillStyle='rgba(255,255,255,.7)';c.fillRect(-3*sx,-5,2,3);c.restore()}
+   else if(o.k=='sky'){c.save();c.translate(o.x,y);const pr=.5+.5*Math.sin(t*6);c.strokeStyle=`rgba(255,224,138,${.5+.4*pr})`;c.lineWidth=3;c.beginPath();c.arc(0,0,(o.t=='ufo'?40:o.t=='bird'?26:34)+pr*3,0,6.28);c.stroke();
+    if(o.t=='bird'){const f=Math.sin(t*14);c.fillStyle='#2F3A4A';c.beginPath();c.ellipse(0,0,13,10,0,0,6.28);c.fill();c.fillStyle='#FFFDF7';c.beginPath();c.ellipse(-3,3,8,6,0,0,6.28);c.fill();c.beginPath();c.arc(-8,-4,4.5,0,6.28);c.fill();c.fillStyle='#F28C3C';c.beginPath();c.moveTo(-12,-5);c.lineTo(-20,-2);c.lineTo(-12,0);c.fill();c.fillStyle='#E07A5F';c.fillRect(-14,-4,2,3);c.fillStyle='#3A3340';c.beginPath();c.arc(-9,-5,1.4,0,6.28);c.fill();c.fillStyle='#2F3A4A';c.beginPath();c.moveTo(-2,-4);c.quadraticCurveTo(6,-18*f,14,-10*f);c.lineTo(8,0);c.fill();c.fillStyle='#F28C3C';c.fillRect(-2,9,3,3);c.fillRect(3,9,3,3)}
+    else if(o.t=='heli'){c.fillStyle='#E07A5F';c.fillRect(8,-4,24,4);c.fillRect(28,-10,4,10);c.beginPath();c.ellipse(0,0,15,11,0,0,6.28);c.fill();c.fillStyle='#BFE3FF';c.beginPath();c.ellipse(-6,-2,8,7,0,Math.PI*.9,Math.PI*1.9);c.fill();c.strokeStyle='#4A3B32';c.lineWidth=2;c.beginPath();c.moveTo(-10,15);c.lineTo(12,15);c.moveTo(-4,10);c.lineTo(-6,15);c.moveTo(6,10);c.lineTo(8,15);c.moveTo(0,-11);c.lineTo(0,-15);c.stroke();const rw=30*Math.abs(Math.cos(t*30));c.fillStyle='rgba(74,59,50,.7)';c.fillRect(-rw,-17,rw*2,3);c.fillRect(30,-14+Math.sin(t*40)*3,3,8)}
+    else if(o.t=='plane'){c.fillStyle='#F2C14E';c.beginPath();c.ellipse(0,0,22,7,0,0,6.28);c.fill();c.beginPath();c.moveTo(16,-2);c.lineTo(26,-14);c.lineTo(28,-2);c.fill();c.fillStyle='#E0A93A';c.beginPath();c.moveTo(-4,0);c.lineTo(8,0);c.lineTo(4,13);c.lineTo(-8,13);c.fill();c.fillStyle='#7FB8E0';c.beginPath();c.ellipse(-8,-4,6,3.5,0,Math.PI,6.28);c.fill();c.fillStyle='#E07A5F';c.fillRect(-2,-7,14,2);c.fillStyle='#4A3B32';c.beginPath();c.arc(-22,0,3,0,6.28);c.fill();const pw2=12*Math.abs(Math.sin(t*40));c.fillStyle='rgba(74,59,50,.55)';c.fillRect(-25,-pw2,2,pw2*2);
+     c.strokeStyle='#C9B9A8';c.lineWidth=1;c.beginPath();c.moveTo(24,-2);c.lineTo(36,-2);c.stroke();c.fillStyle='#FFF4E0';c.fillRect(36,-9,40,14);c.fillStyle='#E07A5F';c.font='900 9px system-ui';c.textAlign='center';c.fillText('HI SEAL!',56,1)}
+    else{const gb=c.createLinearGradient(0,8,0,90);gb.addColorStop(0,'rgba(170,255,190,.55)');gb.addColorStop(1,'rgba(170,255,190,0)');c.fillStyle=gb;c.beginPath();c.moveTo(-10,6);c.lineTo(10,6);c.lineTo(30,90);c.lineTo(-30,90);c.fill();
+     c.fillStyle='#9AA7B4';c.beginPath();c.ellipse(0,2,30,9,0,0,6.28);c.fill();c.fillStyle='#C9D3DC';c.beginPath();c.ellipse(0,0,30,6,0,0,6.28);c.fill();c.fillStyle='rgba(190,240,255,.85)';c.beginPath();c.ellipse(0,-4,14,12,0,Math.PI,6.28);c.fill();
+     c.fillStyle='#8FD18A';c.beginPath();c.arc(0,-7,6,0,6.28);c.fill();c.fillStyle='#3A3340';c.beginPath();c.arc(-2,-8,1.4,0,6.28);c.arc(2,-8,1.4,0,6.28);c.fill();c.strokeStyle='#8FD18A';c.lineWidth=1.4;c.beginPath();c.moveTo(-3,-12);c.lineTo(-5,-16);c.moveTo(3,-12);c.lineTo(5,-16);c.stroke();
+     for(let i=0;i<6;i++){c.fillStyle=Math.floor(t*6+i)%2?'#FFE08A':'#F4A6B7';c.beginPath();c.arc(-25+i*10,4,2.2,0,6.28);c.fill()}}
+    c.fillStyle='#FFF4E0';c.font='900 11px system-ui';c.textAlign='center';c.fillText('⬆',0,(o.t=='ufo'?-26:-24)+Math.sin(t*5)*2);c.restore()}
    else if(o.k=='turtle'||o.k=='dolphin'){c.save();c.translate(o.x,y);c.scale(1.1,1.1);if(o.k=='turtle'){const w=Math.sin(o.ph*4)*.4;c.fillStyle='#8FC79A';c.beginPath();c.ellipse(-12,6,7,3,.6+w,0,6.28);c.ellipse(12,6,7,3,-.6-w,0,6.28);c.fill();c.beginPath();c.arc(22,0,6,0,6.28);c.fill();c.fillStyle='#4F8A5E';c.beginPath();c.ellipse(0,0,18,11,0,0,6.28);c.fill();c.strokeStyle='#8FC79A';c.lineWidth=1.2;c.beginPath();c.moveTo(-6,-9);c.lineTo(-3,9);c.moveTo(5,-9);c.lineTo(6,9);c.moveTo(-17,0);c.lineTo(17,0);c.stroke();c.fillStyle='#3A3340';c.beginPath();c.arc(24,-1.5,1.4,0,6.28);c.fill()}
     else{const w=Math.sin(o.ph*5);c.fillStyle='#6F93B8';c.beginPath();c.ellipse(0,0,30,10,0,0,6.28);c.fill();c.beginPath();c.moveTo(-4,-8);c.lineTo(4,-20);c.lineTo(8,-8);c.fill();c.beginPath();c.moveTo(-28,0);c.lineTo(-42,-9+w*6);c.lineTo(-40,9+w*6);c.fill();c.beginPath();c.moveTo(28,-2);c.quadraticCurveTo(40,0,28,4);c.fill();c.fillStyle='#C9DCEB';c.beginPath();c.ellipse(4,4,20,4,0,0,6.28);c.fill();c.fillStyle='#3A3340';c.beginPath();c.arc(22,-3,1.5,0,6.28);c.fill()}
     c.fillStyle='#FFF4E0';c.font='900 12px system-ui';c.textAlign='center';c.fillText('Ride me!',0,-26+Math.sin(t*5)*2);c.restore()}}
