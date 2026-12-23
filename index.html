@@ -385,11 +385,27 @@ button.ofr:active{transform:scale(.98);border-color:#8FC79A}.ofr>div:nth-child(2
 #buildBtn{height:50px;padding:0 22px;font-size:16px;border-radius:25px}#buildBtn svg{width:22px;height:22px}
 #hint{bottom:calc(var(--sb) + 78px);font-size:13px;padding:7px 13px}#hint.rest{opacity:0}#sheet,#drawer{will-change:transform}.dxc{content-visibility:auto;contain-intrinsic-size:100px 108px}#mc{animation-duration:.22s}#side.open{z-index:8}#toasts{top:calc(var(--st) + 60px)!important}#pcWrap:not(.mini)~#toasts{top:calc(var(--st) + 210px)!important}
 @media (orientation:landscape) and (max-height:500px){#toasts,#pcWrap:not(.mini)~#toasts{top:calc(var(--st) + 8px)!important;left:calc(var(--sl) + 190px);right:calc(var(--sr) + 62px)}#toasts .toast{max-width:100%;box-sizing:border-box}}
+/* loading cover: hides the harbour until it is painted and running smoothly */
+#boot{position:fixed;inset:0;z-index:200;background:#4DA6C9;display:grid;place-items:center;opacity:.996;/* not fully solid, or the browser skips preparing what is behind it */transition:opacity .45s}#boot.go{opacity:0;pointer-events:none}
+#boot .bb{display:flex;flex-direction:column;align-items:center;gap:10px}#boot b{font-size:30px;font-weight:900;color:#FFFDF7;letter-spacing:.3px}#boot svg{overflow:visible}
+#boot .bt{transform-origin:80px 108px;animation:bootBob 2.2s ease-in-out infinite}@keyframes bootBob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+#boot i{display:block;width:120px;height:7px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}#boot i i{width:100%;background:#FFFDF7;transform-origin:0 0;animation:bootBar 2.4s cubic-bezier(.2,.7,.3,1) both}@keyframes bootBar{from{transform:scaleX(.05)}to{transform:scaleX(.95)}}
+#warm .wmc{background:var(--cream);border-radius:24px;box-shadow:0 10px 40px rgba(30,40,60,.35);width:min(520px,100%);max-height:100%;overflow:hidden;padding:18px;animation:pop .22s 3}#warm .wmc h2{margin:0 0 6px;font-size:24px;font-weight:900;text-align:center}
+#app.boot :is(#pcWrap,#pcWrap *,#qmenu){transition:none!important;animation:none!important}
+@media (orientation:landscape) and (max-height:500px){#app:has(#modal:not([hidden])) #toasts{top:auto!important;bottom:calc(var(--sb) + 10px)}}
+#app.boot #hud,#app.boot #side{transform:translateY(-70px)}#app.boot #buildBtn{translate:0 110px}#hud,#side{transition:opacity .25s,visibility 0s,transform .5s cubic-bezier(.2,1,.3,1)}#buildBtn{transition:translate .5s cubic-bezier(.2,1,.3,1)}
+/* placing a building: the sheet slides away and everything but the building fades out */
+#pcWrap,#hint{transition:opacity .25s,visibility 0s}#app.placing :is(#hud,#pcWrap,#side,#hint){opacity:0!important;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#app.placing :is(#hud,#pcWrap,#side) *{pointer-events:none!important}#app.placing #drawer{transform:translateY(105%)}
+#gTip{border-radius:18px;text-align:center;line-height:1.3;padding:7px 14px}#gTip b{display:block;font-size:15px;color:var(--ink)}#gTip b i{font-style:normal;color:#B07A1E;margin-left:6px}
+#ghostUI .gb{gap:18px}#ghostUI button{width:56px;height:56px}
 @media (prefers-reduced-motion:reduce){#pcMini.full{animation:none}}.fkh h2,.fkh .sub{text-align:left!important}.fkh>div{flex:1}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="boot" aria-label="Loading Pocket Port"><div class="bb"><svg viewBox="0 0 160 130" width="160" height="130" aria-hidden="true"><g class="bt"><path d="M79 12L79 80L36 80Z" fill="#FFFDF7"/><path d="M79 12L79 80L58 80Z" fill="#F3E6D2"/><path d="M84 26L84 80L118 80Z" fill="#F4A6B7"/><path d="M84 26L84 80L100 80Z" fill="#E58FA3"/><path d="M79 8h5v80h-5z" fill="#8B6A4E"/><path d="M22 86L138 86L118 110L42 110Z" fill="#E07A5F"/><path d="M80 86L138 86L118 110L80 110Z" fill="#C9634C"/><path d="M22 86L138 86L134 91L26 91Z" fill="#FFF4E0"/></g><path d="M4 112L30 105L56 112L82 105L108 112L134 105L156 112L156 130L4 130Z" fill="#7CC6DA"/><path d="M4 120L30 114L56 120L82 114L108 120L134 114L156 120L156 130L4 130Z" fill="#4DA6C9"/></svg><b>Pocket Port</b><i><i></i></i></div></div>
+<script>setTimeout(function(){var b=document.getElementById('boot');b&&b.remove()},8000)</script>
+<div id="app" class="boot">
 <div id="stage"><canvas id="cv"></canvas><canvas id="cv2"></canvas><canvas id="cvTop"></canvas></div>
 <div id="hud">
  <div class="row">
@@ -1260,7 +1276,7 @@ class WorldManager{
  needCrane(h,s){return s.kind=='freighter'&&!h.buildings.some(b=>b.type=='crane'&&!b.build)}
  bigDocked(h,s){if(s.kind=='freighter'){if(h===this.h){const q=P(s.x,s.y,LZ+40);SFX.note(98,0,1.2,.4);if(this.needCrane(h,s)){this.fx.text(q[0],q[1]-26,'Needs a crane to unload 🏗️','#C8553D');toast('🏗️ The Cargo Freighter has docked, but it needs a crane to unload. Build a Cozy Crane Berth and it can start!','info')}else this.fx.text(q[0],q[1]-26,`${s.crates.length} crates! Tap to haul in 📦`,'#2E7D6B')}return}const st=h.bigStreak||0,need=Math.round((s.kind=='liner'?6:10)*(1+.35*(Math.min(6,h.hqLv)-3))*(1+.15*st)),T=Math.round(150+need*6);s.ord={need,got:0,t:T,T,pay:0,end:0};if(h!==this.h)return;const q=P(s.x,s.y,LZ+40);SFX.note(98,0,1.2,.4);if(s.kind=='liner'){const n=30+15*h.hqLv;this.earn(n,q[0],q[1],h);this.fx.text(q[0],q[1]-26,'Passengers ashore! 🛍️','#2E7D6B');this.fx.sparkle(q[0],q[1],20,PCOL)}this.fx.text(q[0],q[1]-46,`Wants ${s.ord.need} crates! 📦`,'#2E7D6B');toast(`🚢 The ${SHIPS[s.kind].name} wants ${s.ord.need} crates from your storage within ${Math.round(s.ord.T/60)} min. Tap the ship to load them. Big bonus if you fill it!`,'star')}
  dark(h){return this.night()>.5&&!!h.hq&&!h.hq.build&&!h.buildings.some(b=>b.type=='lighthouse'&&!b.build)}
- nightTick(h){const d=this.dark(h);if(d&&!h._dark){let n=0;for(const s of h.ships)if(s.own&&(s.state=='fishing'||s.state=='toFish')){this.goHome(h,s);n++}if(h===this.h){if(n)toast(`🌙 Night falls! Your fishing boat${n>1?'s head':' heads'} home`,'info');const key=(this.dayNo||0)+':'+h.id;if(h.nightPopK!==key){h.nightPopK=key;setTimeout(()=>showNightPop(h),n?2600:600)}}}
+ nightTick(h){const d=this.dark(h),woke=h._dark===undefined;/* opened the game at night: no pop-up in your face */if(d&&!h._dark){let n=0;for(const s of h.ships)if(s.own&&(s.state=='fishing'||s.state=='toFish')){this.goHome(h,s);n++}if(h===this.h){if(n)toast(`🌙 Night falls! Your fishing boat${n>1?'s head':' heads'} home`,'info');const key=(this.dayNo||0)+':'+h.id;if(woke)h.nightPopK=key;else if(h.nightPopK!==key){h.nightPopK=key;setTimeout(()=>showNightPop(h),n?2600:600)}}}
   if(!d&&h._dark&&h===this.h&&!h.buildings.some(b=>b.type=='lighthouse'&&!b.build))toast('☀️ Morning! The harbour is open again','sun');h._dark=d}
  incidentTick(h,dt){const hl=h.hqLv||1,n=h.buildings.filter(b=>!b.build&&!SHORE.has(b.type)&&!DECOR.has(b.type)).length;if(hl<2||n<5)return;const fireOK=(this.goalI||0)>FIRE_GOAL;const cnt=t=>h.buildings.filter(b=>b.type==t&&!b.build).reduce((a,b)=>a+b.level,0);
   // fires
@@ -3187,7 +3203,7 @@ R.draw0=function*(t){const late=()=>performance.now()>this.until;const c=this.c,
  const wT=c.getTransform();W.fx.draw(c);
  c.strokeStyle='#fff';c.lineWidth=2;c.lineCap='round';for(const gl of this.gulls){gl.x+=gl.dir*gl.s*this.wd;if(gl.x>1200)gl.x=-1200;if(gl.x<-1200)gl.x=1200;const f=Math.sin(t*6+gl.ph)*4;c.beginPath();c.moveTo(gl.x-7,gl.y-gl.z+f*.5);c.quadraticCurveTo(gl.x-3,gl.y-gl.z-4-f,gl.x,gl.y-gl.z);c.quadraticCurveTo(gl.x+3,gl.y-gl.z-4-f,gl.x+7,gl.y-gl.z+f*.5);c.stroke()}c.lineCap='butt';
  this.drawClouds(c,z);if(late())yield;
- if(UI.tool&&DEFS[UI.tool].paint&&!locked(DEFS[UI.tool],h))this.drawPaintHints(c,h,t);if(UI.ghost)drawGhost(c,UI.ghost,h,t);
+ if(UI.tool&&DEFS[UI.tool].paint&&!locked(DEFS[UI.tool],h))this.drawPaintHints(c,h,t);{const pn=performance.now(),to=UI.ghost&&!UI.ghost.tidy?1:0,st=Math.min(.1,(pn-(this.vlT||pn))/1000)/.3;this.vlT=pn;this.vl=clamp((this.vl||0)+(to?st:-st),0,1);if(this.vl){c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=.36*this.vl;c.fillStyle='#1E3246';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()}}if(UI.ghost)drawGhost(c,UI.ghost,h,t);
  c.setTransform(dpr,0,0,dpr,0,0);const n=W.night(),go=W.golden();
  if(W.weather!='sunny'&&n<1){c.fillStyle=`rgba(150,160,175,${(W.weather=='drizzle'?.22:.12)*(1-n)})`;c.fillRect(0,0,this.W,this.H)}
  if(h.id=='puffin'&&(W.goalI||0)>=GOALS.length&&!(h.story&&h.story.fin)){const a=.2*(1-storyOf(h).i/9);c.fillStyle=`rgba(214,226,232,${a})`;c.fillRect(0,0,this.W,this.H)}
@@ -3262,7 +3278,8 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
   else if(b.type=='packer'&&W.packOf(h,b))add(top[0],top[1],{icon:'box',label:'📦➕📦',ring:'#C89B6D',hot:1},()=>W.pack(h,b),'b'+b.id);
   }
  c.font='900 15px ui-rounded,Nunito,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';const now=t,seen=new Set();
- for(const B of list){B.w=bubW(c,B.o);seen.add(B.key);let a=this.bubAge.get(B.key);if(!a||now-a.last>.4)a={t0:now};a.last=now;this.bubAge.set(B.key,a);B.age=now-a.t0}
+ {const pn=performance.now(),pl=$('#app').classList.contains('placing');this.bf=clamp((this.bf??1)+(pl?-1:1)*Math.min(.1,(pn-(this.bfT||pn))/1000)/.25,0,1);if(!pl)this.bf=1;this.bfT=pn;if(!this.bf)list.length=0}
+ for(const B of list){B.w=bubW(c,B.o);seen.add(B.key);let a=this.bubAge.get(B.key);if(!a||now-a.last>.4)a={t0:now};a.last=now;this.bubAge.set(B.key,a);B.age=this.bf<1?Math.min(now-a.t0,this.bf*.2):now-a.t0}
  for(const k of this.bubAge.keys())if(!seen.has(k))this.bubAge.delete(k);
  const biting=h.ships.some(x=>x.own&&x.bite!=null),on=list.filter(B=>(!biting||B.key[0]=='F')&&B.sx>-40&&B.sx<this.W+40&&B.sy>-10&&B.sy<this.H+60).sort((a,b)=>b.sy-a.sy),placed=[];
  for(const B of on){let y=B.sy;for(let it=0;it<6;it++){const hit=placed.find(q=>Math.abs(q.sx-B.sx)<(q.w+B.w)/2+4&&Math.abs(q.y-y)<44);if(!hit)break;y=hit.y-46}B.y=y;placed.push(B)}
@@ -3275,7 +3292,7 @@ R.bubAge=R.bubAge||new Map();R.wobT=new Map();R.drawBubbles=function(c,h,t){this
   softCard(c,-21,-21,42,42,21,'#FFFDF7','rgba(60,40,20,.3)',8,3);c.beginPath();c.arc(0,0,21,0,6.28);c.strokeStyle=e.B.o.ring||'#F2B84B';c.lineWidth=3;c.stroke();if(e.B.o.icon)drawIcon(c,e.B.o.icon,0,0);else if(e.B.o.fishK)fishFit(c,e.B.o.fishK,0,0,33,26,1);else{const em=String(e.B.o.label||'').match(/\p{Extended_Pictographic}\uFE0F?/u);c.fillStyle='#4A3B32';c.font='18px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(em?em[0]:'!',0,1);c.textBaseline='alphabetic'}c.restore();
   this.bubbles.push({fix:1,r:{x:e.x-28,y:e.y-28,w:56,h:56},act:()=>{SFX.tap();R.vel={x:0,y:0};R.target={x:e.B.wx,y:e.B.wy+60,z:Math.max(R.cam.z,.9)}}})}
  this.pops=(this.pops||[]).filter(q=>t-q.t<.45);for(const q of this.pops){if(q.t>t)q.t=t;const k=(t-q.t)/.45;c.strokeStyle=q.col;c.globalAlpha=1-k;c.lineWidth=4*(1-k)+1;c.beginPath();c.arc(q.x,q.y,14+k*34,0,6.28);c.stroke();for(let i=0;i<8;i++){const a=i/8*6.28,r=18+k*38;c.fillStyle=i%2?'#FFFDF7':q.col;c.beginPath();c.arc(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r,3*(1-k),0,6.28);c.fill()}c.globalAlpha=1}
- this.drawFly(c,t);
+ if($('#app').classList.contains('placing'))this.bubbles=[];this.drawFly(c,t);
 };
 R.pop=function(x,y,col){(this.pops=this.pops||[]).push({x,y,col,t:W.time});buzz(12)};
 R.fly=[];R.flyCoins=function(sx,sy,n,kind){if(kind=='shell')UI.showStats(4000);const el=$(kind=='shell'?'#shells':'#coins');if(!el)return;const r=el.parentElement.getBoundingClientRect(),k=Math.min(9,2+Math.round(Math.log2(Math.max(1,n))));
@@ -3737,11 +3754,11 @@ function dexTabs(on){const fd=W.fishDex||{},bd=W.boatDex||{},fk=Object.keys(FISH
  return`<div class="dxtab"><button data-dx="fish" class="${on=='fish'?'on':''}">🐟 Fish <small>${f}/${fk.length}</small></button><button data-dx="boat" class="${on=='boat'?'on':''}">⛵ Boats <small>${b}/${BOATK.length}</small></button></div>`}
 let toastN=0;
 function toastSpot(){const box=$('#toasts'),wr=$('#pcWrap'),pc=$('#postcard');if(!box)return;let top='';const oc=$('#ordChip');if(wr&&!wr.hidden&&(!wr.classList.contains('mini')||oc&&!oc.hidden)&&pc){const r=(oc&&!oc.hidden?oc:pc).getBoundingClientRect(),o=(box.offsetParent||document.body).getBoundingClientRect();if(r.height>0&&r.left<innerWidth/2)top=Math.round(r.bottom-o.top+10)+'px'}box.style.top=top}
-function toast(s,kind){const Q=toast.q,box=$('#toasts'),cur=box&&[...box.children].find(e=>!e.classList.contains('out'));
+function toast(s,kind){if($('#app').classList.contains('placing')){const Q=toast.q;if(!Q.some(q=>q[0]==s)){if(Q.length>=2)Q.shift();Q.push([s,kind])}return}const Q=toast.q,box=$('#toasts'),cur=box&&[...box.children].find(e=>!e.classList.contains('out'));
  if(!cur||cur._s==s){_toast(s,kind);return}if(Q.some(q=>q[0]==s))return;const imp=q=>/star|warn|boat:|fish:/.test(q||'');if(Q.length>=3){if(!imp(kind))return;const k=Q.findIndex(q=>!imp(q[1]));if(k>=0)Q.splice(k,1);else Q.shift()}Q.push([s,kind]);
  clearTimeout(cur._to);cur._to=setTimeout(()=>{cur.classList.add('out');setTimeout(()=>{cur.remove();toastNext()},300)},900)}
 toast.q=[];
-function toastNext(){const box=$('#toasts');if(!box||[...box.children].some(e=>!e.classList.contains('out')))return;const n=toast.q.shift();if(n)_toast(n[0],n[1])}
+function toastNext(){const box=$('#toasts');if(!box||$('#app').classList.contains('placing')||[...box.children].some(e=>!e.classList.contains('out')))return;const n=toast.q.shift();if(n)_toast(n[0],n[1])}
 function _toast(s,kind){R.ease(250);const box=$('#toasts');toastSpot();kind=kind||(/sticker/i.test(s)?'star':/shell/i.test(s)?'shell':/\+\$|coin|tip|earn/i.test(s)?'coin':/morning|night|welcome/i.test(s)?'sun':/\bfull\b|limit|needs|not enough|no free|can't|cannot|blocked|\bkeep\b|stays|too early/i.test(s)?'warn':'info');
  const last=box.lastElementChild;if(last&&last._s==s&&!last.classList.contains('out')){last._n=(last._n||1)+1;last.querySelector('.x').textContent='×'+last._n;last.classList.remove('bump');void last.offsetWidth;last.classList.add('bump');clearTimeout(last._to);last._to=setTimeout(()=>{last.classList.add('out');setTimeout(()=>{last.remove();toastNext()},300)},2600);return}
  const ic={coin:'<i class="ti" style="background:#F2B84B">$</i>',star:'<i class="ti" style="background:#F2B84B">★</i>',shell:'<i class="ti" style="background:#F4A6B7">✦</i>',warn:'<i class="ti" style="background:#E07A5F">!</i>',sun:'<i class="ti" style="background:#7FB8E0">☀</i>',info:'<i class="ti" style="background:#8FC79A">i</i>',fish:'<i class="ti" style="background:#4DA6C9">❯</i>'}[kind]||(/^fish:/.test(kind)&&FISHK[kind.slice(5)]?`<i class="ti tfish"><img src="${fishIcon(kind.slice(5))}" alt=""></i>`:'');
@@ -3786,7 +3803,8 @@ function openGoals(tab){SFX.tap();W.weekTick();W.dailyTick();W.seenDaily=W.daily
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOPI.find(x=>x.k==b.dataset.buy),O=W.owned||(W.owned={});if(it.c!='use'&&O[it.k]){if(it.c=='deco'){closeModal();UI.openDrawer(true);UI.cat='cozy';UI.renderCards();UI.selectTool(it.t,1);return}if(it.c=='roof')EX().roof=roofKey()==it.k?null:it.k;else if(it.c=='paint'){const off=W.paint==it.v;W.paint=off?null:it.v;EX().trim=off?null:it.st||null}else W.hat=W.hat&&W.hat[0]==it.v[0]?null:it.v;SFX.tap()}
    else{if(W.shells<it.cost)return;if(it.k=='party'&&W.party&&W.party.t>0){toast('A party is already on 🎉');return}W.shells-=it.cost;if(it.c=='use'){if(it.k=='party'){W.party={k:'fireworks',h:h.id,t:60,T:60,big:0};h.mood=Math.min(100,(h.mood??60)+15);fireworks(h,null,6);closeModal()}if(it.k=='lure')W.lure+=3;if(it.k=='cast')W.xcast++;if(it.k=='snack')W.snack++}else{O[it.k]=1;if(it.c=='roof')EX().roof=it.k;else if(it.c=='paint'){W.paint=it.v;EX().trim=it.st||null}else if(it.c=='hat')W.hat=it.v}SFX.big();toast(`${it.e} ${it.n.split(':')[0]}: yours!`,'star')}
    W.save();UI.hud();if(it.k!='party')openGoals('shop')})})};
-function showModal(html,bind){R.ease();$('#mc').className='';document.querySelectorAll('.dxov').forEach(e=>e.remove());$('#mc').innerHTML=html;$('#modal').hidden=false;$('#mc').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);bind&&bind()}
+let warmTo=null;/* set only while the game starts: pages are drawn behind the loading cover instead of opened */
+function showModal(html,bind){if(warmTo){warmTo(html,bind);return}R.ease();$('#mc').className='';document.querySelectorAll('.dxov').forEach(e=>e.remove());$('#mc').innerHTML=html;$('#modal').hidden=false;$('#mc').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);bind&&bind()}
 function closeModal(){R.ease(200);document.querySelectorAll('.dxov').forEach(e=>e.remove());$('#modal').hidden=true;UI.sea=null}
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id=='modal'&&!document.querySelector('.dxov'))closeModal()});
 
@@ -3794,7 +3812,9 @@ const thumbs={};
 /* make the build menu's pictures ahead of time, one by one, while nobody is touching the screen */
 setInterval(()=>{const T=window.__ti,h=W.h;if(!T||performance.now()<6000||T.busy||R.vel.x||R.vel.y||!$('#modal').hidden||UI.sel||UI.tool||Fishing.on||SealGame.on||Reel.on)return;const k=Object.keys(DEFS).find(k=>!thumbs[h.id+k]&&!locked(DEFS[k],h));if(k)thumb(k,h)},450);
 /* draw a picture only when it scrolls into view */
-function lazyPics(fn){const root=$('#mc').querySelector('.dxgw'),io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);fn(e.target)}},{root,rootMargin:'160px'});document.querySelectorAll('.dxc canvas').forEach(cv=>io.observe(cv))}
+function lazyPics(fn){const root=$('#mc').querySelector('.dxgw'),Q=[];let on=0;const go=()=>{on=0;for(let i=0;i<2&&Q.length;i++){const cv=Q.shift();if(cv.isConnected)fn(cv)}if(Q.length){on=1;requestAnimationFrame(go)}},io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);Q.push(e.target)}if(Q.length&&!on){on=1;requestAnimationFrame(go)}},{root,rootMargin:'160px'});return el=>io.observe(el)}
+/* add the collection's cards a handful at a time; all=1 adds them at once (to jump straight to one) */
+function dexCards(cards,all,draw,tap){const g=$('#mc').querySelector('.dxg'),see=lazyPics(draw);let i=0;const add=n=>{const t=document.createElement('template');t.innerHTML=cards.slice(i,i+n).join('');i+=n;t.content.querySelectorAll('canvas').forEach(see);g.appendChild(t.content)},go=()=>{if(!g.isConnected)return;add(6);if(i<cards.length)requestAnimationFrame(go)};g.onclick=e=>{const b=e.target.closest('.dxc');if(b)tap(b.dataset.k)};if(all)add(cards.length);else{add(9);requestAnimationFrame(go)}}
 function thumb(type,h){const k=h.id+type;if(thumbs[k])return thumbs[k];const rr=ROT;ROT=0;LOWP=1;try{return thumb0(type,h,k)}finally{ROT=rr;LOWP=0}}
 function thumb0(type,h,k){const cv=document.createElement('canvas');cv.width=168;cv.height=144;const c=cv.getContext('2d',OFF2D);facetCtx(c);const d=DEFS[type],w=d.w||1,hh=d.h||1;
  const s=w>1?.82:1.2;const ctr=P(w/2,hh/2,LZ);c.setTransform(s,0,0,s,84-ctr[0]*s,108-ctr[1]*s);
@@ -3815,7 +3835,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    cs.addEventListener('pointerup',e=>{if(!st)return;const b=e.target.closest('.card')||st.b;if(b==st.b&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<14&&Math.abs(cs.scrollLeft-st.sl)<14)pickCard(b.dataset.t);st=null});
    cs.addEventListener('pointercancel',()=>{st=null});
    cs.onclick=e=>{const b=e.target.closest('.card');if(b)pickCard(b.dataset.t)}}
-  $('#gOk').onclick=()=>this.confirmGhost();$('#gNo').onclick=()=>{this.ghost=null;this.updGhostUI();SFX.soft()};
+  $('#gOk').onclick=()=>this.confirmGhost();$('#gNo').onclick=()=>{const g=this.ghost;if(g&&!g.tidy)this.selectTool(null);else{this.ghost=null;this.updGhostUI()}SFX.soft()};
   $('#pTown').onclick=()=>{const k=W.tier(),T=TIERS[k],nx=TIERS[k+1];SFX.tap();openGoals('town');return;toast(nx?`${T[2]} ${T[1]} · 👥 ${townPop(W.h)} people · earn $${fmt(nx[0]-(W.earned||0))} more from ships & trains to become a ${nx[1]} ${nx[2]} (${TIER_PERKS[k+1]})`:`${T[2]} ${T[1]} — your town is at its finest!`,'star')};
   $('#btnGoals').onclick=()=>openGoals();
   $('#pHarbor').onclick=e=>{if(e.target.closest('#pTime')){SFX.tap();toast(`${W.phase()} · ${W.tideHigh()>.5?'High':'Low'} tide · ${({sunny:'Sunny',drizzle:'Drizzle',cloudy:'Cloudy'})[W.weather]||W.weather}`);return}this.openSea()};$('#btnMap').onclick=()=>this.openSea();$('#btnDex').onclick=()=>W.lastDex=='boat'?this.openBoats():this.openDex();
@@ -3867,7 +3887,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
    if(dd>=bd)continue;if(!this.canPlace(t,x,y)){bd=dd;best=[x,y]}}
   if(!best){toast('No free spot for this here — try dredging or tidying up');return}
   this.ghost={type:t,x:best[0],y:best[1],ok:true,why:''};if(d.place=='shore'){const dk=h.dockFor({x:best[0],y:best[1]});this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-best[0],dk[1]-best[1]]:[1,0]}
-  const z=d.place=='shore'?LZ:h.grid.z(best[0],best[1])||LZ,p=P(best[0]+w/2,best[1]+hh/2,z);R.vel={x:0,y:0};R.target={x:p[0],y:p[1]+R.H*.14/R.cam.z,z:R.cam.z};this.updGhostUI()},
+  const z=d.place=='shore'?LZ:h.grid.z(best[0],best[1])||LZ,p=P(best[0]+w/2,best[1]+hh/2,z);R.vel={x:0,y:0};{const z2=Math.max(R.cam.z,.95);R.target={x:p[0],y:p[1]-R.H*.07/z2,z:z2}}this.updGhostUI()},
  canPlace(t,x,y){const h=W.h,g=h.grid,d=DEFS[t];if(locked(d,h))return lockTxt(d,h);if(d.caps&&h.count(t)>=Economy.cap(h,t))return d.tcaps?'Limit reached — upgrade your HQ or grow your town':'Limit reached — upgrade your HQ';if(d.cost>W.coins)return'Not enough Cozy Coins';
   const w=d.w||1,hh=d.h||1;
   if(d.place=='shore'){if(!h.shoreOK(x,y))return'Place in shallow water right beside the shore';if(!h.seaReach(x,y))return'Boats can’t reach this pond from the sea. Try the coast!';return''}
@@ -3992,22 +4012,24 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
  paintEnd(){if(this.stroke&&this.stroke.length){(this.dUndo=this.dUndo||[]).push(this.stroke);if(this.dUndo.length>8)this.dUndo.shift();this.stroke=null;setTimeout(()=>this.renderInfo(),0)}this.strokeFree=null;this.warnedFree=0;if(this.freeUsed){toast(`${this.freeUsed} free dredge${this.freeUsed>1?'s':''} used · ${W.freeDig} left`);this.painted-=this.freeUsed;this.renderCards();this.renderInfo()}this.freeUsed=0;this.lastPaint=-1;this.warned=0;if(this.erased)toast(`Removed ${this.erased} tile${this.erased>1?'s':''} · +$${-this.paintCost}`);else if(this.painted)toast(`${this.painted} tile${this.painted>1?'s':''} · −$${this.paintCost}`);this.painted=0;this.paintCost=0;this.erased=0;this.erasing=0;this.hud()},
  confirmGhost(){const gh=this.ghost,h=W.h;if(!gh)return;this.lastTidy=null;
   if(gh.tidy){const b=gh.b,ref=Math.floor((b.def.cost||0)*.75*b.level);h.remove(b);W.coins+=ref;toast(`Tidied up · +$${fmt(ref)}`);SFX.soft();buzz();const p=P(b.cx(),b.cy(),LZ+10);W.fx.sparkle(p[0],p[1],12,['#fff','#DCD2C2']);this.ghost=null;this.updGhostUI();this.renderCards();return}
-  const why=this.canPlace(gh.type,gh.x,gh.y);if(why){toast(why);return}const d=DEFS[gh.type];W.coins-=d.cost;const b=h.add(new Building(gh.type,gh.x,gh.y));b.bounce=1;
+  const why=this.canPlace(gh.type,gh.x,gh.y);if(why){_toast(why,'warn');return}const d=DEFS[gh.type];W.coins-=d.cost;this.landed=700;const b=h.add(new Building(gh.type,gh.x,gh.y));b.bounce=1;
   if(['pier','crane','tug','bigpier'].includes(b.type)&&!b.dock){toast('Hmm, no room for boats here');}
   SFX.place();buzz(20);const p=P(b.cx(),b.cy(),LZ+16);W.fx.sparkle(p[0],p[1],14);if(b.type=='tug')W.sticker('tug');
   if(b.type=='packer'&&!h.adj(b).some(([x,y])=>{const o=h.at(x,y);return o&&o.type=='warehouse'}))toast('Tip: packing sheds work right next to a warehouse');
   if(b.isStorage&&!h.roadPath(b))toast('Now connect it with a road to the FARMS sign');
-  this.ghost=null;this.updGhostUI();if(d.caps&&h.count(gh.type)>=Economy.cap(h,gh.type))this.selectTool(null);this.renderCards();this.hud()},
- updGhostUI(){const el=$('#ghostUI'),g=this.ghost;el.classList.toggle('on',!!g);if(!g)return;$('#gOk').disabled=!g.ok;const T=$('#gTip');T.classList.toggle('bad',!g.ok);T.textContent=g.tidy?'Remove this?':g.ok?(g.near&&g.near.val?`📍 ${g.near.val} · ${g.near.why.slice(0,2).join(' · ')}`:NEARK(g.type)?nearTip(g.type):'✋ Drag it to move · ✓ to build'):'🙈 '+g.why;this.posGhostUI()},
+  this.ghost=null;this.updGhostUI();this.landed=700;this.selectTool(null);this.renderCards();this.hud()},
+ /* on: hide everything but the building. off: wait a moment first, so you see the new building land */
+ placing(on,wait){const a=$('#app');clearTimeout(this._plT);if(on){if(a.classList.contains('placing'))return;R.ease(300);a.classList.add('placing');document.querySelectorAll('#toasts>*').forEach(e=>{clearTimeout(e._to);e.classList.add('out');setTimeout(()=>e.remove(),300)})}else if(a.classList.contains('placing'))this._plT=setTimeout(()=>{R.ease(300);a.classList.remove('placing');toastNext()},wait||0)},
+ updGhostUI(){const el=$('#ghostUI'),g=this.ghost;el.classList.toggle('on',!!g);this.placing(!!g&&!g.tidy,this.landed);this.landed=0;if(!g)return;$('#gOk').disabled=!g.ok;const T=$('#gTip');T.classList.toggle('bad',!g.ok);const say=g.tidy?'Remove this?':g.ok?(g.near&&g.near.val?`📍 ${g.near.val} · ${g.near.why.slice(0,2).join(' · ')}`:NEARK(g.type)?nearTip(g.type):'✋ Drag to move'):'🙈 '+g.why;T.textContent=say;if(!g.tidy){const d=DEFS[g.type],b=document.createElement('b'),i=document.createElement('i');b.textContent=g.type=='proc'?W.h.def.proc:d.name;i.textContent=d.cost?'$'+fmt(d.cost):'Free';b.append(i);T.prepend(b)}this.gW=el.offsetWidth/2;this.gH=el.offsetHeight;this.posGhostUI()},
  nearestOK(t,x,y,r){let best=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const dd=dx*dx+dy*dy;if(dd>=bd)continue;if(!this.canPlace(t,x+dx,y+dy)){bd=dd;best=[x+dx,y+dy]}}return best},
  setGhost(t,x,y,snap){const h=W.h,d=DEFS[t];let why=this.canPlace(t,x,y);if(why&&snap){const n=this.nearestOK(t,x,y,2);if(n){x=n[0];y=n[1];why=''}}
   this.ghost={type:t,x,y,ok:!why,why};if(!why&&NEARK(t))this.ghost.near=nearInfo(h,{type:t,x,y,w:d.w||1,h:d.h||1});if(d.place=='shore'&&!why){const dk=h.dockFor({x,y});this.ghost.dock=dk;this.ghost.dir=dk?[dk[0]-x,dk[1]-y]:[1,0]}this.updGhostUI()},
  ghostZ(g){const d=DEFS[g.type];return d.place=='shore'?0:(W.h.grid.z(g.x,g.y)||LZ)},
  ghostHit(sx,sy){const g=this.ghost;if(!g||g.tidy)return false;const d=DEFS[g.type],w=d.w||1,hh=d.h||1,z=this.ghostZ(g);for(const zz of[z,z+24]){const[px,py]=R.ws(...P(g.x+w/2,g.y+hh/2,zz));if(Math.hypot(px-sx,py-sy)<Math.max(46,22*Math.max(w,hh)*R.cam.z))return true}return false},
  ghostGrab(sx,sy){const g=this.ghost,f=R.tileAtF(sx,sy,this.ghostZ(g));this.gDrag={ox:g.x-f[0],oy:g.y-f[1],z:this.ghostZ(g)};$('#ghostUI').classList.add('drag');SFX.tap();buzz(6)},
- ghostMove(sx,sy){const g=this.ghost,G=this.gDrag;if(!g||!G)return;const f=R.tileAtF(sx,sy-10,G.z),nx=Math.round(f[0]+G.ox),ny=Math.round(f[1]+G.oy),m=40,v=260/R.cam.z;R.vel={x:sx<m?-v:sx>R.W-m?v:0,y:sy<m+60?-v:sy>R.H-m-120?v:0};if(nx==g.x&&ny==g.y)return;this.setGhost(g.type,nx,ny,false);SFX.note(g.ok?660:330,0,.04,.06)},
+ ghostMove(sx,sy){const g=this.ghost,G=this.gDrag;if(!g||!G)return;const f=R.tileAtF(sx,sy-10,G.z),nx=Math.round(f[0]+G.ox),ny=Math.round(f[1]+G.oy),m=40,v=260/R.cam.z;R.vel={x:sx<m?-v:sx>R.W-m?v:0,y:sy<m+60?-v:sy>R.H-m-20?v:0};if(nx==g.x&&ny==g.y)return;this.setGhost(g.type,nx,ny,false);SFX.note(g.ok?660:330,0,.04,.06)},
  ghostDrop(){const g=this.ghost;this.gDrag=null;R.vel={x:0,y:0};$('#ghostUI').classList.remove('drag');if(!g)return;if(!g.ok){const before=[g.x,g.y],n=this.nearestOK(g.type,g.x,g.y,3);this.setGhost(g.type,n?n[0]:g.x,n?n[1]:g.y,false);if(this.ghost.ok&&(this.ghost.x!=before[0]||this.ghost.y!=before[1]))SFX.note(784,0,.06,.1)}else SFX.tap();buzz(6)},
- posGhostUI(){if(!this.ghost)return;const g=this.ghost,d=g.tidy?g.b:DEFS[g.type],w=d.w||1,hh=d.h||1;const gz=g.tidy?W.h.bz(g.b):(DEFS[g.type].place=='shore'?LZ:W.h.grid.z(g.x,g.y)||LZ);const[sx,sy]=R.ws(...P(g.x+w/2,g.y+hh/2,gz+(w>1?92:66)));const el=$('#ghostUI');el.style.left=clamp(sx,70,R.W-70)+'px';el.style.top=clamp(sy,150,R.H-140)+'px'},
+ posGhostUI(){if(!this.ghost)return;const g=this.ghost,d=g.tidy?g.b:DEFS[g.type],w=d.w||1,hh=d.h||1;const gz=g.tidy?W.h.bz(g.b):(DEFS[g.type].place=='shore'?LZ:W.h.grid.z(g.x,g.y)||LZ);const[sx,sy]=R.ws(...P(g.x+w/2,g.y+hh/2,gz+(w>1?92:66)));const el=$('#ghostUI');const gw=(this.gW||70)+8;el.style.left=clamp(sx,gw,R.W-gw)+'px';el.style.top=clamp(sy,(this.gH||110)+10,R.H-14)+'px'},
  inspect(b){R.ease();this.sel={b};this.renderSheet();$('#sheet').classList.add('open')},
  inspectShip(s){this.sel={s};this.renderSheet();$('#sheet').classList.add('open')},
  closeSheet(){if(this.sel)R.ease();this.sel=null;$('#sheet').classList.remove('open')},
@@ -4111,10 +4133,9 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   W.lastDex='fish';showModal(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">${dexTabs('fish')}<button class="ib" data-close aria-label="Close" style="width:36px;height:36px;border-radius:50%;border:0;background:#F0E6D6;font-weight:900;font-size:15px;cursor:pointer">✕</button></div>
   <div class="dxp"><div class="dxbar"><i style="width:${got/ks.length*100}%"></i></div><span>${got} / ${ks.length} found · 🥇 ${ks.filter(k=>medalOf(k)=='🥇').length} · ${tot} caught</span></div>
   <div class="dxsets">${FSETS.map(S=>{const[a,b]=setProg(S),done=(W.sets||{})[S.k];return`<div class="dxset ${done?'on':''}"><b>${S.e} ${S.n}</b><i><i style="width:${a/b*100}%"></i></i><small>${a}/${b} · ${done?'✓':'🎁'} ${DEFS[S.deco].name}</small></div>`}).join('')}</div>
-  <div class="dxgw"><div class="dxg">${ks.map((k,i)=>`<button class="dxc ${fd[k]?'':'no'}" data-k="${k}"><small>${num(i)}</small><canvas data-f="${k}" width="144" height="92"></canvas><b>${fd[k]?medalOf(k)+' '+FISHK[k].n:'???'}</b><span style="background:${fd[k]?RCOL[FISHK[k].r]:'#E4DCCD'}">${fd[k]?'×'+fd[k]:FISHK[k].r}</span></button>`).join('')}</div></div>`,()=>{
+  <div class="dxgw"><div class="dxg"></div></div>`,()=>{const cards=ks.map((k,i)=>`<button class="dxc ${fd[k]?'':'no'}" data-k="${k}"><small>${num(i)}</small><canvas data-f="${k}" width="144" height="92"></canvas><b>${fd[k]?medalOf(k)+' '+FISHK[k].n:'???'}</b><span style="background:${fd[k]?RCOL[FISHK[k].r]:'#E4DCCD'}">${fd[k]?'×'+fd[k]:FISHK[k].r}</span></button>`);
    $('#mc').classList.add('dexm');
-   lazyPics(cv=>{const c=cv.getContext('2d');c.scale(2,2);fishFit(c,cv.dataset.f,36,24,68,42,0,2.9)});
-   document.querySelectorAll('.dxc').forEach(el=>el.onclick=()=>UI.fishCard(el.dataset.k));
+   dexCards(cards,!!sel,cv=>{const c=cv.getContext('2d');c.scale(2,2);fishFit(c,cv.dataset.f,36,24,68,42,0,2.9)},k=>UI.fishCard(k));
    if(sel)UI.fishCard(sel,1)})},
  fishCard(k,quiet){if(!quiet)SFX.tap();document.querySelectorAll('.dxov').forEach(e=>e.remove());const fd=W.fishDex||{},fb=W.fishBest||{},ff=W.fishFirst||{},ks=Object.keys(FISHK),F=FISHK[k],i=ks.indexOf(k),has=!!fd[k];
   document.querySelectorAll('.dxc.on').forEach(e=>e.classList.remove('on'));const card=document.querySelector(`.dxc[data-k="${k}"]`);if(card){card.classList.add('on');card.scrollIntoView({block:'nearest'})}
@@ -4133,9 +4154,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   W.lastDex='boat';showModal(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">${dexTabs('boat')}<button class="ib" data-close aria-label="Close" style="width:36px;height:36px;border-radius:50%;border:0;background:#F0E6D6;font-weight:900;font-size:15px;cursor:pointer">✕</button></div>
   <div class="dxp"><div class="dxbar"><i style="width:${got/BOATK.length*100}%"></i></div><span>${got} / ${BOATK.length} met · ${tot} boats said hello</span></div>
   ${got?'':`<p class="sub" style="text-align:center;margin:4px 0 10px">Tap the little boats sailing around your harbour to meet them!</p>`}
-  <div class="dxgw"><div class="dxg">${BOATK.map((k,i)=>{const e=bd[k];return`<button class="dxc ${e&&e.n?'':'no'}" data-k="${k}"><small>${num(i)}</small><canvas data-b="${k}" width="144" height="92"></canvas><b>${e&&e.n?SHIPS[k].name:'???'}</b><span style="background:${e&&e.n?'#7FB8E0':'#E4DCCD'}">${e&&e.n?'×'+e.n:'Not met'}</span></button>`}).join('')}</div></div>`,()=>{$('#mc').classList.add('dexm');
-   const t=performance.now()/1000;lazyPics(cv=>{const c=cv.getContext('2d'),k=cv.dataset.b,met=bd[k]&&bd[k].n;c.scale(2,2);c.translate(36,32);if(!met)c.filter='brightness(0) opacity(.18)';drawShip3D(c,k,-.55,.95/Math.max(.8,SHIPS[k].scale),t,2);c.filter='none';c.globalAlpha=1});
-   document.querySelectorAll('.dxc').forEach(el=>el.onclick=()=>UI.boatCard(el.dataset.k));
+  <div class="dxgw"><div class="dxg"></div></div>`,()=>{const cards=BOATK.map((k,i)=>{const e=bd[k];return`<button class="dxc ${e&&e.n?'':'no'}" data-k="${k}"><small>${num(i)}</small><canvas data-b="${k}" width="144" height="92"></canvas><b>${e&&e.n?SHIPS[k].name:'???'}</b><span style="background:${e&&e.n?'#7FB8E0':'#E4DCCD'}">${e&&e.n?'×'+e.n:'Not met'}</span></button>`});$('#mc').classList.add('dexm');
+   const t=performance.now()/1000;dexCards(cards,!!sel,cv=>{const c=cv.getContext('2d'),k=cv.dataset.b,met=bd[k]&&bd[k].n;c.scale(2,2);c.translate(36,32);if(!met)c.filter='brightness(0) opacity(.18)';drawShip3D(c,k,-.55,.95/Math.max(.8,SHIPS[k].scale),t,2);c.filter='none';c.globalAlpha=1},k=>UI.boatCard(k));
    if(sel)UI.boatCard(sel,1)})},
  boatCard(k,quiet){if(!quiet)SFX.tap();document.querySelectorAll('.dxov').forEach(e=>e.remove());const bd=W.boatDex||{},e=bd[k],i=BOATK.indexOf(k),met=!!(e&&e.n);
   document.querySelectorAll('.dxc.on').forEach(x=>x.classList.remove('on'));const card=document.querySelector(`.dxc[data-k="${k}"]`);if(card){card.classList.add('on');card.scrollIntoView({block:'nearest'})}
@@ -4192,9 +4212,15 @@ function frame(now){const rdt=Math.min(.1,(now-last)/1000);last=now;vt+=rdt;
  hudT-=rdt;if(hudT<=0){hudT=.25;UI.hud();$('#btnFish').classList.toggle('idle',!W.h.attention()&&!UI.tool&&!Fishing.on)}else UI.tickCoins(Math.min(1,rdt*7));sheetT-=rdt;if(sheetT<=0){sheetT=.5;if(UI.sel)UI.renderSheet()}
  saveT-=rdt;if(saveT<=0&&(saveT<-15||!(TI.busy||R.vel.x||R.vel.y||R.zv))){/* saving can hitch: wait until the map is still */saveT=8;W.save()}
  requestAnimationFrame(frame)}
+/* the phone loads each emoji the first time it is shown: do that behind the harbour while the game starts, not when a page opens */
+{const w=document.createElement('div'),E='⭐🏘️🎪📅💛🐚🏗️⬆️🌸🚢🐟⛵🥇🥈🥉🎁🌧️🌅🎯📮🔒✅🏆🌷🏝️🏛️🎉🙂';w.id='warm';w.setAttribute('aria-hidden','true');w.style.cssText='position:absolute;inset:0;z-index:150;overflow:hidden;pointer-events:none;color:#4A3B32';w.innerHTML='<div class="gstar">★<span class="on">★</span></div>'+[[12.5,800],[13.5,700],[20,900],[24,900],[12,900]].map(([z,b])=>`<div style="font-size:${z}px;font-weight:${b}">${E} abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPRSTUW 0123456789 · + / $</div>`).join('')+'<div class="gtabs"><button>⭐🏘️🎪📅💛🐚 Rating Town This week Goals Folk Shop</button></div>';$('#app').append(w);setTimeout(()=>w.remove(),6000);
+ const sn=W.seenDaily,gt=UI.gTab,ld=W.lastDex,tp=SFX.tap;SFX.tap=()=>{};warmTo=html=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;background:rgba(40,60,80,.45);display:grid;place-items:center;padding:12px';d.innerHTML=`<div class="wmc">${html.replace(/ id="[^"]*"/g,'')}</div>`;w.append(d)};
+ try{openGoals('stars');UI.openDex()}catch(e){console.warn(e)}finally{warmTo=null;SFX.tap=tp;W.seenDaily=sn;UI.gTab=gt;W.lastDex=ld;goalDot()}}
 /* a hint shows for a few seconds, rests, and comes back only if you are still on the same step */
 {const h=$('#hint');let tx='',at=0;setInterval(()=>{const n=performance.now();if(h.textContent!==tx){tx=h.textContent;at=n}h.classList.toggle('rest',(n-at)%45000>8000)},400)}
 requestAnimationFrame(frame);
+/* lift the loading cover once the harbour is painted and a few screens in a row came on time */
+{const t0=performance.now();let l=t0,ok=0,m=null;const chk=n=>{if(m===null){/* open the menu and goal card once behind the cover, so their first real open is quick */m=$('#pcWrap').classList.contains('mini');$('#pcWrap').classList.remove('mini');$('#side').classList.add('open')}ok=n-l<40&&R.runs>2?ok+1:0;l=n;if((ok>=8&&n-t0>700)||n-t0>4000){$('#warm')?.remove();$('#side').classList.remove('open');if(m)$('#pcWrap').classList.add('mini');requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#boot');$('#app').classList.remove('boot');if(b){b.classList.add('go');setTimeout(()=>b.remove(),500)}}));return}requestAnimationFrame(chk)};requestAnimationFrame(chk)}
 }
 </script>
 <script>
