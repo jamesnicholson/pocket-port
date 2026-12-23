@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Pocket Port</title>
-<meta name="claude:search" content="A cute, cozy mobile harbor-building game played in the browser. Build piers, cranes, warehouses and cobblestone roads on a pastel isometric island, tap bobbing bubbles to unload boats, pack crates and send vans to the countryside, then unlock new harbors on a sea map and trade between them with ferries. A slow-burn port tycoon and city builder in a storybook diorama style, with a day, tide and weather cycle.">
+<meta name="claude:search" content="A cute, cozy mobile harbor-building game played in the browser. Build piers, cranes, warehouses and cobblestone roads on a pastel isometric island, tap bobbing bubbles to unload boats, pack crates and send vans to Big City, then unlock new harbors on a sea map and trade between them with ferries. A slow-burn port tycoon and city builder in a storybook diorama style, with a day, tide and weather cycle.">
 <meta name="theme-color" content="#4DA6C9">
 <style>
 :root{--sand:#F6E6C9;--shallow:#8ED8D8;--deep:#4DA6C9;--roof:#E07A5F;--grass:#A3C9A8;--cream:#FFFDF7;--ink:#4A3B32;--ink2:#8C786A;--gold:#F2B84B;--pink:#F4A6B7;--sh:0 4px 14px rgba(60,40,20,.18);--r:18px;
@@ -914,7 +914,7 @@ const SHAPES={
  aurora:(x,y)=>{if(x>19)return false;const c=11.5+2.2*Math.sin(x*.4),w=1.3+x*.13;return x<3||Math.abs(y-c)>w},
 };
 const DEFS={
- hq:{name:'Harbour Master',cat:'harbor',w:2,h:2,cost:300,upkeep:0,place:'land',caps:[1,1,1,1,1],maxLv:10,desc:'Stores your catch, sends it to the farms by van, and unlocks the rest of your harbour.'},
+ hq:{name:'Harbour Master',cat:'harbor',w:2,h:2,cost:300,upkeep:0,place:'land',caps:[1,1,1,1,1],maxLv:10,desc:'Stores your catch, sends it to Big City by van, and unlocks the rest of your harbour.'},
  jetty:{name:'Little Jetty',cat:'harbor',cost:150,upkeep:2,place:'shore',caps:[2,3,3,4,4],maxLv:3,desc:'Home berth for the boats you build. Your boats sail out to fish and bring the catch back here.'},
  boatyard:{name:'Boat Builder',cat:'harbor',cost:250,upkeep:6,place:'shore',caps:[1,1,1,2,2],maxLv:3,desc:'Build your own fishing boats here. Each new boat needs a free berth at a jetty.'},
  pier:{name:'Wooden Fishing Pier',cat:'harbor',cost:100,upkeep:5,place:'shore',caps:[2,4,6,8,10],maxLv:3,desc:'Visiting fishing boats moor here to sell you their catch.'},
@@ -922,14 +922,14 @@ const DEFS={
  crane:{name:'Cozy Crane Berth',cat:'harbor',cost:900,upkeep:25,place:'shore',caps:[0,1,2,4,5],minHQ:2,maxLv:3,desc:'A big berth for visiting sailboats. At level 2, container ships can dock too.'},
  tug:{name:'Little Tugboat Dock',cat:'harbor',cost:600,upkeep:15,place:'shore',caps:[0,1,2,3,4],minHQ:2,maxLv:2,desc:'Tugboats guide ships in, so visitors arrive sooner.'},
  lighthouse:{name:'Striped Lighthouse',cat:'harbor',cost:450,upkeep:10,place:'land',caps:[1,1,2,2,3],charm:4,maxLv:1,desc:'Keeps ships coming in at night, and makes the harbour prettier.'},
- warehouse:{name:'Timber Warehouse',w:2,h:2,cat:'cargo',cost:250,upkeep:8,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'Extra storage for crates. Needs a road to the farms so vans can collect.'},
+ warehouse:{name:'Timber Warehouse',w:2,h:2,cat:'cargo',cost:250,upkeep:8,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'Extra storage for crates. Needs a road to Big City so vans can collect.'},
  packer:{name:'Cargo Packing Shed',cat:'cargo',cost:350,upkeep:6,place:'land',caps:[1,1,2,3,4],maxLv:2,desc:'Build next to a warehouse. Packs 4 loose crates into 1 pallet that sells for 30% more.'},
  proc:{name:'Processor',w:2,h:2,cat:'cargo',cost:1500,upkeep:30,place:'land',caps:[0,1,1,2,2],minHQ:2,maxLv:3,desc:'Turns raw goods into fine specialties: every crate sold is worth more.'},
- dockhand:{name:'Dockhand Hut',cat:'cargo',cost:450,upkeep:5,place:'land',caps:[0,1,1,1,1],minHQ:2,maxLv:2,desc:'A friendly dockhand hauls in your boats and sends full storage to the farms. Tapping first is still quicker, and keeps your cozy streak going.'},
+ dockhand:{name:'Dockhand Hut',cat:'cargo',cost:450,upkeep:5,place:'land',caps:[0,1,1,1,1],minHQ:2,maxLv:2,desc:'A friendly dockhand hauls in your boats and sends full storage to Big City. Tapping first is still quicker, and keeps your cozy streak going.'},
  post:{name:'Harbor Post Office',cat:'cargo',cost:2500,upkeep:40,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,desc:'Hires helpers who unload, pack and send crates for you.'},
  road:{name:'Cobblestone Road',cat:'paths',cost:5,paint:1,desc:'Vans carry 6 crates a trip. Tap a spot to auto-lay road, or drag to paint. Ramps appear on slopes; over water it builds a bridge (4× price). Drag along a road to remove it.'},
- rail:{name:'Mini Rail',cat:'rail',cost:20,paint:1,minHQ:2,minTier:2,desc:'Late game! Trains haul 24 crates a trip (vans only 6). Lay track from your storage to the FARMS exit and put a Little Train Station on the line — no station, no trains.'},
- station:{name:'Little Train Station',cat:'rail',cost:700,upkeep:12,place:'land',caps:[0,1,1,2,2],tcaps:[0,0,1,1,2],minTier:2,minHQ:2,needRail:1,charm:2,desc:'Trains stop here and bring farm goods back. Tap a docked ship to load them and export them.'},
+ rail:{name:'Mini Rail',cat:'rail',cost:20,paint:1,minHQ:2,minTier:2,desc:'Late game! Trains haul 24 crates a trip (vans only 6). Lay track from your storage to the Big City tunnel and put a Little Train Station on the line — no station, no trains.'},
+ station:{name:'Little Train Station',cat:'rail',cost:700,upkeep:12,place:'land',caps:[0,1,1,2,2],tcaps:[0,0,1,1,2],minTier:2,minHQ:2,needRail:1,charm:2,desc:'Trains stop here and bring fresh goods back. Tap a docked ship to load them and export them.'},
  depot:{name:'Freight Depot',w:2,h:2,cat:'rail',cost:1100,upkeep:18,place:'land',caps:[0,1,1,2,3],tcaps:[0,0,0,1,2],minTier:3,minHQ:2,needRail:1,maxLv:3,desc:'A big rail warehouse beside the track. Trains from here pay 15% more.'},
  watertower:{name:'Water Tower',cat:'rail',cost:380,upkeep:4,place:'land',caps:[0,1,1,1,1],minTier:3,minHQ:2,charm:2,desc:'Tops up the engines so every train runs 30% faster.'},
  signal:{name:'Signal Box',cat:'rail',cost:140,place:'land',charm:2,desc:'A tiny signal cabin with a swinging arm. +2% charm. Fits anywhere.'},
@@ -940,7 +940,7 @@ const DEFS={
  lantern:{name:'Lantern Post',cat:'cozy',cost:90,place:'land',charm:3,desc:'Glows at night. Charm makes every sale pay a little more.'},
  tree:{name:'Shady Tree',cat:'cozy',cost:40,place:'land',charm:1,desc:'Sways in the breeze. Charm makes every sale pay a little more.'},
  cat:{name:'Sleepy Harbor Cat',cat:'cozy',cost:150,place:'land',caps:[1,1,1,1,1],charm:5,desc:'Adds charm, and you can pet it for a little coin tip.'},
- yard:{name:'Crate Yard',cat:'cargo',cost:180,upkeep:3,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'A fenced pad for extra crates. Needs a road to the farms, like a warehouse.'},
+ yard:{name:'Crate Yard',cat:'cargo',cost:180,upkeep:3,place:'land',caps:[1,2,3,4,5],maxLv:3,desc:'A fenced pad for extra crates. Needs a road to Big City, like a warehouse.'},
  market:{name:'Fish Market',cat:'cargo',cost:400,upkeep:6,place:'land',caps:[0,1,2,2,3],minHQ:2,maxLv:3,charm:2,desc:'Buys fish crates straight from your storage at a better price, so no van trip is needed.'},
  inn:{name:'Seaside Inn',w:2,h:2,cat:'cargo',cost:3200,upkeep:35,place:'land',caps:[0,0,1,1,2],minHQ:3,maxLv:3,drip:[.3,260],charm:4,desc:'Cosy rooms for sailors. Earns coins over time and adds charm.'},
  pub:{name:'The Salty Mug Pub',cat:'town',cost:600,upkeep:8,place:'land',caps:[0,1,1,2,2],minHQ:2,maxLv:3,drip:[.16,110],charm:2,desc:'Sea shanties and fish pie. Earns coins and brings 3 people per level, but a lively pub can attract trouble.'},
@@ -1127,11 +1127,11 @@ class Harbor{
  storages(){return this.buildings.filter(b=>b.isStorage)}
  adj(b){const r=[];for(let x=b.x-1;x<=b.x+b.w;x++)for(let y=b.y-1;y<=b.y+b.h;y++){const ax=x<b.x||x>=b.x+b.w,ay=y<b.y||y>=b.y+b.h;if(ax!=ay&&this.grid.in(x,y))r.push([x,y])}return r}
  roadPath(b){const k=b.id+':'+this.pathVer;if(k in this.pcache)return this.pcache[k];let p=this.netPath(b,2);if(p&&!Object.keys(this.stationStops(p)).length){p=null;this.noStation=1}else this.noStation=0;p=p||this.netPath(b,1);if(p&&p.rail===undefined)p.rail=false;this.pcache={};this.pcache[k]=p;return p}
- netPath(b,m){const g=this.grid,E=this.exit[1]*N+this.exit[0],rail=m==2;const goal=i=>i==E?(g.road[i]&m):rail&&(g.road[i]&2)&&(i%N==0||i%N==N-1||i<N||i>=N*N-N);
+ netPath(b,m,far){const g=this.grid,E=this.exit[1]*N+this.exit[0],rail=m==2;const goal=i=>i==E?(g.road[i]&m):far&&rail&&(g.road[i]&2)&&(i%N==0||i%N==N-1||i<N||i>=N*N-N);
   const prev=new Int32Array(N*N).fill(-1),q=[];for(const[x,y]of this.adj(b)){const i=y*N+x;if((g.road[i]&m)&&!g.occ[i]){prev[i]=i;q.push(i)}}let end=-1;
   for(let k2=0;k2<q.length;k2++){const i=q[k2];if(goal(i)){end=i;break}const x=i%N,y=(i/N)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny))continue;const j=ny*N+nx;if((g.road[j]&m)&&!g.occ[j]&&prev[j]<0&&stepOK(g,i,j)){prev[j]=i;q.push(j)}}}
-  if(end<0)return null;const p=[];for(let i=end;;i=prev[i]){p.push([i%N,(i/N)|0]);if(prev[i]==i)break}p.reverse();
-  if(rail){const[ex,ey]=p[p.length-1];const o=ex==0?[-1,0]:ex==N-1?[1,0]:ey==0?[0,-1]:ey==N-1?[0,1]:null;if(o)for(let k=1;k<=3;k++)p.push([ex+o[0]*k,ey+o[1]*k])}
+  if(end<0)return rail&&!far?this.netPath(b,m,1):null;const p=[];for(let i=end;;i=prev[i]){p.push([i%N,(i/N)|0]);if(prev[i]==i)break}p.reverse();
+  if(rail){const[ex,ey]=p[p.length-1],T=portals(this).find(q=>q.x==ex&&q.y==ey);if(T)p.push([ex+T.o[0],ey+T.o[1]],[ex+T.o[0]*2,ey+T.o[1]*2]);const o=T?null:ex==0?[-1,0]:ex==N-1?[1,0]:ey==0?[0,-1]:ey==N-1?[0,1]:null;if(o)for(let k=1;k<=3;k++)p.push([ex+o[0]*k,ey+o[1]*k])}
   p.rail=rail;return p}
  charm(){let c=0,lm=0;for(const b of this.buildings){c+=(b.def.charm||0)+(b.nc||0);if(b.def.lmCharm&&!b.build)lm+=b.def.lmCharm*b.level}return Math.min(50,c)+lm+Math.min(20,(this.streets||0)*2)}
  upkeep(){let u=(W.runners||{})[this.id]?5:0;for(const b of this.buildings)u+=(b.def.upkeep||0)*b.level;let r=0;for(const v of this.grid.road)r+=v?1:0;return u+Math.floor(r/8)+townTax(this)}
@@ -1246,7 +1246,7 @@ class WorldManager{
   // tourists
   if((this.night()<.3||festOn(h,'regatta'))&&act){h.tourT-=dt*(this.weather=='sunny'?1:.5);if(h.tourT<=0){h.tourT=rnd(18,32);this.spawnTourist(h)}}
   if(act)this.checkGoal(h);if(h.wild==2){for(const r of h.rocks||[])if(r.big&&hash(r.x,r.y,9)<.35)r.big=2;h.wild=3}else if(h.wild!=3)fillWild(h);ensureMarks(h);this.ensureBoats(h);this.shoalTick(h,dt);this.yardTick(h,dt);this.marketTick(h,dt);this.runnerTick(h,dt);this.forkTick(h,dt);
-  if(h.noHQ&&h.hq&&!h.hq.build){h.noHQ=0;const fr=h.roadPath(h.hq)?0:UI.autoRoad(h,h.hq,true);h.jr=1;UI.jettyRoad(h);if(act){toast(fr?'The Harbour Master is open! 🏠 The town laid free roads to your jetty and the farms. Your catch now goes into storage, ready to send.':'The Harbour Master is open! 🏠 Your catch now goes into storage — send it to the farms by road.','star');SFX.big();const q=P(h.hq.cx(),h.hq.cy(),LZ+50);this.fx.sparkle(q[0],q[1],30,['#F2B84B','#fff','#8FC79A'])}this.save()}
+  if(h.noHQ&&h.hq&&!h.hq.build){h.noHQ=0;const fr=h.roadPath(h.hq)?0:UI.autoRoad(h,h.hq,true);h.jr=1;UI.jettyRoad(h);if(act){toast(fr?'The Harbour Master is open! 🏠 The town laid free roads to your jetty and Big City. Your catch now goes into storage, ready to send.':'The Harbour Master is open! 🏠 Your catch now goes into storage — send it to Big City by road.','star');SFX.big();const q=P(h.hq.cx(),h.hq.cy(),LZ+50);this.fx.sparkle(q[0],q[1],30,['#F2B84B','#fff','#8FC79A'])}this.save()}
   for(const s of h.ships)this.updateShip(h,s,dt);
   h.ships=h.ships.filter(s=>!s.gone);
   for(const s of h.tourists){this.moveAlong(s,dt,s.def.speed);if(s.pi>=s.path.length)s.gone=1}h.tourists=h.tourists.filter(s=>!s.gone);
@@ -1467,7 +1467,7 @@ class WorldManager{
  checkSets(){this.sets=this.sets||{};for(const S of FSETS){if(this.sets[S.k])continue;const[a,b]=setProg(S);if(a>=b){this.sets[S.k]=1;this.shells+=5;toast(`${S.e} Fishdex set done: ${S.n}! You unlocked the ${DEFS[S.deco].name} (+5 shells)`,'star');SFX.big()}}}
  pickCotd(){const pool=Object.keys(FISHK).filter(k=>{const f=FISHK[k];return!f.rod&&fishHere(k,this.h.id)&&!f.big&&!f.night&&!f.rain&&!f.dusk&&(f.r=='Common'||f.r=='Uncommon'||f.r=='Rare')}),h=this.h,sh=((h&&h.shoals)||[]).map(q=>q.sp).filter(k=>pool.includes(k)&&k!==this.cotd);let k=Math.random()<.5&&sh.length?pick(sh):pick(pool);if(k===this.cotd)k=pick(pool);this.cotd=k}
  dockhand(h,b){const s=h.ships.find(s=>s.state=='docked'&&s.crates.length&&!s.unl&&s.dockT>=PACE.moor+6);if(s&&this.unload(h,s,true)){this.dockHi(h,b,'Hauling in!');return}
-  for(const st of h.storages())if(!st.loading&&st.used()>=st.cap()*.75){if(this.dispatch(h,st,true)){this.dockHi(h,b,'Off to the farms!');return}}}
+  for(const st of h.storages())if(!st.loading&&st.used()>=st.cap()*.75){if(this.dispatch(h,st,true)){this.dockHi(h,b,'Off to Big City!');return}}}
  dockHi(h,b,m){b.bounce=.5;if(h===this.h){const p=P(b.cx(),b.cy(),h.bz(b)+42);this.fx.text(p[0],p[1],'🧑‍🔧 '+m,'#4A86A8')}}
  festStat(k){return k=='pop'?popAll():k=='sent'?(this.sent||0):k=='earned'?(this.earned||0):((this.stat||{})[k]||0)}
  festGoal(){const f=this.fest||(this.fest={i:0,base:null,stars:0}),F=FEST[f.i%FEST.length],need=f.need??(f.need=F.need(f.i));if(f.base==null)f.base=this.festStat(F.k);const got=()=>Math.max(0,this.festStat(F.k)-f.base);
@@ -1508,7 +1508,7 @@ class WorldManager{
  pack(h,b,auto=false){const w=this.packOf(h,b);if(!w){if(!auto)toast('Needs a warehouse next door with 4+ loose crates');return false}
   let times=b.level;while(times--&&w.loose()>=4){const loose=w.items.filter(i=>!i.packed).slice(0,4);w.items=w.items.filter(i=>!loose.includes(i));const v=Math.round(loose.reduce((s,i)=>s+i.v,0)*1.3);w.items.push({v,type:loose[0].type,n:4,packed:true,col:'#C89B6D'})}
   w.bounce=.8;b.bounce=.8;b.anim=1;this.sticker('pallet');if(h===this.h&&!auto){SFX.seq([659,784,988],.06);buzz();const p=P(w.cx(),w.cy(),LZ+30);this.fx.sparkle(p[0],p[1],8)}return true}
- dispatch(h,b,auto=false){if(b.loading){if(!auto)this.hurryLoad(h,b);return true}if(!b.items.length)return false;const path=h.roadPath(b);if(!path){if(!auto)toast('Connect this to the countryside exit with a road');return false}
+ dispatch(h,b,auto=false){if(b.loading){if(!auto)this.hurryLoad(h,b);return true}if(!b.items.length)return false;const path=h.roadPath(b);if(!path){if(!auto)toast('Connect this to Big City with a road');return false}
   if(b.loading){if(!auto)this.hurryLoad(h,b);return true}
   const train=!!path.rail,cap=Economy.haul(b,train),items=[];let c0=0;while(b.items.length&&(c0+b.items[0].n<=cap||!items.length)){const it=b.items.shift();items.push(it);c0+=it.n}const n=c0;
   if(h===this.h&&!auto&&b.items.length&&(train||!(this.hints||{}).railNudge)){if(!train)(this.hints=this.hints||{}).railNudge=1;const q=P(b.cx(),b.cy(),h.bz(b)+52);this.fx.text(q[0],q[1],train?`Train full (${cap})`:`Van full (${cap}) — rail carries more`,'#8B6A4E')}
@@ -1518,17 +1518,18 @@ class WorldManager{
   SFX.note([392,440,494,523,587,659,698,784,880,988,1047,1175][Math.min(11,this.combo)],0,.35,.36);this.hopCrate(h,b)}
  hopCrate(h,b){if(h!==this.h)return;const L=b.loading,st=L.path[0],a=P(b.cx(),b.cy(),h.bz(b)+18),bb=P(st[0]+.5,st[1]+.5,(h.grid.z(st[0],st[1])||LZ)+8);this.fx.crate(a,bb,pick(L.items).col||'#C89B6D',0)}
  loadTick(h,b,dt){const L=b.loading;L.t+=dt;L.hop-=dt;if(L.hop<=0){L.hop=.32;this.hopCrate(h,b)}
-  if(L.t>=L.dur){b.loading=null;h.vehicles.push(new Vehicle({stops:L.train?h.stationStops(L.path):null,path:L.path,items:L.items,train:L.train,depot:b.type=='depot'&&L.train,col:pick(['#E07A5F','#7FB8E0','#8FC79A','#F2B84B'])}));b.bounce=.8;
+  if(L.t>=L.dur){b.loading=null;h.vehicles.push(new Vehicle({stops:L.train?h.stationStops(L.path):null,path:outPath(h,L.path),items:L.items,train:L.train,depot:b.type=='depot'&&L.train,col:pick(['#E07A5F','#7FB8E0','#8FC79A','#F2B84B'])}));b.bounce=.8;
    if(h===this.h){SFX.seq([523,659,784],.07);const p=P(b.cx(),b.cy(),h.bz(b)+40);this.fx.text(p[0],p[1],L.train?'Choo choo!':'Off it goes!','#2E7D6B')}}}
  unloadFarm(h,v,st){const n=v.goods;v.goods=0;if(!n)return;h.farm=Math.min(12,(h.farm||0)+n);const b=st||h.buildings.find(o=>o.type=='station');if(h===this.h){let q;if(b){b.bounce=.8;q=P(b.cx(),b.cy(),LZ+44)}else{const a=v.path[Math.min(v.pi,v.path.length-1)];q=P(a[0]+.5,a[1]+.5,LZ+30)}this.fx.text(q[0],q[1],`Delivered ${farmOf(h).e}×${n} ${farmOf(h).n}`,'#8B6A4E');SFX.seq([523,440],.08)}}
  deliver(h,v){if(v.back){this.unloadFarm(h,v,null);return}this.sent=(this.sent||0)+1;
+  if(!v.train&&h.vehicles.length<16&&outPath(h,[h.exit]).length>1&&v.path.length>4)h.vehicles.push(new Vehicle({path:v.path.slice().reverse(),items:[],back:true,col:v.col,wait:rnd(2,5)}));/* the empty van drives home again */
   if(v.train){const n=v.items.reduce((s,i)=>s+i.n,0),bring=clamp(Math.ceil(n/3),1,4),path=v.path.slice().reverse();
    h.vehicles.push(new Vehicle({path,items:[],train:true,back:true,goods:bring,fk:h.id,wait:2.5,stops:h.stationStops(path)}))}
   const r=Economy.payout(h,v.items,v.train,v.depot);const rush=Math.random()<PACE.rushChance;if(rush)r.total*=2;const e=h.exit,p=P(e[0]+.5,e[1]+.5,LZ+24);{const gl=v.items.filter(i=>i.gold).length,bits=[r.m>1?'Bulk ×'+r.m:'',gl?gl+' golden ✨':''].filter(Boolean);this.earn(r.total,p[0],p[1],h,bits.length?{s:bits.join(' · ')}:null)}
   const rec=r.total>(this.bestDel||0)&&r.n>=4;if(rec)this.bestDel=r.total;
   if(h===this.h){const gold=v.items.filter(i=>i.gold).length;
    this.fx.sparkle(p[0],p[1],Math.min(30,6+r.n*2),['#F2B84B','#fff','#FFE7A0']);
-   if(rush){SFX.big();buzz([20,40,20,40,60]);toast('Market rush! The farms paid double: +$'+fmt(r.total),'coin');R.shakeT=.35}else if(r.total>=150||rec){SFX.seq([659,784,988,1319],.06,.4);buzz([15,30,25])}else SFX.coin();
+   if(rush){SFX.big();buzz([20,40,20,40,60]);toast('Market rush! Big City paid double: +$'+fmt(r.total),'coin');R.shakeT=.35}else if(r.total>=150||rec){SFX.seq([659,784,988,1319],.06,.4);buzz([15,30,25])}else SFX.coin();
    if(rec&&!rush)toast('Record delivery: +$'+fmt(r.total)+'!','star')}
   if(r.m>=2)this.sticker('bulk');
   for(const it of v.items){this.sticker(it.type);ordGoods(it.type,it.n)}ordAdd('load',r.n);
@@ -1619,18 +1620,18 @@ const _tri=[0,0,0];function triAt(x,y,size,seed){const u=(x*.94+y*.34)/size,v=(y
    Only scenery: nothing here can be built on. X holds the map and the ring together, turned the same way as the view */
 const XK=14,XE=N+XK*2;
 R.ring=function(h){const g=h.grid;let sg=h.exit?h.exit[0]*37+h.exit[1]:7;for(let k=0;k<N;k++)for(const i of[k,(N-1)*N+k,k*N,k*N+N-1])sg=_hsh(sg,(g.t[i]>=2?8:0)|g.e[i]);if(h._rg&&h._rg.sig===sg)return h._rg;
- const M=XE*XE,A={sig:sg,t:new Uint8Array(M),e:new Uint8Array(M),wd:new Float32Array(M),road:new Uint8Array(M),trees:[]},at=(x,y)=>(y+XK)*XE+x+XK,sd=h.id.length*31+7;
+ const M=XE*XE,A={sig:sg,t:new Uint8Array(M),e:new Uint8Array(M),wd:new Float32Array(M),road:new Uint8Array(M),hill:new Uint8Array(M),trees:[]},at=(x,y)=>(y+XK)*XE+x+XK,sd=h.id.length*31+7;
  for(let y=-XK;y<N+XK;y++)for(let x=-XK;x<N+XK;x++){const i=at(x,y);if(g.in(x,y)){A.t[i]=g.t[y*N+x];A.e[i]=g.e[y*N+x];continue}
   const cx=clamp(x,0,N-1),cy=clamp(y,0,N-1),d=Math.hypot(x-cx,y-cy),own=g.t[cy*N+cx]>=2,r=1+d*.6;let n=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)n+=g.land(clamp(Math.round(cx+a*r/2),0,N-1),clamp(Math.round(cy+b*r/2),0,N-1))?1:0;
   let on=n/25-d*.11+(fbm(x*.23+50,y*.23+50,sd)-.5)*1.1>.2;if(own&&d<=2.3)on=true;if(!own&&d<=4.3)on=false;/* boats come and go straight out over the water */A.t[i]=on?3:0}
  /* the farm road runs on into the trees */
- if(h.exit){const[ex,ey]=h.exit,o=ex==0?[-1,0]:ey==0?[0,-1]:ex==N-1?[1,0]:ey==N-1?[0,1]:null;if(o)for(let k=1;k<=6;k++){const x=ex+o[0]*k,y=ey+o[1]*k;for(let a=-2;a<=2;a++)A.t[at(x+(o[0]?0:a),y+(o[1]?0:a))]=g.in(x+(o[0]?0:a),y+(o[1]?0:a))?A.t[at(x+(o[0]?0:a),y+(o[1]?0:a))]:3;A.road[at(x,y)]=o[0]?1:2}}
+ if(h.exit){const[ex,ey]=h.exit,o=ex==0?[-1,0]:ey==0?[0,-1]:ex==N-1?[1,0]:ey==N-1?[0,1]:null;if(o)for(let k=1;k<=6;k++){const x=ex+o[0]*k,y=ey+o[1]*k;for(let a=-3;a<=3;a++)if(k<=4){const u=x+(o[0]?0:a),v=y+(o[1]?0:a);if(!g.in(u,v)&&u>=-XK&&v>=-XK&&u<N+XK&&v<N+XK)A.hill[at(u,v)]=Math.abs(a)<=2&&k<=3?2:1}for(let a=-3;a<=3;a++)A.t[at(x+(o[0]?0:a),y+(o[1]?0:a))]=g.in(x+(o[0]?0:a),y+(o[1]?0:a))?A.t[at(x+(o[0]?0:a),y+(o[1]?0:a))]:3;if(k==1)A.road[at(x,y)]=o[0]?1:2}}
  const out=i=>{const x=i%XE-XK,y=(i/XE|0)-XK;return!g.in(x,y)},flood=(from,D)=>{const d=new Int16Array(M).fill(99),q=[];for(let i=0;i<M;i++)if(from(i)){d[i]=0;q.push(i)}for(let k=0;k<q.length;k++){const i=q[k],x=i%XE,y=i/XE|0;for(const[a,b]of D){const X=x+a,Y=y+b;if(X<0||Y<0||X>=XE||Y>=XE)continue;const j=Y*XE+X;if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}}return d},D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=D4.concat([[1,1],[-1,-1],[1,-1],[-1,1]]);
  const toSea=flood(i=>A.t[i]<=1,D4),near=flood(i=>A.t[i]<=1,D8),toLand=flood(i=>A.t[i]>=2,D8);
  for(let i=0;i<M;i++)if(out(i)){const x=i%XE-XK,y=(i/XE|0)-XK,d=Math.hypot(x-clamp(x,0,N-1),y-clamp(y,0,N-1));if(A.t[i]>=2){A.t[i]=near[i]<=1?2:3;const v=toSea[i]+(hash(x,y,21)-.5)*1.8,cl=g.e[clamp(y,0,N-1)*N+clamp(x,0,N-1)];if(A.t[i]==3){/* keep the height of the map's edge and let it change bit by bit, never in a straight line */const wob=(fbm(x*.31+9,y*.31+9,sd+3)-.5)*7,top=toSea[i]<=2?0:toSea[i]<=4?1:2;A.e[i]=clamp(clamp(v>=7.5?2:v>=3.6?1:0,cl-Math.max(0,Math.floor((d+wob)/2.5)),cl+Math.max(0,Math.floor((d+wob)/2.5))),0,top)}}
    else{A.t[i]=toLand[i]<=2?1:0;A.wd[i]=Math.min(toLand[i],lerp(9,5.5,Math.min(1,d/7)))}}
- for(let i=0;i<M;i++)if(A.road[i]){A.t[i]=3;let e=0;A.e[i]=e}
- for(let i=0;i<M;i++)if(out(i)&&A.t[i]==3&&!A.road[i]){const x=i%XE-XK,y=(i/XE|0)-XK;if(hash(x,y,111)<.5)A.trees.push([x+.5+(hash(x,y,64)-.5)*.5,y+.5+(hash(y,x,64)-.5)*.5,treeKind(h,x,y,A.e[i]),.82+hash(x,y,62)*.4,h.id=='aurora'||(h.id=='puffin'&&A.e[i]>=2),LZ+A.e[i]*EH,x,y])}
+ for(let i=0;i<M;i++)if(A.hill[i]&&h.exit){A.t[i]=3;A.e[i]=g.e[h.exit[1]*N+h.exit[0]]}
+ for(let i=0;i<M;i++)if(out(i)&&A.t[i]==3&&!A.road[i]&&A.hill[i]<2){const x=i%XE-XK,y=(i/XE|0)-XK;if(hash(x,y,111)<.5)A.trees.push([x+.5+(hash(x,y,64)-.5)*.5,y+.5+(hash(y,x,64)-.5)*.5,treeKind(h,x,y,A.e[i]),.82+hash(x,y,62)*.4,h.id=='aurora'||(h.id=='puffin'&&A.e[i]>=2),LZ+A.e[i]*EH,x,y])}
  h._wr=null;return h._rg=A};
 R.world=function(h,g){const A=this.ring(h),rot=g.rot||0;let X=h._x;if(X&&X.g===g&&X.sT===g.sigT&&X.A===A&&X.rot===rot)return X;
  X=h._x={g,sT:g.sigT,A,rot,t:new Uint8Array(XE*XE),e:new Uint8Array(XE*XE),wd:new Float32Array(XE*XE),road:new Uint8Array(XE*XE)};
@@ -1798,7 +1799,7 @@ R.drawGround=function*(c,h,vg,late){const G=this._gb||(this._gb={m:new Map(),n:0
 /* ---- ramps & bridges ---- */
 function rampDir(g,x,y){const i=y*N+x;if(!g.road[i]||!g.land(x,y))return null;const e=g.e[i];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!g.in(nx,ny))continue;const j=ny*N+nx;if(g.road[j]&&g.land(nx,ny)&&g.e[j]==e+1)return[dx,dy]}return null}
 function stepOK(g,i,j){const li=g.t[i]>=2,lj=g.t[j]>=2,ei=li?g.e[i]:0,ej=lj?g.e[j]:0;if(Math.abs(ei-ej)>1)return false;if(ei!=ej&&(!li||!lj))return false;return true}
-function surfZ(g,px,py){const x=Math.floor(px),y=Math.floor(py);if(!g.in(x,y))return LZ;if(!g.land(x,y))return LZ+1;const z=g.z(x,y),d=rampDir(g,x,y);if(!d)return z;const u=px-x,v=py-y,f=d[0]==1?u:d[0]==-1?1-u:d[1]==1?v:1-v;return z+EH*clamp(f,0,1)}
+function surfZ(g,px,py){const x=Math.floor(px),y=Math.floor(py);if(!g.in(x,y)){for(const q of g._pt||[])if(Math.abs(q.x-x)+Math.abs(q.y-y)<4)return q.z;return LZ}if(!g.land(x,y))return LZ+1;const z=g.z(x,y),d=rampDir(g,x,y);if(!d)return z;const u=px-x,v=py-y,f=d[0]==1?u:d[0]==-1?1-u:d[1]==1?v:1-v;return z+EH*clamp(f,0,1)}
 function drawRamp(c,x,y,g,z,d,kind){const S=(u,v)=>z+EH*(d[0]==1?u:d[0]==-1?1-u:d[1]==1?v:1-v),Q=(u,v,dz=0)=>P(x+u,y+v,S(u,v)+dz);
  const wall='#B9A07E';
  if(d[0]!=0)poly(c,[P(x,y+1,z),Q(0,1),Q(1,1),P(x+1,y+1,z)],shade(wall,-.05));else poly(c,[P(x+1,y,z),Q(1,0),Q(1,1),P(x+1,y+1,z)],shade(wall,-.15));
@@ -1857,13 +1858,13 @@ const FEST=[
  {n:'Fish Fair',e:'🎪',k:'fish',need:i=>20+i*3,t:n=>`Catch ${n} fish`},
  {n:'Neighbour Day',e:'💛',k:'wishes',need:i=>2+Math.floor(i/5),t:n=>`Help ${n} neighbours with their quests (look for the gold signs)`},
  {n:'Lantern Night',e:'🏮',k:'night',need:i=>4+Math.floor(i/2),t:n=>`Catch ${n} night fish`},
- {n:'Harvest Run',e:'🚚',k:'sent',need:i=>5+i,t:n=>`Send ${n} loads to the farms`},
+ {n:'Harvest Run',e:'🚚',k:'sent',need:i=>5+i,t:n=>`Send ${n} loads to Big City`},
  {n:'Golden Week',e:'💰',k:'earned',need:i=>Math.max(2000+i*600,Math.round((W.lastNet||0)*1.2/100)*100),t:n=>`Earn $${fmt(n)}`,money:1}];
 const WEEKEV=[
  {n:'Town Boom Week',e:'🏘️',k:'pop',need:12,t:'Grow your town by 12 people',fx:'New homes can pop up beyond the usual limit'},
  {n:'Lobster Week',e:'🦞',k:'fish',need:30,t:'Catch 30 fish',fx:'Lobster boats pop by more often'},
  {n:'Tourist Season',e:'🛳️',k:'orders',need:3,t:'Fill 3 big ship orders',fx:'Big ships come twice as often'},
- {n:'Storm Week',e:'⛈️',k:'sent',need:6,t:'Send 6 loads to the farms',fx:'More rainy days (rainy-day fish!)'},
+ {n:'Storm Week',e:'⛈️',k:'sent',need:6,t:'Send 6 loads to Big City',fx:'More rainy days (rainy-day fish!)'},
  {n:'Seal Splash Week',e:'🦭',k:'sealm',need:1500,t:'Swim 1,500 m in Seal Swim',fx:'The elephant seal visits more often'},
  {n:'Hero Week',e:'🚒',k:'heroes',need:4,t:'Put out 4 fires or catch 4 thieves',fx:'Fires and thieves turn up more often'},
  {n:'Lantern Week',e:'🏮',k:'night',need:10,t:'Catch 10 night fish',fx:'A cosy week of night fishing'}];
@@ -1906,7 +1907,7 @@ function ordAdd(k,n){const o=W.order;if(!o||o.k!=k)return;if(k=='load'){if(n>=o.
 function ordCatch(sp){const o=W.order;if(!o)return;if(o.k=='sp'&&o.sp==sp)o.have++;else if(o.k=='rare'&&['Rare','Very rare','Legendary','Rod only'].includes(FISHK[sp].r))o.have++}
 function ordGood(gk){const d=HARBORS.find(q=>q.gk==gk);return d?d.good:gk}
 function ordText(o){return o.k=='sp'?`${o.need} ${FISHK[o.sp].n}`:o.k=='rare'?`${o.need} rare fish`:o.k=='load'?`${o.need} load${o.need>1?'s':''} of ${o.min}+ crates`:o.k=='perfect'?`${o.need} perfect catches`:`${o.need} crates of ${o.good}`}
-function ordHow(o){return o.k=='sp'?`Send a boat to the swirl with the 💛. Lives in: ${fishWhere(o.sp)}`:o.k=='rare'?'Rare or better. Sparkly swirls and deep water help':o.k=='load'?'Let crates pile up, then send them all in one go':o.k=='perfect'?'Tap as soon as a fish bites and reel it in just right':'Counts when crates are sold at the farms, the market or by ferry'}
+function ordHow(o){return o.k=='sp'?`Send a boat to the swirl with the 💛. Lives in: ${fishWhere(o.sp)}`:o.k=='rare'?'Rare or better. Sparkly swirls and deep water help':o.k=='load'?'Let crates pile up, then send them all in one go':o.k=='perfect'?'Tap as soon as a fish bites and reel it in just right':'Counts when crates are sold in Big City, the market or by ferry'}
 function ordIcon(o){return o.k=='sp'?`<img src="${fishIcon(o.sp)}" alt="">`:o.k=='rare'?'✨':o.k=='load'?'🚚':o.k=='perfect'?'🎣':GOODE[o.gk]||'📦'}
 /* pay grows with the town, so an old letter never feels tiny */
 function ordPay(o){const sh={quick:.04,big:.15,special:.06}[o.sz]||0,lg=(1+.25*UPG('lights'))*(perk('marlo')?1.2:1);return Math.max(o.c||0,Math.round((W.lastInc||0)*sh*lg/10)*10)}
@@ -2010,7 +2011,7 @@ const whereOf=(h,x,y)=>{let b=null,bd=6;for(const o of h.buildings){const d=Math
 function chatLine(h,a){const nt=W.night(),M=exOf('met',{}),key=h.id+':'+(a.slot??a.reg??a.name),o=[],J=a.job,add=(w,...l)=>{for(const s of l)o.push([w/l.length,s])};
  if(h.thief)return pick(['Stop, thief! Over there!','Somebody grab that rascal!']);const fire=h.buildings.find(b=>b.fire);if(fire)return`Quick, the ${nameOf(fire,h)} is on fire!`;
  if(J&&!M[key]){M[key]=1;return`Hello! I’m ${a.name}, the ${J.j}. Lovely to meet you.`}
- const hp=exOf('hlp',{})[key];if(hp)add(2,{find:'I’m keeping a tight hold of my things now. Thank you!',letter:'I got a letter back! It had a little drawing in it.',spot:'We still talk about those animals you found.',build:'I walk past the thing you built every day. It makes me smile.',send:'The farms say hello, and thank you!'}[hp]);
+ const hp=exOf('hlp',{})[key];if(hp)add(2,{find:'I’m keeping a tight hold of my things now. Thank you!',letter:'I got a letter back! It had a little drawing in it.',spot:'We still talk about those animals you found.',build:'I walk past the thing you built every day. It makes me smile.',send:'Big City says hello, and thank you!',rail:'I took the little train to Big City! I waved at everybody.'}[hp]);
  if(a.st=='hobby')add(6,...({camp:['Marshmallow? They’re perfectly toasted.','Listen… you can hear the owls.','Camping under the stars is the best.'],forage:['Look, a mushroom shaped like a little hat!','Picking wild berries for jam.','Don’t eat the spotty ones!'],paint:['I’m painting your harbour. Hold still!','A little more blue in the sea, I think.','Every painting needs a happy little boat.'],birds:['Shh… a kingfisher!','I’ve spotted twelve different birds today.','Tweet tweet! Sorry, I got carried away.'],picnic:['Jam sandwiches and lemonade. Perfect.','Want a cupcake? I brought too many.','The ants have found me again.']}[a.hobby]||['Lovely day!']));
  if(a.st=='relax')add(6,'Ahh, this is the life.','Don’t block my sun, please!','Best beach on the whole coast.','Just five more minutes…');
  if(a.st=='chat')add(6,'Oh! We were just talking about you. Only nice things.','We’re planning a surprise. Forget I said that.','Have you two met? Of course you have.');
@@ -2022,7 +2023,7 @@ function chatLine(h,a){const nt=W.night(),M=exOf('met',{}),key=h.id+':'+(a.slot?
  else if(nt>.5)add(3,'Mind your step, it’s dark out.','So many stars tonight.','The town looks so cosy with the lamps lit.');
  const nb=h.newB&&W.time-h.newB.t<240&&h.byId(h.newB.id);if(nb)add(4,`Have you seen the new ${nameOf(nb,h)}? I love it.`,`The ${nameOf(nb,h)} looks wonderful!`);
  const qs=quests(h).q.find(q=>!q.on&&!(q.rk?a.reg==q.rk:a.slot===q.s));if(qs)add(1.5,`I think ${qs.n} could use a hand.`);
- if(h.storages().some(b=>b.items.length&&!h.roadPath(b)))add(3,'A road to the Farms sign would get those crates moving.');
+ if(h.storages().some(b=>b.items.length&&!h.roadPath(b)))add(3,'A road to Big City would get those crates moving.');
  const pop=homeCount(h);if(pop>=6)add(1,'New neighbours again! I should bake something.',`${pop} homes already! I remember when it was just grass.`);
  if(h.ships.some(s=>!s.own&&s.state=='docked'))add(1.5,'I wonder where that boat has been.','Ooh, visitors in the harbour!');
  if(a.reg){const F=FOLK.find(q=>q.k==a.reg);add(3,...F.say.slice(0,Math.max(1,hearts(a.reg))))}else if(J)add(5,...J.say);
@@ -2041,11 +2042,14 @@ function folkAt(h,sx,sy,rad){let best=null,bd=rad;const test=(px,py,z,fn)=>{for(
  for(const a of h.life||[])if((a.k=='person'||a.k=='angler')&&a.px!=null&&!a.gone)test(a.px,a.py,zz(a.px,a.py),()=>lifeTap(h,a));
  const r=h.runner;if(r&&r.px!=null&&W.hasRunner(h))test(r.px,r.py,zz(r.px,r.py),()=>{r.bounce=1;talk(lifePos(h,r),'The runner',pick(['Can’t stop, crates to haul!','Coming through!','I’ve done ten thousand steps already!']))});
  for(const b of h.buildings)if(b.fl&&b.type=='crane'&&!b.build){const f=b.fl;test(f.x,f.y,zz(f.x,f.y),()=>talk(()=>P(f.x,f.y,zz(f.x,f.y)+28),'The forklift driver',pick(['Beep, beep, beep!','Careful, wide load!','I can lift anything. Except my own mug.'])))}
- for(const v of h.vehicles)if(!v.train&&v.path&&v.path.length>1){const at=()=>{const i=Math.min(v.pi,v.path.length-2),a=v.path[i],b=v.path[i+1];return[lerp(a[0],b[0],v.f)+.5,lerp(a[1],b[1],v.f)+.5]},p=at();if(!h.grid.in(Math.floor(p[0]),Math.floor(p[1])))continue;test(p[0],p[1],zz(p[0],p[1]),()=>talk(()=>{if(v.done)return null;const q=at();return P(q[0],q[1],zz(q[0],q[1])+26)},'The van driver',pick(['Beep beep! Mind your toes!','Lovely road, this. Very smooth.','The cows always wave at me.'])))}
+ for(const v of h.vehicles)if(!v.train&&v.path&&v.path.length>1){const at=()=>{const i=Math.min(v.pi,v.path.length-2),a=v.path[i],b=v.path[i+1];return[lerp(a[0],b[0],v.f)+.5,lerp(a[1],b[1],v.f)+.5]},p=at();if(!h.grid.in(Math.floor(p[0]),Math.floor(p[1])))continue;test(p[0],p[1],zz(p[0],p[1]),()=>talk(()=>{if(v.done)return null;const q=at();return P(q[0],q[1],zz(q[0],q[1])+26)},'The van driver',pick(['Beep beep! Mind your toes!','Lovely road, this. Very smooth.','Big City has a shop that only sells hats!'])))}
  return best}
 /* ================= QUESTS: a few neighbours could use a hand. No timers, no nagging ================= */
 const quests=h=>{const e=exOf('qs',{});return e[h.id]||(e[h.id]={q:[],t:12})};
 const LOST={hat:['hat','The wind took my hat!'],book:['book','I put my book down and now I can’t find it.'],teddy:['teddy','My little one dropped a teddy.'],basket:['picnic basket','I left my picnic basket somewhere. Silly me!'],key:['door key','I’ve lost my door key!']};
+const railDone=h=>{const p=h.hq&&h.roadPath(h.hq);return p&&p.rail?2:railOK(h)?1:0};/* 1 = track laid, 2 = and a station on it */
+const railCost=h=>{const p=h.hq&&h.netPath(h.hq,1),g=h.grid;return p?p.reduce((c,[x,y])=>c+(g.road[y*N+x]&2?0:DEFS.rail.cost),0):0};
+const railWant=h=>h.hq&&!h.hq.build&&!locked(DEFS.rail,h)&&!!h.netPath(h.hq,1)&&railDone(h)<2;
 const SPOTQ={rabbit:['bunnies','a bunny',2],deer:['deer','a deer',1],crab:['crabs','a crab',2],seal:['seals','a seal',1],duck:['ducks','a duck',2],turtle:['turtles','a sea turtle',1],butterfly:['butterflies','a butterfly',2]};
 const isGiver=(q,a)=>q.rk?a.reg==q.rk:q.s!=null&&a.slot===q.s,isTo=(q,a)=>q.k=='letter'&&q.on&&(q.to.rk?a.reg==q.to.rk:a.slot===q.to.s);
 const who=a=>({s:a.reg?null:a.slot,rk:a.reg||0,n:a.name});
@@ -2054,27 +2058,28 @@ function lostSpot(h,a){const g=h.grid,clear=(x,y)=>{const i=y*N+x;if(g.t[i]<2||g
 function questMake(h){const E=quests(h),free=(h.life||[]).filter(a=>a.k=='person'&&a.px!=null&&!a.leave&&!a.goHome&&(a.reg||a.slot!=null)&&!E.q.some(q=>isGiver(q,a)||(q.to&&(q.to.rk?a.reg==q.to.rk:a.slot===q.to.s))));if(!free.length)return;
  const rg=free.filter(a=>a.reg&&frOf(a.reg).met),a=rg.length&&Math.random()<.4?pick(rg):pick(free),Q=Object.assign(who(a),{on:0,have:0,need:1}),ks=['find','spot'];if(free.length>1)ks.push('letter');if(h.storages().length&&h.storages().some(b=>h.roadPath(b)))ks.push('send');
  const bl=['flowers','bench','lantern','tree','cat','icecream','beachhut','windmill','gazebo','fountain'].filter(t=>{const d=DEFS[t];return!locked(d,h)&&(!d.caps||h.count(t)<Economy.cap(h,t))&&d.cost<=W.coins*.5});if(bl.length)ks.push('build');
- E.last=E.last||[];const kk=ks.filter(k=>!E.last.includes(k)&&!E.q.some(q=>q.k==k));Q.k=pick(kk.length?kk:ks);
+ if(railWant(h)&&!E.q.some(q=>q.k=='rail'))ks.push('rail');
+ E.last=E.last||[];const kk=ks.filter(k=>!E.last.includes(k)&&!E.q.some(q=>q.k==k));Q.k=ks.includes('rail')&&!E.rail?'rail':pick(kk.length?kk:ks);/* the train comes up first, as soon as the town can have one */
  if(Q.k=='find'){const s=lostSpot(h,a);if(!s)return;Q.it=pick(Object.keys(LOST));Q.x=s[0];Q.y=s[1]}
  else if(Q.k=='spot'){const c=Object.keys(SPOTQ).filter(k=>h.life.filter(b=>b.k==k).length>=SPOTQ[k][2]&&(k!='butterfly'||W.night()<.3));if(!c.length)return;Q.a=pick(c);Q.need=SPOTQ[Q.a][2]}
  else if(Q.k=='letter')Q.to=who(pick(free.filter(b=>b!==a)));
- else if(Q.k=='build')Q.b=pick(bl);else Q.need=rint(2,3);
- Q.c=Math.round(Math.max(40,(W.lastInc||0)*.03)/10)*10+(Q.k=='build'?Math.round(DEFS[Q.b].cost*.5/10)*10:0);
+ else if(Q.k=='build')Q.b=pick(bl);else if(Q.k=='rail'){Q.need=2;Q.sh=3;E.rail=1}else Q.need=rint(2,3);
+ Q.c=Math.round(Math.max(40,(W.lastInc||0)*.03)/10)*10+(Q.k=='build'?Math.round(DEFS[Q.b].cost*.5/10)*10:Q.k=='rail'?Math.round((railCost(h)+DEFS.station.cost)*.4/10)*10:0);
  E.last=[Q.k].concat(E.last).slice(0,2);E.q.push(Q)}
-function questText(h,q){return q.k=='find'?`${LOST[q.it][1]} I was last ${whereOf(h,q.x,q.y)}. Could you have a look?`:q.k=='letter'?`I wrote ${q.to.n} a letter, but I’m too shy to hand it over. Would you take it?`:q.k=='spot'?`I’ve never had a good look at ${SPOTQ[q.a][1]}. Could you find ${q.need>1?q.need:'one'} for me?`:q.k=='build'?`You know what would make this place perfect? A ${DEFS[q.b].name}. What do you think?`:`The farms are waiting for our crates. Could you send ${q.need} loads their way?`}
-function questTodo(q){return q.k=='find'?`Find the ${LOST[q.it][0]} and tap it`:q.k=='letter'?`Take the letter to ${q.to.n}`:q.k=='spot'?`Tap ${q.need>1?q.need+' '+SPOTQ[q.a][0]:SPOTQ[q.a][1]}`:q.k=='build'?`Build a ${DEFS[q.b].name}`:`Send ${q.need} loads to the farms`}
+function questText(h,q){return q.k=='rail'?'I love the vans, but imagine a little train puffing off to Big City! Could we turn the road into a railway?':q.k=='find'?`${LOST[q.it][1]} I was last ${whereOf(h,q.x,q.y)}. Could you have a look?`:q.k=='letter'?`I wrote ${q.to.n} a letter, but I’m too shy to hand it over. Would you take it?`:q.k=='spot'?`I’ve never had a good look at ${SPOTQ[q.a][1]}. Could you find ${q.need>1?q.need:'one'} for me?`:q.k=='build'?`You know what would make this place perfect? A ${DEFS[q.b].name}. What do you think?`:`Big City is waiting for our crates. Could you send ${q.need} loads their way?`}
+function questTodo(q){return q.k=='rail'?(q.on&&q.have?'Put a Little Train Station beside the rails':'Turn the Big City road into a railway'):q.k=='find'?`Find the ${LOST[q.it][0]} and tap it`:q.k=='letter'?`Take the letter to ${q.to.n}`:q.k=='spot'?`Tap ${q.need>1?q.need+' '+SPOTQ[q.a][0]:SPOTQ[q.a][1]}`:q.k=='build'?`Build a ${DEFS[q.b].name}`:`Send ${q.need} loads to Big City`}
 const doneOf=(h,t)=>h.buildings.filter(b=>b.type==t&&!b.build).length;
 function questTick(h,dt){if(!h.life||!h.hq||!ordOpen())return;const E=quests(h);
- for(const q of E.q.slice()){if(!q.on)continue;if(q.k=='build')q.have=doneOf(h,q.b)>q.base?1:0;else if(q.k=='send')q.have=Math.min(q.need,(W.sent||0)-q.base);else if(q.k=='find'){const i=q.y*N+q.x,g=h.grid;if(g.occ[i]||g.road[i]||g.home[i]||g.t[i]<2){const a=h.life.find(a=>isGiver(q,a)),s=a&&lostSpot(h,a);if(s){q.x=s[0];q.y=s[1]}}}
+ for(const q of E.q.slice()){if(!q.on)continue;if(q.k=='rail')q.have=railDone(h);else if(q.k=='build')q.have=doneOf(h,q.b)>q.base?1:0;else if(q.k=='send')q.have=Math.min(q.need,(W.sent||0)-q.base);else if(q.k=='find'){const i=q.y*N+q.x,g=h.grid;if(g.occ[i]||g.road[i]||g.home[i]||g.t[i]<2){const a=h.life.find(a=>isGiver(q,a)),s=a&&lostSpot(h,a);if(s){q.x=s[0];q.y=s[1]}}}
   if(q.have>=q.need)questDone(h,q)}
  E.t-=dt;if(E.t<=0){E.t=8;if(E.q.length<(h.hqLv>=3?3:2)){const n=E.q.length;questMake(h);if(E.q.length>n)E.t=rnd(50,90)/(1+.3*UPG('lights'))}}
  for(const q of E.q)for(const w of[q,q.to])if(w&&w.s!=null&&!h.life.some(a=>a.slot===w.s&&!a.gone)&&h.life.filter(a=>a.k=='person').length<18)lifeAdd(h,'person',homeDoor(h),{want:w.s})}
-function questDone(h,q){const E=quests(h);E.q=E.q.filter(x=>x!==q);E.t=Math.max(E.t,rnd(30,60)/(1+.3*UPG('lights')));const a=h.life.find(a=>isGiver(q,a)&&a.px!=null);W.shells++;const st=W.stat||(W.stat={});st.wishes=(st.wishes||0)+1;if(q.rk)addFriend(q.rk,3);exOf('hlp',{})[h.id+':'+(q.rk||q.s)]=q.k;
- let p=null;if(a){a.bounce=1.8;p=lifePos(h,a)();W.fx.sparkle(p[0],p[1],16,['#F4A6B7','#fff','#F2B84B'])}W.earn(q.c,p&&p[0],p&&p[1],h);SFX.seq([659,880,1175],.07);buzz([8,30,8]);toast(`💛 You helped ${q.n}! +$${fmt(q.c)} and a Starlight Shell`,'star');W.save();UI.hud&&UI.hud()}
+function questDone(h,q){const E=quests(h);E.q=E.q.filter(x=>x!==q);E.t=Math.max(E.t,rnd(30,60)/(1+.3*UPG('lights')));const a=h.life.find(a=>isGiver(q,a)&&a.px!=null);W.shells+=q.sh||1;const st=W.stat||(W.stat={});st.wishes=(st.wishes||0)+1;if(q.rk)addFriend(q.rk,3);exOf('hlp',{})[h.id+':'+(q.rk||q.s)]=q.k;
+ let p=null;if(a){a.bounce=1.8;p=lifePos(h,a)();W.fx.sparkle(p[0],p[1],16,['#F4A6B7','#fff','#F2B84B'])}W.earn(q.c,p&&p[0],p&&p[1],h);SFX.seq([659,880,1175],.07);buzz([8,30,8]);toast(`💛 You helped ${q.n}! +$${fmt(q.c)} and ${q.sh?q.sh+' Starlight Shells':'a Starlight Shell'}`,'star');W.save();UI.hud&&UI.hud()}
 function questGo(h,q){q.on=1;q.have=0;if(q.k=='build')q.base=doneOf(h,q.b);if(q.k=='send')q.base=W.sent||0;SFX.place();buzz(12);closeModal();W.save()}
-const questRow=(h,q)=>`<div class="grow" style="border-radius:14px"><b>${q.on?'📝':'🎁'}</b><span>${q.on?`<b>${questTodo(q)}</b>${q.need>1?` (${q.have}/${q.need})`:''}${q.k=='find'?`<br>Last seen ${whereOf(h,q.x,q.y)}`:''}`:`<b>${questTodo(q)}</b><br>+$${fmt(q.c)} and a 🐚`}</span></div>`;
-const questBtns=q=>q.on?`<div class="btns">${q.k=='letter'?`<button class="bt" id="qSee">Show me ${q.to.n}</button>`:`<button class="bt" id="qNo">Never mind</button>`}<button class="bt go" data-close>On it!</button></div>`:`<div class="btns"><button class="bt" data-close>Not now</button><button class="bt go" id="qYes">I’ll help!</button></div>`;
-function questBind(h,q){const y=$('#qYes'),n=$('#qNo'),s=$('#qSee');if(y)y.onclick=()=>questGo(h,q);if(n)n.onclick=()=>{const E=quests(h);E.q=E.q.filter(x=>x!==q);E.t=rnd(30,60);SFX.soft();closeModal();W.save()};if(s)s.onclick=()=>{const a=h.life.find(a=>isTo(q,a)&&a.px!=null);closeModal();if(a){const p=P(a.px,a.py,LZ);R.vel={x:0,y:0};R.target={x:p[0],y:p[1]-10,z:Math.max(R.cam.z,1.2)};a.bounce=1.4;a.hold=5}}}
+const questRow=(h,q)=>`<div class="grow" style="border-radius:14px"><b>${q.on?'📝':'🎁'}</b><span>${q.on?`<b>${questTodo(q)}</b>${q.need>1?` (${q.have}/${q.need})`:''}${q.k=='find'?`<br>Last seen ${whereOf(h,q.x,q.y)}`:''}`:`<b>${questTodo(q)}</b><br>+$${fmt(q.c)} and ${q.sh||'a'} 🐚`}</span></div>`;
+const questBtns=q=>q.on&&q.k=='rail'?`<div class="btns"><button class="bt" data-close>Later</button><button class="bt go" id="qRail">${railDone(W.h)?'Place the station':`Lay the rails · $${fmt(railCost(W.h))}`}</button></div>`:q.on?`<div class="btns">${q.k=='letter'?`<button class="bt" id="qSee">Show me ${q.to.n}</button>`:`<button class="bt" id="qNo">Never mind</button>`}<button class="bt go" data-close>On it!</button></div>`:`<div class="btns"><button class="bt" data-close>Not now</button><button class="bt go" id="qYes">I’ll help!</button></div>`;
+function questBind(h,q){const y=$('#qYes'),n=$('#qNo'),s=$('#qSee');const rl=$('#qRail');if(rl)rl.onclick=()=>{closeModal();if(railDone(h)){UI.openDrawer(true);UI.cat=DEFS.station.cat;UI.renderCards();UI.selectTool('station',1)}else UI.autoRail(h)};if(y)y.onclick=()=>{questGo(h,q);if(q.k=='rail'){q.have=railDone(h);const a=h.life.find(a=>isGiver(q,a));if(a)setTimeout(()=>{if(W.h===h)q.rk?folkCard(q.rk):questCard(h,q,a)},260)}};if(n)n.onclick=()=>{const E=quests(h);E.q=E.q.filter(x=>x!==q);E.t=rnd(30,60);SFX.soft();closeModal();W.save()};if(s)s.onclick=()=>{const a=h.life.find(a=>isTo(q,a)&&a.px!=null);closeModal();if(a){const p=P(a.px,a.py,LZ);R.vel={x:0,y:0};R.target={x:p[0],y:p[1]-10,z:Math.max(R.cam.z,1.2)};a.bounce=1.4;a.hold=5}}}
 function questCard(h,q,a){SFX.tap();exOf('met',{})[h.id+':'+a.slot]=1;showModal(`<div class="fkh"><canvas id="fkCv" width="180" height="180"></canvas><div><h2>${a.name}</h2><p class="sub">${a.job?'the '+a.job.j:''}</p></div></div><p class="fks">“${q.on?pick(['How’s it going?','Any luck?','Thank you for doing this!']):questText(h,q)}”</p>${questRow(h,q)}${questBtns(q)}`,()=>{folkFace('#fkCv',{a});questBind(h,q)})}
 /* tapping any neighbour: they stop, look up and answer */
 function personTap(h,a){a.hold=4;a.bounce=1;const E=quests(h),L=E.q.find(q=>isTo(q,a));
@@ -2111,7 +2116,7 @@ const STORY={
   {t:'Start the big race!',why:'Everyone is ready',k:h=>h.story&&h.story.fin?1:0,need:1,act:'finale'}]},
  coral:{n:'The Spice Garden',e:'🌶️',who:'marlo',party:'fishfair',deco:'spicecart',in:'Long ago, this whole bay smelled of cinnamon. A storm washed the garden away, but I think some seeds are still out there. Will you help me grow it again?',out:'Breathe in. Cinnamon, pepper, a bit of orange. The bay smells like it did when I was small. Come and eat, there’s plenty!',steps:[
   {t:'Find 10 things on the beach',why:'Tap what washes up on the sand. The old seed jars might be there',k:()=>stat('finds'),need:10,d:1},HQUP(3),
-  {t:'Sell 80 Warm Spices',why:'Sailboats bring spice to your Crane Berth. Send it on to the farms',k:()=>stat('g_spice'),need:80,d:1},
+  {t:'Sell 80 Warm Spices',why:'Sailboats bring spice to your Crane Berth. Send it on to Big City',k:()=>stat('g_spice'),need:80,d:1},
   {t:'Catch 2 kinds of fish found only here',why:'Look in the Fishdex for fish that live only in Coral Bay',k:()=>Object.keys(FISHK).filter(k=>FISHK[k].loc=='coral'&&(W.fishDex||{})[k]).length,need:2},
   {t:'Grow to 14 homes',why:'A garden needs gardeners. Build and upgrade to make room',k:h=>homeCount(h),need:14},PALS('marlo','Marlo'),
   {t:'Open the spice garden!',why:'The first flowers are out',k:h=>h.story&&h.story.fin?1:0,need:1,act:'finale'}]},
@@ -2180,7 +2185,7 @@ const FIRE_GOAL=9;/* index of 'Build a Fire Station' */
 function jetUp(h){return h.buildings.some(b=>b.type=='jetty'&&!b.build&&b.level<Math.min(b.def.maxLv||1,(h.hqLv||1)+1))}
 const GOALS=[
  {t:'Build the Harbour Master',why:'Your catch gets a home, and the build menu opens up',r:[0,2],done:h=>built(h,'hq'),prog:h=>[Math.min(W.coins,DEFS.hq.cost),DEFS.hq.cost,'$'],tool:'hq'},
- {t:'Send your first crates to the farms',get why(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'First lay a road from the Harbour Master to the FARMS sign, then tap the Harbour Master and “Send”':'Tap the Harbour Master, then “Send”: vans pay more than the jetty'},r:[60,0],done:h=>(W.sent||0)>=1,prog:h=>[W.sent||0,1],get tool(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'road':undefined},look:'hq'},
+ {t:'Send your first crates to Big City',get why(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'First lay a road from the Harbour Master to the Big City tunnel, then tap the Harbour Master and “Send”':'Tap the Harbour Master, then “Send”: vans pay more than the jetty'},r:[60,0],done:h=>(W.sent||0)>=1,prog:h=>[W.sent||0,1],get tool(){const h=W.h,hq=h.buildings.find(b=>b.type=='hq');return hq&&!h.roadPath(hq)?'road':undefined},look:'hq'},
  {t:'Build a Boat Builder',why:'So you can build more boats of your own',r:[100,0],done:h=>built(h,'boatyard'),prog:h=>[Math.min(W.coins,DEFS.boatyard.cost),DEFS.boatyard.cost,'$'],tool:'boatyard'},
  {t:'Build a second fishing boat',why:'Tap the Boat Builder and order a Fishing Boat. Your first one is a gift!',r:[80,0],done:h=>h.ships.filter(s=>s.own).length>=2,prog:h=>[h.ships.filter(s=>s.own).length,2],look:'boatyard'},
  {t:'Build a third fishing boat',get why(){const h=W.h;return W.freeJetty(h)?'Tap the Boat Builder and order another Fishing Boat':jetUp(h)?'Upgrade your jetty for a third berth, then order a boat':h.buildings.some(b=>b.type=='jetty'&&b.build)?'The new jetty is nearly ready. Then order a boat at the Boat Builder':'Build a second Little Jetty for another berth, then order a boat'},r:[120,1],done:h=>h.ships.filter(s=>s.own).length>=3,prog:h=>[h.ships.filter(s=>s.own).length,3],get tool(){const h=W.h;return !W.freeJetty(h)&&!jetUp(h)&&!h.buildings.some(b=>b.type=='jetty'&&b.build)?'jetty':undefined},get look(){return W.freeJetty(W.h)?'boatyard':'jetty'}},
@@ -2196,7 +2201,7 @@ const GOALS=[
  {t:'Grow your town into a Village',why:'Earn $1,500 in total. Your town grows as you earn',r:[0,3],done:h=>W.tier()>=1,prog:h=>[Math.min(W.earned||0,1500),1500,'$']},
  {t:'Upgrade the Harbour Master to level 3',why:'Container ships can visit, and every ship brings more',r:[800,5],done:h=>h.hq&&h.hq.level>=3,prog:h=>[Math.min(W.coins,HQCOST[2]),HQCOST[2],'$'],look:'hq'},
  {t:'Upgrade the Crane Berth to level 2',why:'Big container ships can dock there',r:[500,2],done:h=>built(h,'crane',2),prog:h=>{const c=Math.round(DEFS.crane.cost*2.2);return[Math.min(W.coins,c),c,'$']},look:'crane'},
- {t:'Build a Little Train Station',get why(){return railOK(W.h)?'Now place the station right beside your rail: trains carry 24 crates a trip':'Tap below and the town lays rail from your Harbour Master to the farms. Then add a station beside it. Needs a Town'},r:[1000,5],done:h=>built(h,'station'),prog:h=>[Math.min(W.earned||0,6000),6000,'$'],get tool(){return railOK(W.h)?'station':'rail'}},
+ {t:'Build a Little Train Station',get why(){return railOK(W.h)?'Now place the station right beside your rail: trains carry 24 crates a trip':'Tap below and the town lays rail from your Harbour Master to Big City. Then add a station beside it. Needs a Town'},r:[1000,5],done:h=>built(h,'station'),prog:h=>[Math.min(W.earned||0,6000),6000,'$'],get tool(){return railOK(W.h)?'station':'rail'}},
 ];
 function railOK(h){const hq=h.hq;return!!(hq&&h.netPath&&h.netPath(hq,2))}
 function locked(d,h){if(d.own&&!(W.owned||{})[d.own]||d.ch&&!(W.owned||{})['ch_'+d.ch])return true;if(d.set&&!(W.sets||{})[d.set])return true;if(!h.hq&&d!==DEFS.hq&&d!==DEFS.jetty)return true;if(d.needs&&!h.buildings.some(b=>b.type==d.needs&&!b.build))return true;return(d.minHQ||1)>h.hqLv||(d.minTier||0)>W.tier()}
@@ -3236,6 +3241,55 @@ function prism(c,x,y,z,ux,uy,L,Wd,H,top,side){const nx=-uy,ny=ux,pts=[[L,Wd],[L,
  const faces=[];for(let k=0;k<4;k++){const A=pts[k],B=pts[(k+1)%4];faces.push({d:dk((A[0]+B[0])/2,(A[1]+B[1])/2),A,B,k})}faces.sort((p,q)=>p.d-q.d);
  for(const f of faces)poly(c,[P(f.A[0],f.A[1],z),P(f.B[0],f.B[1],z),P(f.B[0],f.B[1],z+H),P(f.A[0],f.A[1],z+H)],shade(side,f.k%2?-.08:-.18));
  poly(c,pts.map(q=>P(q[0],q[1],z+H)),top)}
+/* ================= THE BIG CITY TUNNEL: the road (and any railway) leaves town through a hill ================= */
+const TF=.36;/* how far past the map's edge the stone arch stands */
+function portals(h){const k=h.pathVer+'/'+(h.exit||'');if(h._pt&&h._ptk===k)return h._pt;const g=h.grid,o=[],side=(x,y)=>[[-1,0,x==0],[0,-1,y==0],[1,0,x==N-1],[0,1,y==N-1]].filter(q=>q[2]);
+ const put=(x,y,d,rail)=>o.push({x,y,o:[d[0],d[1]],z:g.z(x,y)||LZ,rail,k:rail?.8:1});
+ if(h.exit){const[x,y]=h.exit,d=side(x,y)[0];if(d)put(x,y,d,0)}
+ const A=R.ring(h);for(let i=0;i<N*N&&o.length<4;i++){if(!(g.road[i]&2))continue;const x=i%N,y=i/N|0,S=side(x,y);if(!S.length||h.exit&&h.exit[0]==x&&h.exit[1]==y)continue;const nb=DIRS.filter(([a,b])=>g.in(x+a,y+b)&&g.road[(y+b)*N+x+a]&2);if(nb.length>1)continue;const d=S.find(q=>nb[0]&&q[0]==-nb[0][0]&&q[1]==-nb[0][1])||S[0];
+  if(A.t[(y+d[1]+XK)*XE+x+d[0]+XK]>=2&&A.t[(y+d[1]*2+XK)*XE+x+d[0]*2+XK]>=2)put(x,y,d,1)}
+ h._ptk=k;g._pt=o;return h._pt=o}
+function outPath(h,path){const e=path[path.length-1],p=portals(h).find(q=>q.x==e[0]&&q.y==e[1]);return p?path.concat([[p.x+p.o[0],p.y+p.o[1]],[p.x+p.o[0]*2,p.y+p.o[1]*2]]):path}
+const tunFace=p=>dk(p.x+p.o[0],p.y+p.o[1])<dk(p.x,p.y);
+const tunV=p=>{let q=[-p.o[1],p.o[0]];const a=P(p.x,p.y)[0],b=P(p.x+q[0],p.y+q[1])[0];if(b<a)q=[-q[0],-q[1]];return(s,w,z)=>P(p.x+.5+p.o[0]*(.5+s)+q[0]*w,p.y+.5+p.o[1]*(.5+s)+q[1]*w,p.z+z)};
+const tunArch=(V,k,r=0)=>{const w=.47*k+r*.022,z0=13*k,o=[V(TF,-w,0),V(TF,-w,z0)];for(let i=1;i<6;i++){const a=Math.PI*(1-i/6);o.push(V(TF,Math.cos(a)*w,z0+Math.sin(a)*(12*k+r)))}o.push(V(TF,w,z0),V(TF,w,0));return o};
+function tunNear(h,x,y){for(const p of portals(h)){const dx=x-p.x-.5,dy=y-p.y-.5,s=dx*p.o[0]+dy*p.o[1]-.5;if(s>-1.3&&s<2.6&&Math.abs(dx*p.o[1]-dy*p.o[0])<.6)return{p,s}}return null}
+/* draw something on its way in or out: past the arch it is only seen through the opening, then swallowed by the dark */
+function tunDraw(c,q,fn){if(!q||q.s<TF-.3){fn();return}if(q.s>TF+.75)return;if(!tunFace(q.p)){if(q.s<TF+.5)fn();return}const V=tunV(q.p),A=tunArch(V,q.p.k),l=V(TF,-4,0),r=V(TF,4,0),path=a=>{c.moveTo(...a[0]);for(let i=1;i<a.length;i++)c.lineTo(...a[i]);c.closePath()};
+ c.save();c.beginPath();path(A);path([r,l,[l[0],l[1]+260],[r[0],r[1]+260]].reverse());c.clip();fn();const d=clamp((q.s-TF+.15)/.75,0,1);if(d>0){c.globalAlpha=d;poly(c,A,'#2C2736')}c.restore()}
+const tunKey=p=>dk(p.x+.5,p.y+.5)+(tunFace(p)?-.86:1.75);
+function drawPortal(c,h,p,t,lights){const face=tunFace(p),V=tunV(p),k=p.k,nt=W.night()>.4,a=P(p.x+.5,p.y+.5,p.z);
+ lpSprite(c,'tun'+h.id+p.x+','+p.y,[ROT,nt,p.rail,p.z].join(),a[0],a[1],[170,170,125,125],g=>{facetCtx(g);g.translate(-a[0],-a[1]);tunHill(g,h,p,V,k,face,nt)});
+ if(face&&lights){for(const w of[-.78,.78]){const q=V(TF,w*k,19*k);lights.push([q[0],q[1],24,'255,214,130'])}const q=V(TF,0,9);lights.push([q[0],q[1],20,'255,190,110'])}}
+function tunHill(c,h,p,V,k,face,nt){const id=h.id,cold=id=='aurora',G={sunbeam:'#97D196',coral:'#A9D58C',puffin:'#8CC79A',aurora:'#B4D6C6'}[id]||h.def.grass,ST={sunbeam:'#D9CBB4',coral:'#E3BE94',puffin:'#B9BCC2',aurora:'#B4C0D0'}[id]||'#CFC6B8',sd=p.x*7+p.y*13+3;
+ const WS=[-2.05,-1.35,-.62,.62,1.35,2.05],SS=[TF,1.05,1.95,2.9],H=[[0,17,37,37,18,0],[0,25,47,44,23,0],[0,15,31,28,13,0],[0,0,0,0,0,0]],vt=(i,j)=>{const m=i>0&&j>0&&j<5,s=SS[i]+(m?(hash(i,j,sd)-.5)*.3:0),w=WS[j]*(i==3?.72:1)+(m?(hash(j,i,sd+1)-.5)*.25:0);return{s,w:w*k,z:H[i][j]*k*(m?.9+hash(i,j,sd+2)*.22:1)}};
+ const M=SS.map((_,i)=>WS.map((_,j)=>vt(i,j))),scr=v=>V(v.s*(k<1?.9:1)+(k<1?TF*.1:0),v.w,v.z),pos=v=>{const q=scr(v),r=(q[0])/32,u=(q[1]+v.z)/16;return[(r+u)/2*45,(u-r)/2*45,v.z]},T=[];
+ for(let i=0;i<3;i++)for(let j=0;j<5;j++){const a=M[i][j],b=M[i][j+1],d=M[i+1][j],e=M[i+1][j+1];for(const f of(i+j)%2?[[a,b,d],[b,e,d]]:[[a,b,e],[a,e,d]]){const Q=f.map(pos),u=[0,1,2].map(n=>Q[1][n]-Q[0][n]),w=[0,1,2].map(n=>Q[2][n]-Q[0][n]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1,g=n[2]<0?-1/l:1/l;n=n.map(x=>x*g);T.push({f,n,d:Q.reduce((s,q)=>s+q[0]+q[1],0)})}}
+ {const b=[[TF,-2.3],[1.6,-2.5],[3.1,-1.7],[3.2,1.7],[1.6,2.5],[TF,2.3]].map(q=>{const r=V(q[0],q[1]*k,0);return[r[0]+5,r[1]+3]});poly(c,b,'rgba(50,56,92,.13)')}
+ T.sort((a,b)=>a.d-b.d);c.lineWidth=.6;c.lineJoin='round';for(const{f,n}of T){if(n[0]*.61+n[1]*.61+n[2]*.6<.02)continue;const v=clamp(-n[0]*.5+n[1]*.2+(n[2]-.72)*.55+(hash(f[0].z*9|0,f[1].w*9|0,sd)-.5)*.09,-.36,.34),col=lpT(cold&&n[2]>.6?'#F1F6F8':G,v||1e-6);poly(c,f.map(scr),col,col,.6)}
+ const bush=(i,j,r,L,s,dz=0)=>{const q=scr(M[i][j]);blob(c,q[0],q[1]-r*.5+dz,r,r*.85,L,s+sd,cold)},tree=(i,j,s)=>{const q=scr(M[i][j]);poly(c,[[q[0]-1.8,q[1]+1],[q[0]+1.8,q[1]+1],[q[0]+1.2,q[1]-11],[q[0]-1.2,q[1]-11]],'#8A6248');if(cold||id=='puffin'){blob(c,q[0],q[1]-13,9*s,7*s,LEAF.pine,sd+i,cold);blob(c,q[0],q[1]-20,6.4*s,6*s,LEAF.pine,sd+j,cold);blob(c,q[0],q[1]-26,3.8*s,4.6*s,LEAF.pine,sd,cold)}else{blob(c,q[0],q[1]-18,11*s,10*s,id=='sunbeam'?LEAF.pink:LEAF.a,sd+j)}};
+ if(!face){bush(0,2,6,LEAF.b,2);tree(1,3,.95*k);bush(1,1,6,LEAF.a,4);bush(2,2,6.5,LEAF.b,7);bush(2,4,4.6,LEAF.stone,9);return}
+ tree(1,3,1*k);bush(1,1,7,LEAF.b,4);bush(1,4,5.4,LEAF.a,6);
+ /* the cut face of the hill, then the stone front */
+ poly(c,[V(TF,-2.05*k,0)].concat(M[0].map(scr),[V(TF,2.05*k,0)]),lpT(G,-.24));
+ const wall=[[-1.32,0],[-1.32,13],[-1.02,13],[-1.02,24],[-.74,24],[-.74,36],[.74,36],[.74,24],[1.02,24],[1.02,13],[1.32,13],[1.32,0]].map(q=>V(TF,q[0]*k,q[1]*k)),lit=V(TF,1,0)[1]>V(TF,-1,0)[1]?.06:-.1,ws=lpT(ST,lit);poly(c,wall,ws);
+ for(let r=0;r<6;r++)for(let q=0;q<6;q++){if(hash(r,q,sd+5)>.5)continue;const z=r*6*k,lim=r<2?1.32:r<4?1.02:.74,w0=-lim+q*.45+(r%2)*.2;if(w0+.38>lim)continue;poly(c,[V(TF,w0*k,z+1),V(TF,(w0+.38)*k,z+1),V(TF,(w0+.38)*k,z+5.4*k),V(TF,w0*k,z+5.4*k)],lpT(ws,hash(q,r,sd)>.5?.16:-.1))}
+ /* pale coping stones along the steps */
+ for(const[a,b,z]of[[-1.38,-1,13],[-1.08,-.72,24],[-.82,.82,36],[.72,1.08,24],[1,1.38,13]])poly(c,[V(TF,a*k,z*k),V(TF,b*k,z*k),V(TF,b*k,z*k+3),V(TF,a*k,z*k+3)],lpT(ST,cold?.8:.42));
+ /* arch stones, then the dark */
+ const O=tunArch(V,k,5),I=tunArch(V,k);for(let i=0;i<O.length-1;i++)poly(c,[O[i],O[i+1],I[i+1],I[i]],lpT(ST,i%2?.34:.16));
+ c.save();c.beginPath();c.moveTo(...I[0]);for(const q of I)c.lineTo(...q);c.closePath();c.clip();poly(c,I,'#2C2736');poly(c,[V(TF,-.31,0),V(TF,.31,0),V(TF+.9,.31,0),V(TF+.9,-.31,0)],'#6F6257');poly(c,[V(TF+.4,-.31,0),V(TF+.4,.31,0),V(TF+.9,.31,0),V(TF+.9,-.31,0)],'#463E46');
+ {/* the near wall inside catches the lantern light */const s=V(TF+.3,0,0)[0]>V(TF,0,0)[0]?-1:1;poly(c,[V(TF,s*.47*k,0),V(TF,s*.47*k,30),V(TF+.35,s*.47*k,30),V(TF+.35,s*.47*k,0)],nt?'#8A6A4E':'#5B5058')}c.restore();
+ /* lanterns */
+ for(const w of[-.8,.8]){const q=V(TF,w*k,19*k);poly(c,[[q[0]-.8,q[1]-6],[q[0]+.8,q[1]-6],[q[0]+.8,q[1]-3],[q[0]-.8,q[1]-3]],'#4A3B32');poly(c,[[q[0]-3.4,q[1]-3],[q[0],q[1]-6.4],[q[0]+3.4,q[1]-3]],'#4A3B32');poly(c,[[q[0]-2.6,q[1]-3],[q[0]+2.6,q[1]-3],[q[0]+2,q[1]+3.4],[q[0]-2,q[1]+3.4]],nt?'#FFE9A0':'#F6CF78');poly(c,[[q[0],q[1]-3],[q[0]+2.6,q[1]-3],[q[0]+2,q[1]+3.4],[q[0],q[1]+3.4]],nt?'#FFD774':'#E5B253');c.fillStyle='#4A3B32';c.fillRect(q[0]-2.4,q[1]+3.2,4.8,1.3)}
+ /* the sign, painted along the wall */
+ if(!p.rail){const q=V(TF,0,33.5),e=V(TF,1,33.5);c.save();c.transform((e[0]-q[0])/32,(e[1]-q[1])/32,0,1,q[0],q[1]);poly(c,[[-23,-6.5],[23,-6.5],[23,5],[-23,5]],'#8B6A4E');poly(c,[[-21.8,-5.4],[21.8,-5.4],[21.8,3.8],[-21.8,3.8]],'#C89B6D');poly(c,[[-21.8,-5.4],[21.8,-5.4],[-21.8,-.6]],'#D4AA7E');c.fillStyle='#FFFDF7';c.font='900 8.4px ui-rounded,Nunito,system-ui,sans-serif';c.textAlign='center';c.fillText('BIG CITY',0,2.1);c.restore()}
+ if(cold)for(const w of[-.62,-.3,.1,.42,.66]){const q=V(TF,w*k,36*k);poly(c,[[q[0]-1.3,q[1]],[q[0]+1.3,q[1]],[q[0],q[1]+4+hash(w*9|0,1,sd)*4]],'#E4F1F8')}
+ /* planting at the feet of the wall */
+ for(const[w,r,L]of[[-1.5,6,LEAF.b],[-1.16,4.4,LEAF.a],[1.5,6.4,LEAF.a],[1.18,4,LEAF.b]]){const q=V(TF-.1,w*k,0);blob(c,q[0],q[1]-r*.45,r,r*.85,L,sd+(w*10|0),cold);if(!cold)for(let i=0;i<3;i++){const x=q[0]+(hash(i,r|0,sd)-.5)*r*1.5,y=q[1]-r*.6+(hash(r|0,i,sd)-.5)*r;poly(c,[[x,y-1.2],[x+1.2,y],[x,y+1.2],[x-1.2,y]],['#F4A6B7','#FFF6E8','#F2C14E'][i])}}}
+/* rails run on over the last few steps between the map and the arch */
+function tunRails(c,h,p){if(!(h.grid.road[p.y*N+p.x]&2))return;const V=tunV(p),e=tunFace(p)?TF+.5:TF+.2;if(p.rail)poly(c,[V(0,-.31,.2),V(0,.31,.2),V(TF+.1,.31,.2),V(TF+.1,-.31,.2)],'#CFC1AA');c.save();if(tunFace(p)){c.beginPath();const l=V(TF,-3,0),r=V(TF,3,0);for(const q of tunArch(V,p.k))c.lineTo(...q);c.closePath();c.moveTo(...r);c.lineTo(...l);c.lineTo(l[0],l[1]+200);c.lineTo(r[0],r[1]+200);c.closePath();c.clip('evenodd')}
+ c.strokeStyle='#8B6A4E';c.lineWidth=2;c.beginPath();for(let s=.1;s<e;s+=.22){c.moveTo(...V(s,-.2,.6));c.lineTo(...V(s,.2,.6))}c.stroke();c.strokeStyle='#8D949C';c.lineWidth=1.3;c.beginPath();for(const w of[-.12,.12]){c.moveTo(...V(-.1,w,1.4));c.lineTo(...V(e,w,1.4))}c.stroke();c.restore()}
 function drawTrainCar(c,v,car,t,g){const{x,y,ux,uy,k}=car,z=(g?surfZ(g,x,y):LZ)+1.5,bob=Math.sin(t*16+k)*.25;
  const sh=P(x,y,z-1.5);c.fillStyle='rgba(40,40,40,.2)';c.beginPath();c.ellipse(sh[0],sh[1],11,4,0,0,6.28);c.fill();
  prism(c,x,y,z,ux,uy,.27,.13,2.2,'#4A3B32','#4A3B32');
@@ -3249,7 +3303,7 @@ function drawTrainCar(c,v,car,t,g){const{x,y,ux,uy,k}=car,z=(g?surfZ(g,x,y):LZ)+
  else{const full=v.items.length>(k-1)*3;prism(c,x,y,zb,ux,uy,.24,.12,4,'#B98A5E','#C89B6D');
   if(full){const n=Math.min(3,Math.max(1,v.items.length-(k-1)*3));for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.14,q=P(x+ux*o,y+uy*o,zb+4);drawCrate(c,q[0],q[1]-3,3,(v.items[(k-1)*3+i]||{}).col||CRATE_COLS[(k+i)%CRATE_COLS.length])}}}}
 function drawVehicle(c,v,t,g){const S=v.pi+v.f,c0=pathAt(v.path,S),fw=pathAt(v.path,S+.3),bk=pathAt(v.path,S-.3);let ux=fw[0]-bk[0],uy=fw[1]-bk[1];const l=Math.hypot(ux,uy);if(l>1e-3){ux/=l;uy/=l;v._u=[ux,uy]}else[ux,uy]=v._u||[1,0];
- const x=c0[0],y=c0[1],nx=-uy,ny=ux,z=(g?surfZ(g,x,y):LZ)+1.5,bob=Math.abs(Math.sin(t*9+v.id))*.5,col=v.col||'#E07A5F';
+ const nx=-uy,ny=ux,x=c0[0]-nx*.13,y=c0[1]-ny*.13,/* keep left */z=(g?surfZ(g,x,y):LZ)+1.5,bob=Math.abs(Math.sin(t*9+v.id))*.5,col=v.col||'#E07A5F';
  const sh=P(x,y,z-1.5);c.fillStyle='rgba(40,40,40,.22)';c.beginPath();c.ellipse(sh[0],sh[1],13,5,0,0,6.28);c.fill();
  prism(c,x,y,z,ux,uy,.3,.13,2,'#4A3B32','#4A3B32');
  for(const s1 of[-.18,.19])for(const s2 of[-1,1]){const w=P(x+ux*s1+nx*.14*s2,y+uy*s1+ny*.14*s2,z+1);c.fillStyle='#2E2622';c.beginPath();c.arc(w[0],w[1],2,0,6.28);c.fill();c.fillStyle='#B8C7D2';c.beginPath();c.arc(w[0],w[1],.8,0,6.28);c.fill()}
@@ -3361,7 +3415,7 @@ R.draw0=function*(t){const late=()=>performance.now()>this.until;const c=this.c,
  for(let i=0;i<N*N;i++)if(g.tree[i]&&!g.occ[i]){const x=i%N,y=(i/N)|0,pp=P(x+.5,y+.5);if(!vis(pp[0],pp[1]))continue;const tz=g.z(x,y),kd=treeKind(h,x,y,g.e[i]),ts=.82+hash(x,y,62)*.34,ox=(hash(x,y,64)-.5)*.3,oy=(hash(y,x,64)-.5)*.3;const sn=h.id=='aurora'||(h.id=='puffin'&&g.e[i]>=2);const jo=treeShake(h,i);objs.push([dk(x+.5,y+.5)-.4,()=>{treeJolt=jo;drawTree(c,x+.5+ox,y+.5+oy,kd,t,ts,sn,tz);treeJolt=0}]);if((kd=='round'||kd=='pine')&&hash(x,y,67)<.4){const k2=hash(y,x,68)<.5?'bush':kd;objs.push([dk(x+.8,y+.25)-.41,()=>{treeJolt=jo*.6;drawTree(c,x+.82,y+.22,k2,t,ts*.72,sn,tz);treeJolt=0}])}}
  for(const r of h.rocks||[]){const i=r.y*N+r.x;if(g.occ[i]||g.road[i])continue;const pp=P(r.x+.5,r.y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(r.x+.5,r.y+.5)-.35,()=>drawRock(c,h,r,t)])}
  for(const m of h.marks||[]){const pp=P(m.x+.5,m.y+.5);if(!vis(pp[0],pp[1]))continue;objs.push([dk(m.x+.5,m.y+.5)-.25,()=>drawMark(c,h,m,t,this.lights)])}
- if(h.exit){const[ex,ey]=h.exit,ez=g.z(ex,ey)||LZ;objs.push([dk(ex+.5,ey+.5)-.3,()=>{const p=P(ex+.75,ey+.3,ez);c.strokeStyle='#6B4A30';c.lineWidth=2.5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-22);c.stroke();c.fillStyle='#C89B6D';c.beginPath();c.moveTo(p[0]-14,p[1]-30);c.lineTo(p[0]+12,p[1]-30);c.lineTo(p[0]+18,p[1]-25);c.lineTo(p[0]+12,p[1]-20);c.lineTo(p[0]-14,p[1]-20);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.fillRect(p[0]-14,p[1]-22,26,2);c.fillStyle='#FFFDF7';c.font='900 7px sans-serif';c.textAlign='center';c.fillText('FARMS',p[0]+1,p[1]-22.5)}])}
+ if(h.exit&&!portals(h).some(p=>!p.rail&&tunFace(p))){const[ex,ey]=h.exit,ez=g.z(ex,ey)||LZ;objs.push([dk(ex+.5,ey+.5)-.3,()=>{const p=P(ex+.75,ey+.3,ez);c.strokeStyle='#6B4A30';c.lineWidth=2.5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0],p[1]-22);c.stroke();c.fillStyle='#C89B6D';c.beginPath();c.moveTo(p[0]-20,p[1]-31);c.lineTo(p[0]+18,p[1]-31);c.lineTo(p[0]+24,p[1]-25.5);c.lineTo(p[0]+18,p[1]-20);c.lineTo(p[0]-20,p[1]-20);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.fillRect(p[0]-20,p[1]-22,38,2);c.fillStyle='#FFFDF7';c.font='900 7px ui-rounded,Nunito,system-ui,sans-serif';c.textAlign='center';c.fillText('BIG CITY',p[0]+.5,p[1]-23.2)}])}
  for(const sh of h.shoals||[]){const p0=P(sh.x+.5,sh.y+.5);if(!vis(p0[0],p0[1]))continue;objs.push([dk(sh.x+.5,sh.y+.5)-.7,()=>{const a=sh.n>0?.4+.6*sh.n/sh.max:Math.max(0,(sh.reT||0)/25)*.3,p=P(sh.x+.5,sh.y+.5,0);c.save();c.globalAlpha=a;
   c.fillStyle='rgba(20,70,100,.22)';c.beginPath();c.ellipse(p[0],p[1],30,14,0,0,6.28);c.fill();
   for(let k=0;k<3;k++){const ph=(t*.6+k/3+sh.ph)%1;c.strokeStyle=`rgba(255,255,255,${.45*(1-ph)})`;c.lineWidth=1.2;c.beginPath();c.ellipse(p[0],p[1],8+ph*24,4+ph*11,0,0,6.28);c.stroke()}
@@ -3387,7 +3441,10 @@ R.draw0=function*(t){const late=()=>performance.now()>this.until;const c=this.c,
   else{const ga=c.globalAlpha,e=rev*rev*(3-2*rev);c.save();c.globalAlpha=ga*(.22+.78*e);c.translate(p[0],p[1]+bob);shipFn(c);c.restore();c.save();c.globalAlpha=ga*(1-e)*.95;drawGhostDots(c,p[0],p[1]+bob,s.def.scale,shipFn,s);c.restore()}
   if(s.deck){const n=Math.min(6,s.deck),cols=Math.min(3,n),rows=Math.ceil(n/3);c.save();c.translate(0,bob);drawFarmPile(c,h,s.x-.09*(cols-1)/2,s.y-.08*(rows-1),9*s.def.scale,n);c.restore()}
   if(s.kind=='container'||s.kind=='liner'||s.kind=='freighter'||s.kind=='fishing'||s.kind=='trawler')if(Math.random()<.03)W.fx.smoke(p[0],p[1]-24*s.def.scale);if(W.night()>.4&&ou<1.5)this.lights.push([p[0],p[1]-14,s.var!=null?9:14,'255,210,120']);c.globalAlpha=1}])}
- for(const vh of h.vehicles)if(vh.train){for(const car of trainCars(vh)){if(!g.in(Math.floor(car.x),Math.floor(car.y)))continue;objs.push([dk(car.x,car.y)+.12,()=>{drawTrainCar(c,vh,car,t,g);if(car.k==0&&W.night()>.4){const p=P(car.x+car.ux*.3,car.y+car.uy*.3,LZ+12);this.lights.push([p[0],p[1],16,'255,240,180'])}}])}}else{const a=vh.path[vh.pi],b=vh.path[Math.min(vh.pi+1,vh.path.length-1)];const end=vh.path[vh.path.length-1],fa=h.exit&&end[0]==h.exit[0]&&end[1]==h.exit[1]?clamp((vh.path.length-1-vh.pi-vh.f)/1.2,0,1):1;objs.push([dk(lerp(a[0],b[0],vh.f)+.5,lerp(a[1],b[1],vh.f)+.5)+.1,()=>{c.globalAlpha=fa;drawVehicle(c,vh,t,g);c.globalAlpha=1;if(W.night()>.4){const p=P(lerp(a[0],b[0],vh.f)+.5,lerp(a[1],b[1],vh.f)+.5,(g.z(a[0],a[1])||LZ)+6);this.lights.push([p[0],p[1],12,'255,240,180'])}}])}
+ for(const p of portals(h)){const q=P(p.x+.5,p.y+.5,p.z);if(!vis(q[0],q[1]))continue;objs.push([tunKey(p),()=>drawPortal(c,h,p,t,this.lights)],[dk(p.x+.5,p.y+.5)-(tunFace(p)?.84:.4),()=>tunRails(c,h,p)])}
+ for(const vh of h.vehicles)if(vh.train){for(const car of trainCars(vh)){const q=tunNear(h,car.x,car.y);if(!q&&!g.in(Math.floor(car.x),Math.floor(car.y))||q&&q.s>TF+.75)continue;const key=dk(car.x,car.y)+.12;objs.push([q&&tunFace(q.p)?Math.max(key,tunKey(q.p)+.03-q.s*.001):key,()=>{tunDraw(c,q,()=>drawTrainCar(c,vh,car,t,g));if(car.k==0&&W.night()>.4&&!(q&&q.s>TF)){const p=P(car.x+car.ux*.3,car.y+car.uy*.3,LZ+12);this.lights.push([p[0],p[1],16,'255,240,180'])}}])}}
+ else{const S=vh.pi+vh.f,at=pathAt(vh.path,S),q=tunNear(h,at[0],at[1]);if(q&&q.s>TF+.75)continue;const L=vh.path.length-1,end=vh.path[L],fa=vh.back?clamp((L-S)/.9,0,1):h.exit&&end[0]==h.exit[0]&&end[1]==h.exit[1]?clamp((L-S)/1.2,0,1):1,key=dk(at[0],at[1])+.1,nt=W.night()>.4;
+  objs.push([q&&tunFace(q.p)?Math.max(key,tunKey(q.p)+.03):key,()=>{tunDraw(c,q,()=>{c.globalAlpha=fa;if(nt||q){const u=vh._u||[1,0],n=[-u[1],u[0]],z=surfZ(g,at[0],at[1])+1,b=(f,w)=>P(at[0]+u[0]*f+n[0]*(w-.13),at[1]+u[1]*f+n[1]*(w-.13),z);poly(c,[b(.28,-.07),b(.28,.07),b(1.15,.26),b(1.15,-.26)],nt?'rgba(255,238,170,.34)':'rgba(255,240,180,.3)')}drawVehicle(c,vh,t,g);c.globalAlpha=1});if(nt&&!(q&&q.s>TF)){const p=P(at[0],at[1],surfZ(g,at[0],at[1])+6);this.lights.push([p[0],p[1],14,'255,240,180'])}}])}
  storyObjs(h,objs,c,t,vis);objs.sort((a,b)=>a[0]-b[0]);for(const o of objs){if(late())yield;o[1]()}if(late())yield;
  const wT=c.getTransform();W.fx.draw(c);
  c.strokeStyle='#fff';c.lineWidth=2;c.lineCap='round';for(const gl of this.gulls){gl.x+=gl.dir*gl.s*this.wd;if(gl.x>1200)gl.x=-1200;if(gl.x<-1200)gl.x=1200;const f=Math.sin(t*6+gl.ph)*4;c.beginPath();c.moveTo(gl.x-7,gl.y-gl.z+f*.5);c.quadraticCurveTo(gl.x-3,gl.y-gl.z-4-f,gl.x,gl.y-gl.z);c.quadraticCurveTo(gl.x+3,gl.y-gl.z-4-f,gl.x+7,gl.y-gl.z+f*.5);c.stroke()}c.lineCap='butt';
@@ -4065,7 +4122,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   const full=d.caps&&cnt>=cap,need=d.cost>W.coins?d.cost-W.coins:0,nm=t=='proc'?h.def.proc:d.name;
   const st=lock?['lock','🔒',lockTxt(d,h)]:full?['lock','✋',cap>0?`You have the most allowed (${cap}). Upgrade the Harbour Master${d.tcaps?' or grow your town':''} for more.`:'Upgrade the Harbour Master to build this']:need?['need','💰',`You need $${fmt(need)} more`]:['go','📍',d.place=='shore'?'Drag it along the water’s edge, then tap ✓':'Drag it where you like, then tap ✓'];
   el.innerHTML=`<img class="pimg" alt="" src="${thumb(t,h)}"><div class="t"><div class="pt"><b>${nm}</b>${d.cost?`<span class="c">$${fmt(d.cost)}</span>`:''}</div><div class="ph">${d.desc||''}</div><div class="st ${st[0]}">${st[1]} ${st[2]}</div></div>${lock?'<button id="infoDone" class="txt" aria-label="Close">Got it</button>':'<button id="infoDone" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}`;el.hidden=false;$('#infoDone').onclick=()=>this.selectTool(null)},
- suggest(t){const d=DEFS[t],h=W.h;if(d.paint||t=='tidy')return;if(d.needRail&&!h.grid.road.some(v=>v==2)){toast('Lay some Mini Rail track first, then build beside it');return}const pre=this.canPlace(t,-99,-99);if(pre&&!/shore|land|room|Clear|water|tile/i.test(pre)){toast(pre);return}
+ suggest(t){const d=DEFS[t],h=W.h;if(d.paint||t=='tidy')return;if(d.needRail&&!h.grid.road.some(v=>v&2)){toast('Lay some Mini Rail track first, then build beside it');return}const pre=this.canPlace(t,-99,-99);if(pre&&!/shore|land|room|Clear|water|tile/i.test(pre)){toast(pre);return}
   const w=d.w||1,hh=d.h||1,c=R.tileAtF(R.W/2,R.H*.36,LZ);let best=null,bd=1e9;
   const g=h.grid,pair=PAIRS[t]||[];
   for(let y=0;y<=N-hh;y++)for(let x=0;x<=N-w;x++){let dd=Math.hypot(x+w/2-c[0],y+hh/2-c[1]);if(t=='hq'&&h.hqSpot&&x==h.hqSpot[0]&&y==h.hqSpot[1])dd-=60;if(dd-6>=bd)continue;
@@ -4103,8 +4160,8 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
     {const ri=(h.rocks||[]).findIndex(r=>r.x==x&&r.y==y);if(ri>=0){h.rocks.splice(ri,1);SFX.soft();const p=P(x+.5,y+.5,LZ+6);W.fx.sparkle(p[0],p[1],6,['#C9CDC5','#fff']);return}}
     if(g.in(x,y)&&g.tree[i]){g.tree[i]=0;SFX.soft();const p=P(x+.5,y+.5,LZ+10);W.fx.sparkle(p[0],p[1],6,['#6FAE7E','#A3C9A8']);return}return}
    const ff=R.tileAtF(sx,sy,h.grid.z(x,y)||LZ),ox=d.w>1?Math.round(ff[0]-d.w/2):x,oy=d.h>1?Math.round(ff[1]-d.h/2):y;this.setGhost(this.tool,ox,oy,true);SFX.tap();return}
-  if(h.exit){const[ex,ey]=h.exit,ez=h.grid.z(ex,ey)||LZ,[px,py]=R.ws(...P(ex+.75,ey+.3,ez+16));if(Math.hypot(px-sx,py-sy)<28){const st=h.storages(),ok=st.length&&st.some(b=>h.roadPath(b));SFX.tap();buzz(8);const q=P(ex+.75,ey+.3,ez+26);W.fx.sparkle(q[0],q[1],8,['#C89B6D','#fff']);
-    toast(ok?'🌾 Farms sign: your road reaches it. Vans bring crates here to sell.':!st.length?'🌾 Farms sign: vans sell your crates here. Build the Harbour Master first, then lay a road from it to this sign.':'🌾 Farms sign: lay a road from your Harbour Master or warehouse to this sign so vans can sell your crates.','info');return}}
+  if(h.exit){const[ex,ey]=h.exit,ez=h.grid.z(ex,ey)||LZ,mp=portals(h).find(p=>!p.rail),fc=mp&&tunFace(mp),[px,py]=R.ws(...(fc?tunV(mp)(TF,0,18):P(ex+.75,ey+.3,ez+16)));if(Math.hypot(px-sx,py-sy)<(fc?Math.max(28,26*R.cam.z):28)){const st=h.storages(),ok=st.length&&st.some(b=>h.roadPath(b));SFX.tap();buzz(8);const q=P(ex+.75,ey+.3,ez+26);W.fx.sparkle(q[0],q[1],8,['#C89B6D','#fff']);
+    toast(ok?'🏙️ This tunnel goes to Big City. Vans take your crates through it to sell.':!st.length?'🏙️ This tunnel goes to Big City, where vans sell your crates. Build the Harbour Master first, then lay a road from it to here.':'🏙️ This tunnel goes to Big City. Lay a road here from your Harbour Master or warehouse so vans can sell your crates.','info');return}}
   for(const m of h.marks||[]){if(m.done)continue;const g=h.grid,z=g.land(m.x,m.y)?g.z(m.x,m.y):0;const[px,py]=R.ws(...P(m.x+.5,m.y+.5,z+8));if(Math.hypot(px-sx,py-sy)<30){const M=MARKS[m.k];m.done=1;const p=P(m.x+.5,m.y+.5,z+20);if(M.give[0])W.earn(M.give[0],p[0],p[1],h);if(M.give[1]){W.shells+=M.give[1];R.flyCoins&&R.flyCoins(px,py,M.give[1],'shell')}W.fx.sparkle(p[0],p[1],18,['#F2C14E','#fff','#8ED8D8']);SFX.seq([659,880,1175],.07);buzz([10,30,10]);
     toast(`${M.n}: ${M.msg}${M.give[0]?' +$'+M.give[0]:''}${M.give[1]?' +'+M.give[1]+' 🐚':''}`,'star');W.found=(W.found||0)+1;W.save();this.hud();return}}
   for(const s of h.ships)if(s.own&&s.waitTap){const[px,py]=R.ws(...P(s.x,s.y,10));if(Math.hypot(px-sx,py-sy)<34){W.startFishing(h,s);this.hint();return}}
@@ -4160,14 +4217,14 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   let best=null;for(const[x,y]of h.adj(b)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>on[i]==1,1);if(r&&(!best||r.length<best.length))best=r}
   let p=null;if(best){const d=DEFS.road,todo=best.filter(i=>(g.land(i%N,(i/N)|0)||h.bridgeOK(i%N,(i/N)|0)||g.road[i])&&!g.occ[i]&&!(g.road[i]&1)),nb=todo.filter(i=>!g.land(i%N,(i/N)|0)&&!g.road[i]).length;p={tiles:best,n:todo.length,cost:(todo.length+nb*3)*d.cost}}
   b._rp={v:h.pathVer,x:b.x,y:b.y,p};return p},
- autoRail(h){const g=h.grid,hq=h.hq;if(!hq){toast('Build the Harbour Master first');return}if(locked(DEFS.rail,h)){toast(lockTxt(DEFS.rail,h));return}const E=h.exit[1]*N+h.exit[0];let best=null;
-  for(const[x,y]of h.adj(hq)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>i==E,2);if(r&&(!best||r.length<best.length))best=r}
-  if(!best){toast('No room for rail to the FARMS sign. Try tidying a path');return}const n=this.layRoute(h,best,2);if(n>=0){hq.bounce=.6;toast(n?'🚂 Rail laid to the farms! Now place a Little Train Station beside it':'Your rail already reaches the farms','star');setTimeout(()=>{this.openDrawer(true);this.cat=DEFS.station.cat;this.renderCards();this.selectTool('station',1)},900)}},
+ autoRail(h){const g=h.grid,hq=h.hq;if(!hq){toast('Build the Harbour Master first');return}if(locked(DEFS.rail,h)){toast(lockTxt(DEFS.rail,h));return}const E=h.exit[1]*N+h.exit[0],rd=h.netPath(hq,1);let best=rd?rd.map(q=>q[1]*N+q[0]):null;
+  if(!best)for(const[x,y]of h.adj(hq)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>i==E,2);if(r&&(!best||r.length<best.length))best=r}
+  if(!best){toast('No room for rail to Big City. Try tidying a path');return}const n=this.layRoute(h,best,2);if(n>=0){hq.bounce=.6;toast(n?'🚂 Rail laid to Big City! Now place a Little Train Station beside it':'Your rail already reaches Big City','star');setTimeout(()=>{this.openDrawer(true);this.cat=DEFS.station.cat;this.renderCards();this.selectTool('station',1)},900)}},
  jettyRoad(h){const hq=h.hq,g=h.grid;if(!hq||hq.build)return 0;const j=h.buildings.find(b=>(b.type=='jetty'||b.type=='pier')&&!b.build);if(!j)return 0;const near=nearB(j);
   if(h.adj(j).some(([x,y])=>g.road[y*N+x]&1)&&h.roadPath(hq))return 0;let best=null;for(const[x,y]of h.adj(hq)){if(!g.land(x,y)||g.occ[y*N+x])continue;const r=this.route(h,[x,y],i=>near(i%N,(i/N)|0)&&g.land(i%N,(i/N)|0)&&!g.occ[i],1);if(r&&(!best||r.length<best.length))best=r}
   if(!best)return 0;return this.layRoute(h,best,1,1)||0},
  autoRoad(h,b,free){const p=this.roadPlan(h,b);
-  if(!p){if(!free)toast('No room for a road to the FARMS sign');return 0}if(free)return this.layRoute(h,p.tiles,1,1);
+  if(!p){if(!free)toast('No room for a road to Big City');return 0}if(free)return this.layRoute(h,p.tiles,1,1);
   if(W.coins<p.cost){b.wantRoad=1;b.bounce=.4;SFX.soft();toast(`Saving up for the road 🛣️ It builds itself at $${fmt(p.cost)}`);return -1}
   b.wantRoad=0;const n=this.layRoute(h,p.tiles,1);if(n>=0){W.sticker('road');b.bounce=.6;if(n==0)toast('Already connected!')}},
  tapRoad(sx,sy){const h=W.h,g=h.grid,v=this.tool=='rail'?2:1;let[x,y]=R.pick(sx,sy);{const w=R.tileAt(sx,sy,0);if(!g.land(x,y)&&g.in(w[0],w[1])&&!g.land(w[0],w[1])){x=w[0];y=w[1]}}if(!g.land(x,y)&&!h.bridgeOK(x,y)&&!g.road[y*N+x]){toast('Roads go on land, or bridge across water');return}const i=y*N+x;
@@ -4207,7 +4264,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   if(['pier','crane','tug','bigpier'].includes(b.type)&&!b.dock){toast('Hmm, no room for boats here');}
   SFX.place();buzz(20);const p=P(b.cx(),b.cy(),LZ+16);W.fx.sparkle(p[0],p[1],14);if(b.type=='tug')W.sticker('tug');
   if(b.type=='packer'&&!h.adj(b).some(([x,y])=>{const o=h.at(x,y);return o&&o.type=='warehouse'}))toast('Tip: packing sheds work right next to a warehouse');
-  if(b.isStorage&&!h.roadPath(b))toast('Now connect it with a road to the FARMS sign');
+  if(b.isStorage&&!h.roadPath(b))toast('Now connect it with a road to the Big City tunnel');
   this.ghost=null;this.updGhostUI();this.landed=700;this.selectTool(null);this.renderCards();this.hud()},
  /* on: hide everything but the building. off: wait a moment first, so you see the new building land */
  placing(on,wait){const a=$('#app');clearTimeout(this._plT);if(on){if(a.classList.contains('placing'))return;R.ease(300);a.classList.add('placing');document.querySelectorAll('#toasts>*').forEach(e=>{clearTimeout(e._to);e.classList.add('out');setTimeout(()=>e.remove(),300)})}else if(a.classList.contains('placing'))this._plT=setTimeout(()=>{R.ease(300);a.classList.remove('placing');toastNext()},wait||0)},
@@ -4240,7 +4297,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   if(b.type=='market'){R2('🐟','Sells',`1 fish crate every ${(6/lv).toFixed(1)}s`,'Taken from your storage');R2('💰','Pays',`${(1.3+.15*(lv-1)).toFixed(2)}× crate value`);R2('🧾','Sold so far',`${b.sold||0} crates`);next=`sells faster, ${(1.3+.15*lv).toFixed(2)}×`}
   if(b.type=='station'){R2(farmOf(h).e,`${farmOf(h).n} waiting`,`${h.farm||0} of 12`,'Tap a docked ship to load them');R2('💰','Export price',`$${Math.round((10+4*W.tier())*farmOf(h).m)} each`)}
   if(b.isStorage){const p=h.roadPath(b),n=b.crates(),bm=Economy.bulk(n);R2('📦','Stored',`${b.used()} of ${b.cap()} crates`);
-   if(!p)R2('⚠️','No road to the farms','','Tap the 🛣️ bubble to build one',1);else R2(p.rail?'🚂':'🚚',p.rail?'Sent by train':'Sent by van',`${Economy.haul(b,!!p.rail)} crates a trip`,!p.rail&&h.noStation?'Trains need a station on the line':'');
+   if(!p)R2('⚠️','No road to Big City','','Tap the 🛣️ bubble to build one',1);else R2(p.rail?'🚂':'🚚',p.rail?'Sent by train':'Sent by van',`${Economy.haul(b,!!p.rail)} crates a trip`,!p.rail&&h.noStation?'Trains need a station on the line':'');
    R2('🎁','Bulk bonus',bm>1?`×${bm}`:'none yet','Send 5+ crates for ×1.25, 10+ for ×1.5, 15+ for ×2');
    if(b.items.length&&p){const r=Economy.payout(h,b.items.slice(0,Economy.haul(b,!!p.rail)),!!p.rail,b.type=='depot'&&p.rail);acts+=`<button class="bt go" id="aDo">Send ${Math.min(n,Economy.haul(b,!!p.rail))} crates<small>earns about $${fmt(r.total)}</small></button>`}
    next=b.type=='hq'?'':`holds ${b.type=='depot'?[16,26,40][lv]:b.type=='yard'?[8,14,20][lv]:[12,20,30][lv]} crates`}
@@ -4376,7 +4433,7 @@ const UI={tool:null,cat:'harbor',ghost:null,sel:null,sea:null,painted:0,paintCos
   $('#mTidy').onclick=()=>{closeModal();UI.tidyTown();R.center(true)};$('#mLog').onclick=()=>{closeModal();UI.openLog()};$('#mDex').onclick=()=>{closeModal();UI.openDex()};$('#mFish').onclick=()=>{closeModal();Fishing.open()};if($('#mUndo'))$('#mUndo').onclick=()=>{closeModal();UI.undoTidy()};
   $('#mNew').onclick=e=>{const el=e.currentTarget;if(el.dataset.arm){try{localStorage.removeItem('cozyHarborEmpire.v2')}catch(_){}try{for(const k of Object.keys(W))delete W[k];Object.assign(W,new WorldManager());W.newGame();W.save();closeModal();UI.tool=null;UI.ghost=null;UI.sel=null;UI.closeSheet&&UI.closeSheet();UI.renderCards&&UI.renderCards();UI.hud();R.center(false);SFX.big();toast('A fresh harbor! You have 10 free dredges to shape the coast')}catch(err){console.warn(err);W.fresh=1;location.reload()}return}el.dataset.arm=1;el.classList.add('red');el.textContent='Tap again — your current harbor will be lost'};
   $('#mSnd').onclick=()=>{SFX.muted=!SFX.muted;$('#mSnd').textContent='Sound: '+(SFX.muted?'Off':'On')};$('#mSave').onclick=()=>{W.save();$('#mMsg').textContent='Saved!'};
-  $('#mHelp').onclick=()=>showModal(`<h2>How to play</h2><p>1. Boats dock at piers and crane berths. Tap their bubble to unload crates into storage.</p><p>2. Watch the crate pile grow beside the HQ or a warehouse, then tap its 🚚 to truck crates along roads to the FARMS sign for coins. Bigger batches pay more: 5+ ×1.25, 10+ ×1.5, 15+ ×2.</p><p>3. A packing shed beside a warehouse turns 4 crates into a pallet worth +30%.</p><p>4. Decorations raise Harbor Charm, a tip bonus on every crate. Upgrade the HQ to unlock more.</p><p>5. Open the Sea Map to unlock new harbors and send trade ferries between them.</p><p class="sub">One finger pans, two fingers pinch to zoom. Tap with the road tool to auto-lay a road, drag to paint, drag along a road to remove it. The Dredger has two modes, Dig water and Add beach: tap or drag the glowing tiles, and Undo if you change your mind.</p><button class="bt go" style="width:100%" data-close>Got it</button>`);
+  $('#mHelp').onclick=()=>showModal(`<h2>How to play</h2><p>1. Boats dock at piers and crane berths. Tap their bubble to unload crates into storage.</p><p>2. Watch the crate pile grow beside the HQ or a warehouse, then tap its 🚚 to truck crates along roads to the Big City tunnel for coins. Bigger batches pay more: 5+ ×1.25, 10+ ×1.5, 15+ ×2.</p><p>3. A packing shed beside a warehouse turns 4 crates into a pallet worth +30%.</p><p>4. Decorations raise Harbor Charm, a tip bonus on every crate. Upgrade the HQ to unlock more.</p><p>5. Open the Sea Map to unlock new harbors and send trade ferries between them.</p><p class="sub">One finger pans, two fingers pinch to zoom. Tap with the road tool to auto-lay a road, drag to paint, drag along a road to remove it. The Dredger has two modes, Dig water and Add beach: tap or drag the glowing tiles, and Undo if you change your mind.</p><button class="bt go" style="width:100%" data-close>Got it</button>`);
   const _mr=$('#mReset');if(_mr)_mr.onclick=e=>{if(e.target.dataset.arm){try{localStorage.removeItem('cozyHarborEmpire.v2')}catch(_){}location.reload();return}e.target.dataset.arm=1;e.target.textContent='Tap again to erase everything'}})},
 };
 function drawTimeIcon(){const c=$('#timeIc').getContext('2d');c.clearRect(0,0,44,44);const n=W.night(),g=W.golden();
